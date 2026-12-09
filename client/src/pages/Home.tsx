@@ -1,7 +1,6 @@
 import { LeafCore } from "@/components/LeafCore";
 import { LiveSensorStrip } from "@/components/LiveSensorStrip";
 import { StatePanel } from "@/components/StatePanel";
-import { WelcomeDialog } from "@/components/WelcomeDialog";
 import { WorldCard } from "@/components/WorldCard";
 import { useI18n } from "@/i18n";
 import { publicPartnerCardPresentation } from "@/lib/partnerPresentation";
@@ -10,8 +9,25 @@ import { HOME_SEO_DESCRIPTIONS, HOME_SEO_TITLES, HOME_WORLD_IMAGE_ALTS } from "@
 import { WORLD_ASSETS, WORLD_CONFIG } from "@/lib/worlds";
 import type { WeatherEffect } from "@shared/current-weather";
 import { ArrowRight, Leaf, Play, RadioTower, Sparkles, UsersRound } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { lazy, useCallback, useEffect, useState } from "react";
 import { Link } from "wouter";
+
+const WelcomeDialog = lazy(() =>
+  import("@/components/WelcomeDialog").then(module => ({ default: module.WelcomeDialog })),
+);
+const WELCOME_SEEN_KEY = "blackwaterleaf.welcome-dialog.v1";
+
+function WelcomeDialogLoader() {
+  const [shouldLoad, setShouldLoad] = useState(false);
+
+  useEffect(() => {
+    if (window.localStorage.getItem(WELCOME_SEEN_KEY) === "1") return;
+    const timer = window.setTimeout(() => setShouldLoad(true), 700);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  return shouldLoad ? <WelcomeDialog /> : null;
+}
 
 export default function Home() {
   const { t, locale } = useI18n();
@@ -41,7 +57,7 @@ export default function Home() {
 
   return (
     <div className={`home-stack weather-effect--${weatherEffect}`}>
-      <WelcomeDialog />
+      <WelcomeDialogLoader />
       <div className="weather-atmosphere" aria-hidden="true"><i /><i /><i /><i /><i /><i /></div>
       <LiveSensorStrip compact onWeatherEffectChange={applyWeatherEffect} />
 
