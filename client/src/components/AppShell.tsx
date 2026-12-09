@@ -12,9 +12,12 @@ import { Link, useLocation } from "wouter";
 import { resolveAccountLocale, useI18n } from "@/i18n";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
-import { useEffect, type PropsWithChildren } from "react";
+import { lazy, useEffect, type PropsWithChildren } from "react";
 import { ConnectionStateBanner } from "./ConnectionStateBanner";
-import { IdentificationShell } from "./IdentificationShell";
+
+const IdentificationShell = lazy(() =>
+  import("./IdentificationShell").then(module => ({ default: module.IdentificationShell })),
+);
 
 const navigation = [
   { href: "/", label: "tabs.home" as const, icon: Home },
