@@ -221,6 +221,11 @@ button.reference-action { width: 100%; cursor: pointer; font: inherit; }
 .reference-empty-state p { position: relative; z-index: 1; max-width: 560px; margin: 0; color: #c7d9c6; font-size: .78rem; line-height: 1.5; }
 .reference-empty-state__action { position: relative; z-index: 1; margin-top: 6px; }
 .reference-after-actions { margin-top: 3px; }
+.community-public-note { display:flex; align-items:center; justify-content:space-between; gap:22px; padding:20px 22px; border-color:rgba(183,250,131,.38); background:linear-gradient(120deg,rgba(40,104,49,.5),rgba(5,27,15,.84)); }
+.community-public-note h2 { margin:7px 0 7px; color:#f2ffe9; font:400 clamp(1.7rem,5vw,2.6rem)/.94 "Bebas Neue",sans-serif; letter-spacing:.035em; }
+.community-public-note p { max-width:680px; margin:0; color:#c4dbc4; line-height:1.55; }
+.community-public-note .primary-action { flex:0 0 auto; }
+@media (max-width: 620px) { .community-public-note { align-items:stretch; flex-direction:column; }.community-public-note .primary-action { width:100%; } }
 
 .reference-capture { position: relative; min-height: 185px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--reference-accent) 36%, rgba(225,246,215,.16)); border-radius: 21px; background: radial-gradient(circle at 50% 33%, color-mix(in srgb, var(--reference-accent) 15%, transparent), transparent 44%), rgba(2,15,9,.9); box-shadow: inset 0 1px rgba(255,255,255,.1), 0 12px 29px rgba(0,0,0,.25); }
 .reference-capture > img { width: 100%; height: 185px; object-fit: cover; }

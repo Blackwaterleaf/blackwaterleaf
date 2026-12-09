@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /login
+Disallow: /register
+Disallow: /profile
+Disallow: /notifications
+Disallow: /messages
+
+Sitemap: https://blackwaterleaf.com/sitemap.xml

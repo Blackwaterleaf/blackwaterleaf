@@ -3,11 +3,16 @@ export const HOME_SEO_TITLES = {
   en: "BlackWaterLeaf – Botany, Aquarium & Terrarium",
 } as const;
 
+export const HOME_SEO_DESCRIPTIONS = {
+  de: "BlackWaterLeaf verbindet Botanik, Aquaristik und Terraristik mit Artenwissen, Naturbeobachtung und einer Community für Pflanzen- und Tierfreunde.",
+  en: "BlackWaterLeaf connects botany, aquatics and terrariums with species knowledge, nature observation and a community for plant and animal lovers.",
+} as const;
+
 export const HOME_SEO_KEYWORDS = [
   "Botanik",
   "Aquaristik",
   "Terraristik",
-  "Pflanzenpflege",
+  "Tierwelt",
   "Naturbeobachtung",
 ] as const;
 

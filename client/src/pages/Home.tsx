@@ -6,7 +6,7 @@ import { WorldCard } from "@/components/WorldCard";
 import { useI18n } from "@/i18n";
 import { publicPartnerCardPresentation } from "@/lib/partnerPresentation";
 import { trpc } from "@/lib/trpc";
-import { HOME_SEO_TITLES, HOME_WORLD_IMAGE_ALTS } from "@/lib/seo";
+import { HOME_SEO_DESCRIPTIONS, HOME_SEO_TITLES, HOME_WORLD_IMAGE_ALTS } from "@/lib/seo";
 import { WORLD_ASSETS, WORLD_CONFIG } from "@/lib/worlds";
 import type { WeatherEffect } from "@shared/current-weather";
 import { ArrowRight, Leaf, Play, RadioTower, Sparkles, UsersRound } from "lucide-react";
@@ -16,6 +16,7 @@ import { Link } from "wouter";
 export default function Home() {
   const { t, locale } = useI18n();
   const pageTitle = HOME_SEO_TITLES[locale];
+  const pageDescription = HOME_SEO_DESCRIPTIONS[locale];
   const platform = trpc.platform.availability.useQuery(undefined, { retry: false });
   const community = trpc.community.feed.useQuery({ limit: 1 }, { retry: false });
   const partners = trpc.partners.homepage.useQuery(undefined, { retry: false });
@@ -26,11 +27,17 @@ export default function Home() {
 
   useEffect(() => {
     document.title = pageTitle;
-  }, [pageTitle]);
+    document.documentElement.lang = locale;
+    document.querySelector('meta[name="description"]')?.setAttribute("content", pageDescription);
+    document.querySelector('meta[property="og:title"]')?.setAttribute("content", pageTitle);
+    document.querySelector('meta[property="og:description"]')?.setAttribute("content", pageDescription);
+    document.querySelector('meta[name="twitter:title"]')?.setAttribute("content", pageTitle);
+    document.querySelector('meta[name="twitter:description"]')?.setAttribute("content", pageDescription);
+  }, [locale, pageDescription, pageTitle]);
 
   const copy = locale === "de"
-    ? { welcome: "Dein Raum für lebendige Welten", overview: "Dein Überblick", status: "Aktueller Stand", values: "Werte im Blick", partner: "Ausgewählt & transparent" }
-    : { welcome: "Your place for living worlds", overview: "Your overview", status: "Current status", values: "Values at a glance", partner: "Selected & transparent" };
+    ? { welcome: "Deine Tier- und Pflanzenwelt", overview: "Dein Überblick", status: "Aktueller Stand", values: "Werte im Blick", partner: "Ausgewählt & transparent" }
+    : { welcome: "Your animal & plant world", overview: "Your overview", status: "Current status", values: "Values at a glance", partner: "Selected & transparent" };
 
   return (
     <div className={`home-stack weather-effect--${weatherEffect}`}>
@@ -45,8 +52,8 @@ export default function Home() {
           <h1 className="glitch-title" data-text={t("home.hero.title")}>{t("home.hero.title")}</h1>
           <p>{t("home.hero.body")}</p>
           <div className="hero-actions">
-            <Link href="/explore" className="primary-action">{t("home.hero.action")}<ArrowRight size={16} /></Link>
-            <Link href="/profile" className="hero-text-link">{locale === "de" ? "Mein Bereich" : "My area"}</Link>
+            <Link href="/register" className="primary-action"><UsersRound size={16} />{t("home.hero.signup")}</Link>
+            <Link href="/explore" className="hero-text-link">{t("home.hero.action")}<ArrowRight size={16} /></Link>
           </div>
         </div>
         <aside className="hero-note" aria-label={copy.status}>

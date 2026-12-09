@@ -40,7 +40,7 @@ export function WelcomeDialog() {
             <button type="button" className="welcome-dialog__later">{locale === "de" ? "Später umsehen" : "Look around later"}</button>
           </DialogClose>
           <DialogClose asChild>
-            <Link href="/explore" className="primary-action" onClick={() => close(false)}>{t("welcome.action")}<ArrowRight size={15} /></Link>
+            <Link href="/register" className="primary-action" onClick={() => close(false)}>{t("welcome.action")}<ArrowRight size={15} /></Link>
           </DialogClose>
         </DialogFooter>
       </DialogContent>
