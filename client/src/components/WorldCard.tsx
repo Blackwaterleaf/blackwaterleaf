@@ -16,7 +16,7 @@ type WorldCardProps = {
 export function WorldCard({ number, title, subtitle, tone, imageUrl, imageAlt, href }: WorldCardProps) {
   return (
     <Link href={href} className={`world-card world-${tone}`} aria-label={`${title}: ${subtitle}`}>
-      <img className="world-image" src={imageUrl} alt={imageAlt} />
+      <img className="world-image" src={imageUrl} alt={imageAlt} loading="lazy" decoding="async" />
       <span className="world-noise" aria-hidden="true" />
       <span className="world-glow" aria-hidden="true" />
       <span className="world-number">[{number}]</span>

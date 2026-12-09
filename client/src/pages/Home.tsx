@@ -73,7 +73,7 @@ export default function Home() {
           </div>
         </div>
         <div className="home-intro-film__media">
-          <video className="home-intro-film__video" src="/blackwaterleaf-intro.mp4" poster={WORLD_ASSETS.botany} autoPlay muted loop playsInline controls preload="metadata" aria-label={locale === "de" ? "BlackWaterLeaf Einführungsvideo" : "BlackWaterLeaf introduction video"} />
+          <video className="home-intro-film__video" src="/blackwaterleaf-intro.mp4" poster={WORLD_ASSETS.botany} muted loop playsInline controls preload="none" aria-label={locale === "de" ? "BlackWaterLeaf Einführungsvideo" : "BlackWaterLeaf introduction video"} />
           <span className="home-intro-film__badge"><Sparkles size={13} />{locale === "de" ? "EINBLICKE · WISSEN · COMMUNITY" : "INSIGHT · KNOWLEDGE · COMMUNITY"}</span>
         </div>
       </section>
