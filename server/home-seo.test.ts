@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
-import { HOME_SEO_KEYWORDS, HOME_SEO_TITLES } from "../client/src/lib/seo";
+import { getSeoMeta, HOME_SEO_KEYWORDS, HOME_SEO_TITLES } from "../client/src/lib/seo";
 
 const projectRoot = resolve(import.meta.dirname, "..");
 const indexHtml = readFileSync(resolve(projectRoot, "client/index.html"), "utf8");
 const homePage = readFileSync(resolve(projectRoot, "client/src/pages/Home.tsx"), "utf8");
 const appShell = readFileSync(resolve(projectRoot, "client/src/components/AppShell.tsx"), "utf8");
+const robotsTxt = readFileSync(resolve(projectRoot, "client/public/robots.txt"), "utf8");
+const sitemapFiles = readdirSync(resolve(projectRoot, "client/public")).filter(file => /^sitemap.*\.xml$/.test(file));
 
 describe("Startseite: SEO- und Zugänglichkeitsgrundlagen", () => {
   it("enthält zwischen drei und acht fokussierten Meta-Keywords", () => {
@@ -29,5 +31,37 @@ describe("Startseite: SEO- und Zugänglichkeitsgrundlagen", () => {
 
   it("gibt dem einzigen Startseiten-Logo einen beschreibenden Alternativtext", () => {
     expect(appShell).toContain('alt="BlackWaterLeaf Logo"');
+  });
+
+  it("verwendet für wichtige deutsche und englische Routen eigenständige Beschreibungen", () => {
+    const routes = ["/explore", "/knowledge", "/botanik", "/aquaristik", "/terraristik", "/marketplace", "/support"];
+    for (const locale of ["de", "en"] as const) {
+      const descriptions = routes.map(route => getSeoMeta(route, locale).description);
+      expect(new Set(descriptions).size).toBe(routes.length);
+      descriptions.forEach(description => {
+        expect(description.length).toBeGreaterThanOrEqual(50);
+        expect(description.length).toBeLessThanOrEqual(160);
+      });
+    }
+  });
+
+  it("hält Canonical, robots und alle Sitemaps auf der Apex-Domain konsistent", () => {
+    expect(indexHtml).toContain('<link rel="canonical" href="https://blackwaterleaf.com/"');
+    expect(appShell).toContain('const SEO_ORIGIN = "https://blackwaterleaf.com"');
+    expect(appShell).toContain('setMeta(\'meta[property="og:url"]\', "property", canonicalUrl)');
+    expect(robotsTxt).toContain("Sitemap: https://blackwaterleaf.com/sitemap.xml");
+    expect(sitemapFiles.length).toBeGreaterThan(1);
+    for (const file of sitemapFiles) {
+      const sitemap = readFileSync(resolve(projectRoot, "client/public", file), "utf8");
+      expect(sitemap).toContain("https://blackwaterleaf.com");
+      expect(sitemap).not.toContain("https://www.blackwaterleaf.com");
+    }
+  });
+
+  it("lädt das Startseitenvideo erst nach einer Nutzeraktion und erlaubt mobile Zooms", () => {
+    expect(homePage).toContain('preload="none"');
+    expect(homePage).not.toContain("autoPlay");
+    expect(homePage).toContain("!introVideoPlaying && !introVideoError");
+    expect(indexHtml).not.toContain("maximum-scale=1");
   });
 });

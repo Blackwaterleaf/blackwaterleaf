@@ -16,4 +16,4 @@ Disallow: /community
 Disallow: /flow/
 Disallow: /marketplace/manage
 
-Sitemap: https://www.blackwaterleaf.com/sitemap.xml
+Sitemap: https://blackwaterleaf.com/sitemap.xml

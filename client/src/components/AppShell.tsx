@@ -20,6 +20,8 @@ const portalNavigation = [
   { href: "/profile", label: "Profil", icon: UserRound },
 ] as const;
 
+const SEO_ORIGIN = "https://blackwaterleaf.com";
+
 function isPortalNavigationActive(location: string, hash: string, href: string) {
   if (href === "/explore#map") return location === "/explore" && hash === "#map";
   if (href === "/assistant#plant") return location === "/assistant";
@@ -138,7 +140,7 @@ export function AppShell({ children }: PropsWithChildren) {
     setMeta('meta[name="twitter:title"]', "name", meta.title);
     setMeta('meta[name="twitter:description"]', "name", meta.description);
     const localizedUrl = (targetLocale: AppLocale) => {
-      const url = new URL(pathname, window.location.origin);
+      const url = new URL(pathname, SEO_ORIGIN);
       if (targetLocale !== "de" || window.location.search.includes("lang=")) url.searchParams.set("lang", targetLocale);
       return url.href;
     };
@@ -146,6 +148,7 @@ export function AppShell({ children }: PropsWithChildren) {
     let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) { canonical = document.createElement("link"); canonical.rel = "canonical"; document.head.appendChild(canonical); }
     canonical.href = canonicalUrl;
+    setMeta('meta[property="og:url"]', "property", canonicalUrl);
     document.querySelectorAll('link[data-seo-alternate="true"]').forEach(link => link.remove());
     if (!noIndex) {
       for (const targetLocale of SEO_LOCALES) {
@@ -159,7 +162,7 @@ export function AppShell({ children }: PropsWithChildren) {
       const fallback = document.createElement("link");
       fallback.rel = "alternate";
       fallback.hreflang = "x-default";
-      fallback.href = new URL(pathname, window.location.origin).href;
+      fallback.href = new URL(pathname, SEO_ORIGIN).href;
       fallback.dataset.seoAlternate = "true";
       document.head.appendChild(fallback);
     }

@@ -42,11 +42,42 @@ const pageLabels: Record<string, Partial<Record<AppLocale, string>>> = {
   "/support": { de: "Naturprojekt unterstützen", en: "Support the nature project" },
 };
 
+const PAGE_DESCRIPTIONS: Partial<Record<string, Partial<Record<AppLocale, string>>>> = {
+  "/explore": {
+    de: "Entdecke Pflanzen, Tiere und Lebensräume anhand von Naturbeobachtungen, Orten und quellenbasiertem Wissen.",
+    en: "Explore plants, animals and habitats through nature observations, places and knowledge backed by sources.",
+  },
+  "/knowledge": {
+    de: "Finde quellengebundenes Wissen zu Botanik, Aquaristik, Terraristik und heimischen sowie tropischen Arten.",
+    en: "Find source-backed knowledge about botany, aquatics, terrariums and native or tropical species.",
+  },
+  "/botanik": {
+    de: "Entdecke Wasserpflanzen, botanisches Artenwissen und Pflegehinweise für gesunde Lebensräume.",
+    en: "Explore aquatic plants, botanical species information and care guidance for healthy habitats.",
+  },
+  "/aquaristik": {
+    de: "Finde Artenwissen, Pflegehinweise und Naturbeobachtungen rund um Süßwasseraquarien.",
+    en: "Find species information, care guidance and nature observations for freshwater aquariums.",
+  },
+  "/terraristik": {
+    de: "Entdecke Terrarien, Artenwissen und Pflegehinweise für naturnahe Lebensräume.",
+    en: "Explore terrariums, species information and care guidance for nature-inspired habitats.",
+  },
+  "/marketplace": {
+    de: "Entdecke Natur- und Aquaristikprodukte sowie transparent gekennzeichnete Partnerangebote.",
+    en: "Discover nature and aquatics products alongside clearly disclosed partner offers.",
+  },
+  "/support": {
+    de: "Unterstütze BlackWaterLeaf und hilf, quellenbasiertes Naturwissen und geschützte Beobachtungen zu fördern.",
+    en: "Support BlackWaterLeaf and help grow source-backed nature knowledge and privacy-protected observations.",
+  },
+};
+
 export function getSeoMeta(pathname: string, locale: AppLocale) {
   const path = pathname === "/wissen" ? "/knowledge" : pathname;
   const copy = SEO_COPY[locale] ?? SEO_COPY.en!;
   if (path === "/") return { title: HOME_SEO_TITLES[locale] ?? HOME_SEO_TITLES.en!, description: copy.description, keywords: copy.keywords };
-  return { title: `BlackWaterLeaf – ${pageLabels[path]?.[locale] ?? labels[locale] ?? labels.en!}`, description: copy.description, keywords: copy.keywords };
+  return { title: `BlackWaterLeaf – ${pageLabels[path]?.[locale] ?? labels[locale] ?? labels.en!}`, description: PAGE_DESCRIPTIONS[path]?.[locale] ?? copy.description, keywords: copy.keywords };
 }
 
 export const HOME_WORLD_IMAGE_ALTS: Partial<Record<AppLocale, { botany: string; aquarium: string; terrarium: string; assistant: string }>> = {
