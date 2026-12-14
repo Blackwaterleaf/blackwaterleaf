@@ -34,7 +34,10 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
-      - run: pnpm test -- --runInBand
+      - name: Run tests with non-production signing material
+        env:
+          JWT_SECRET: ci-only-blackwaterleaf-test-key-2026-not-production
+        run: pnpm test -- --runInBand
       - run: pnpm build
       - name: Create immutable release archive
         run: |
