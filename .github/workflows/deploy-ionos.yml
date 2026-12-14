@@ -125,19 +125,20 @@ jobs:
               ln -sfn "$previous" "$current.new"
               mv -Tf "$current.new" "$current"
               cd "$current/deploy/ionos"
-              docker compose -p ionos --env-file /etc/blackwaterleaf/production.conf up -d --build --remove-orphans || true
+              docker compose -p ionos --env-file /etc/blackwaterleaf/production.conf up -d --build --remove-orphans --no-deps --force-recreate app proxy || true
             fi
           }
           ln -sfn "$release" "$current.new"
           mv -Tf "$current.new" "$current"
           cd "$current/deploy/ionos"
           set +e
-          docker compose -p ionos --env-file /etc/blackwaterleaf/production.conf up -d --build --remove-orphans
+          docker compose -p ionos --env-file /etc/blackwaterleaf/production.conf up -d --build --remove-orphans --no-deps --force-recreate app proxy
           compose_status=$?
           echo "Compose activation exit status: $compose_status"
           for n in $(seq 1 30); do
-            health_body=$(curl -fsS https://www.blackwaterleaf.com/healthz 2>/dev/null)
-            if [ "$health_body" = '{"status":"ok"}' ]; then exit 0; fi
+            local_health=$(docker exec ionos-app-1 node -e "fetch('http://127.0.0.1:3000/healthz').then(async r=>{process.stdout.write(await r.text());process.exit(r.status===200?0:1)}).catch(()=>process.exit(1))" 2>/dev/null)
+            public_health=$(curl -fsS https://www.blackwaterleaf.com/healthz 2>/dev/null)
+            if [ "$local_health" = '{"status":"ok"}' ] && [ "$public_health" = '{"status":"ok"}' ]; then exit 0; fi
             sleep 2
           done
           echo 'Healthcheck failed; rolling back' >&2
