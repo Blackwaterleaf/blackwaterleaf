@@ -113,11 +113,11 @@ jobs:
           previous=''
           if [ -L "$current" ]; then previous=$(readlink "$current"); fi
           install -d -m 0755 "$release"
-          install -m 0644 "/tmp/blackwaterleaf-$sha.tar.gz" "$release/release.tar.gz"
+          install -m 0644 "/tmp/blackwaterleaf-$sha.tar.gz" "$release/blackwaterleaf-$sha.tar.gz"
           install -m 0644 "/tmp/blackwaterleaf-$sha.SHA256SUMS" "$release/SHA256SUMS"
           (cd "$release" && sha256sum -c SHA256SUMS)
-          tar -xzf "$release/release.tar.gz" -C "$release"
-          rm -f "$release/release.tar.gz" "$release/SHA256SUMS"
+          tar -xzf "$release/blackwaterleaf-$sha.tar.gz" -C "$release"
+          rm -f "$release/blackwaterleaf-$sha.tar.gz" "$release/SHA256SUMS"
           test -f "$release/Dockerfile.ionos"
           test -f "$release/deploy/ionos/docker-compose.yml"
           ln -sfn "$release" "$current.new"
