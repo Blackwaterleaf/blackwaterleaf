@@ -134,14 +134,14 @@ jobs:
           set +e
           docker compose -p ionos --env-file /etc/blackwaterleaf/production.conf up -d --build --remove-orphans
           compose_status=$?
-          if [ "$compose_status" -ne 0 ]; then
-            echo 'Compose activation failed; rolling back' >&2
-            rollback
-            exit "$compose_status"
-          fi
-          for n in $(seq 1 30); do curl -fsS https://www.blackwaterleaf.com/healthz >/dev/null && exit 0; sleep 2; done
+          echo "Compose activation exit status: $compose_status"
+          for n in $(seq 1 30); do
+            health_body=$(curl -fsS https://www.blackwaterleaf.com/healthz 2>/dev/null)
+            if [ "$health_body" = '{"status":"ok"}' ]; then exit 0; fi
+            sleep 2
+          done
           echo 'Healthcheck failed; rolling back' >&2
           rollback
-          exit 1
+          exit "$compose_status"
           REMOTE
 
