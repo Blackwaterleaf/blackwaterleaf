@@ -1,4 +1,4 @@
-import express, { type Express } from "express";
+import express, { type Express, type Response } from "express";
 import fs from "fs";
 import { type Server } from "http";
 import { nanoid } from "nanoid";
@@ -47,6 +47,18 @@ export async function setupVite(app: Express, server: Server) {
   });
 }
 
+export function setStaticCacheHeaders(res: Pick<Response, "setHeader">, filePath: string) {
+  const normalizedPath = filePath.replace(/\\/g, "/");
+  const fileName = path.posix.basename(normalizedPath);
+  const isHashedAsset = normalizedPath.includes("/assets/") && /[-.][a-z0-9_-]{8,}\.[a-z0-9]+$/i.test(fileName);
+
+  if (isHashedAsset) {
+    res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+  } else if (fileName === "index.html") {
+    res.setHeader("Cache-Control", "no-cache");
+  }
+}
+
 export function serveStatic(app: Express) {
   const distPath =
     process.env.NODE_ENV === "development"
@@ -58,10 +70,11 @@ export function serveStatic(app: Express) {
     );
   }
 
-  app.use(express.static(distPath));
+  app.use(express.static(distPath, { setHeaders: setStaticCacheHeaders }));
 
   // fall through to index.html if the file doesn't exist
   app.use("*", (_req, res) => {
+    res.setHeader("Cache-Control", "no-cache");
     res.sendFile(path.resolve(distPath, "index.html"));
   });
 }

@@ -1,0 +1,131 @@
+name: BlackWaterLeaf – IONOS deployment
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type DEPLOY-BLACKWATERLEAF to allow the production job'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '22'
+  PNPM_VERSION: '10.4.1'
+
+jobs:
+  verify:
+    name: Verify, test and build
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - name: Run tests with non-production signing material
+        env:
+          JWT_SECRET: ci-only-blackwaterleaf-test-key-2026-not-production
+        run: pnpm test -- --runInBand
+      - run: pnpm build
+      - name: Create immutable release archive
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/release"
+          tar --exclude='./.git' \
+              --exclude='./node_modules' \
+              --exclude='./dist' \
+              --exclude='./.env' \
+              --exclude='./.env.*' \
+              --exclude='./data/catalog-media' \
+              --exclude='./uploads' \
+              --exclude='./logs' \
+              -czf "$RUNNER_TEMP/release/blackwaterleaf-${GITHUB_SHA}.tar.gz" .
+          sha256sum "$RUNNER_TEMP/release/blackwaterleaf-${GITHUB_SHA}.tar.gz" > "$RUNNER_TEMP/release/SHA256SUMS"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blackwaterleaf-release-${{ github.sha }}
+          path: ${{ runner.temp }}/release
+          if-no-files-found: error
+          retention-days: 30
+
+  deploy:
+    name: Deploy atomically to IONOS
+    needs: verify
+    if: github.event_name == 'push' || inputs.confirm == 'DEPLOY-BLACKWATERLEAF'
+    runs-on: ubuntu-22.04
+    environment:
+      name: production
+      url: https://www.blackwaterleaf.com
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: blackwaterleaf-release-${{ github.sha }}
+          path: release
+      - name: Install SSH material
+        env:
+          IONOS_SSH_KEY: ${{ secrets.IONOS_SSH_KEY }}
+          IONOS_KNOWN_HOSTS: ${{ secrets.IONOS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          test -n "$IONOS_SSH_KEY"
+          test -n "$IONOS_KNOWN_HOSTS"
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$IONOS_SSH_KEY" > ~/.ssh/ionos_ed25519
+          chmod 600 ~/.ssh/ionos_ed25519
+          printf '%s\n' "$IONOS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+      - name: Upload immutable artifact
+        env:
+          IONOS_HOST: ${{ secrets.IONOS_HOST }}
+          IONOS_USER: ${{ secrets.IONOS_USER }}
+          IONOS_PORT: ${{ secrets.IONOS_PORT || '22' }}
+        run: |
+          set -euo pipefail
+          test -n "$IONOS_HOST"; test -n "$IONOS_USER"
+          archive="release/blackwaterleaf-${GITHUB_SHA}.tar.gz"
+          scp -P "$IONOS_PORT" -i ~/.ssh/ionos_ed25519 "$archive" "$IONOS_USER@$IONOS_HOST:/tmp/blackwaterleaf-${GITHUB_SHA}.tar.gz"
+          scp -P "$IONOS_PORT" -i ~/.ssh/ionos_ed25519 release/SHA256SUMS "$IONOS_USER@$IONOS_HOST:/tmp/blackwaterleaf-${GITHUB_SHA}.SHA256SUMS"
+      - name: Atomic release, healthcheck and rollback on failure
+        env:
+          IONOS_HOST: ${{ secrets.IONOS_HOST }}
+          IONOS_USER: ${{ secrets.IONOS_USER }}
+          IONOS_PORT: ${{ secrets.IONOS_PORT || '22' }}
+        run: |
+          set -euo pipefail
+          ssh -p "$IONOS_PORT" -i ~/.ssh/ionos_ed25519 "$IONOS_USER@$IONOS_HOST" 'bash -s' <<'REMOTE'
+          set -euo pipefail
+          sha='${{ github.sha }}'
+          root=/opt/blackwaterleaf
+          release="$root/releases/$sha"
+          current="$root/current"
+          previous=''
+          if [ -L "$current" ]; then previous=$(readlink "$current"); fi
+          install -d -m 0755 "$release"
+          install -m 0644 "/tmp/blackwaterleaf-$sha.tar.gz" "$release/release.tar.gz"
+          install -m 0644 "/tmp/blackwaterleaf-$sha.SHA256SUMS" "$release/SHA256SUMS"
+          (cd "$release" && sha256sum -c SHA256SUMS)
+          tar -xzf "$release/release.tar.gz" -C "$release"
+          rm -f "$release/release.tar.gz" "$release/SHA256SUMS"
+          test -f "$release/Dockerfile.ionos"
+          test -f "$release/deploy/ionos/docker-compose.yml"
+          ln -sfn "$release" "$current.new"
+          mv -Tf "$current.new" "$current"
+          cd "$current/deploy/ionos"
+          docker compose -p blackwaterleaf --env-file /etc/blackwaterleaf/production.conf up -d --build --remove-orphans
+          for n in $(seq 1 30); do curl -fsS https://www.blackwaterleaf.com/healthz >/dev/null && exit 0; sleep 2; done
+          echo 'Healthcheck failed; rolling back' >&2
+          if [ -n "$previous" ]; then ln -sfn "$previous" "$current.new"; mv -Tf "$current.new" "$current"; cd "$current/deploy/ionos"; docker compose -p blackwaterleaf --env-file /etc/blackwaterleaf/production.conf up -d --build --remove-orphans; fi
+          exit 1
+          REMOTE
