@@ -120,13 +120,28 @@ jobs:
           rm -f "$release/blackwaterleaf-$sha.tar.gz" "$release/SHA256SUMS"
           test -f "$release/Dockerfile.ionos"
           test -f "$release/deploy/ionos/docker-compose.yml"
+          rollback() {
+            if [ -n "$previous" ]; then
+              ln -sfn "$previous" "$current.new"
+              mv -Tf "$current.new" "$current"
+              cd "$current/deploy/ionos"
+              docker compose -p ionos --env-file /etc/blackwaterleaf/production.conf up -d --build --remove-orphans || true
+            fi
+          }
           ln -sfn "$release" "$current.new"
           mv -Tf "$current.new" "$current"
           cd "$current/deploy/ionos"
-          docker compose -p blackwaterleaf --env-file /etc/blackwaterleaf/production.conf up -d --build --remove-orphans
+          set +e
+          docker compose -p ionos --env-file /etc/blackwaterleaf/production.conf up -d --build --remove-orphans
+          compose_status=$?
+          if [ "$compose_status" -ne 0 ]; then
+            echo 'Compose activation failed; rolling back' >&2
+            rollback
+            exit "$compose_status"
+          fi
           for n in $(seq 1 30); do curl -fsS https://www.blackwaterleaf.com/healthz >/dev/null && exit 0; sleep 2; done
           echo 'Healthcheck failed; rolling back' >&2
-          if [ -n "$previous" ]; then ln -sfn "$previous" "$current.new"; mv -Tf "$current.new" "$current"; cd "$current/deploy/ionos"; docker compose -p blackwaterleaf --env-file /etc/blackwaterleaf/production.conf up -d --build --remove-orphans; fi
+          rollback
           exit 1
           REMOTE
 
