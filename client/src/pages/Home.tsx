@@ -1,4 +1,3 @@
-import { ObservatoryContextHeader } from "@/components/ObservatoryPrimitives";
 import { StatePanel } from "@/components/StatePanel";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { useI18n } from "@/i18n";
@@ -6,7 +5,7 @@ import { publicPartnerCardPresentation } from "@/lib/partnerPresentation";
 import { trpc } from "@/lib/trpc";
 import { HOME_SEO_TITLES } from "@/lib/seo";
 import { WORLD_ASSETS } from "@/lib/worlds";
-import { ArrowRight, Fish, Leaf, Play, RadioTower, Sparkles, Sprout, UsersRound } from "lucide-react";
+import { ArrowRight, Fish, Leaf, Play, Sparkles, Sprout, UsersRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 
@@ -25,22 +24,18 @@ export default function Home() {
   const introVideoRef = useRef<HTMLVideoElement>(null);
   const pageTitle = HOME_SEO_TITLES[locale] ?? HOME_SEO_TITLES.en!;
   const platform = trpc.platform.availability.useQuery(undefined, { retry: false });
-  const community = trpc.community.publicPreview.useQuery({ limit: 3 }, { retry: false, staleTime: 60_000 });
+  const community = trpc.community.feed.useQuery({ limit: 3 }, { retry: false, staleTime: 60_000 });
   const partners = trpc.partners.homepage.useQuery(undefined, { retry: false });
 
   useEffect(() => { document.title = pageTitle; }, [pageTitle]);
 
   return <div className="observatory-route observatory-route--botany home-observatory-page">
-    <ObservatoryContextHeader
-      tone="botany"
-      image={WORLD_ASSETS.botany}
-      eyebrow={locale === "de" ? "DAS AQUATISCHE OBSERVATORIUM" : "THE AQUATIC OBSERVATORY"}
-      title={locale === "de" ? "GEWÄSSER. ARTEN. SCHUTZ." : "WATERS. SPECIES. PROTECTION."}
-      subtitle={locale === "de" ? "BlackWaterLeaf verbindet Menschen, Daten und Orte, um lebendige Süßwasserwelten zu verstehen und zu schützen." : "BlackWaterLeaf connects people, data and places to understand and protect living freshwater worlds."}
-      icon={RadioTower}
-      badge="PORTAL"
-      children={<><Link href="/explore" className="primary-action">{t("home.hero.action")}<ArrowRight size={15} /></Link><Link href="/profile" className="secondary-action">{locale === "de" ? "MEIN BEREICH" : "MY AREA"}</Link></>}
-    />
+    <section className="observatory-context-header home-hero" aria-label={locale === "de" ? "Das aquatische Observatorium" : "The aquatic observatory"} style={{ backgroundImage: `url(${WORLD_ASSETS.botany})` }}>
+      <span className="eyebrow">{locale === "de" ? "DAS AQUATISCHE OBSERVATORIUM" : "THE AQUATIC OBSERVATORY"}</span>
+      <h1>{locale === "de" ? "GEWÄSSER. ARTEN. SCHUTZ." : "WATERS. SPECIES. PROTECTION."}</h1>
+      <p>{locale === "de" ? "BlackWaterLeaf verbindet Menschen, Daten und Orte, um lebendige Süßwasserwelten zu verstehen und zu schützen." : "BlackWaterLeaf connects people, data and places to understand and protect living freshwater worlds."}</p>
+      <div><Link href="/explore" className="primary-action">{t("home.hero.action")}<ArrowRight size={15} /></Link><Link href="/profile" className="secondary-action">{locale === "de" ? "MEIN BEREICH" : "MY AREA"}</Link></div>
+    </section>
 
     <section className="home-portal-strip" aria-label={locale === "de" ? "BlackWaterLeaf Portale" : "BlackWaterLeaf portals"}>
       {portals.map(({ href, label, note, image, icon: Icon, tone }) => <Link key={href} className={`home-portal-row home-portal-row--${tone}`} href={href} style={{ backgroundImage: `url(${image})` }}><span className="home-portal-row__shade" /><span className="home-portal-row__icon"><Icon size={17} /></span><span><strong>{label}</strong><small>{note}</small></span><ArrowRight size={16} /></Link>)}
@@ -76,7 +71,7 @@ export default function Home() {
 
     <section className="home-observatory-grid">
       <article className="observatory-data-panel home-observation-callout"><span className="eyebrow">KARTE &amp; LISTE</span><h2>{locale === "de" ? "BEOBACHTEN. EINORDNEN. TEILEN." : "OBSERVE. CLASSIFY. SHARE."}</h2><p>{locale === "de" ? "Katalog, Community, KI-Bestimmung und Quellen bleiben verbunden. Private Anlagen und exakte Orte bleiben geschützt." : "Catalog, community, AI support and sources stay connected. Private habitats and exact locations remain protected."}</p><div><Link href="/explore#map" className="primary-action">KARTE &amp; LISTE<ArrowRight size={15} /></Link><Link href="/missions" className="secondary-action">FELDMISSIONEN</Link><Link href="/search" className="secondary-action">KATALOG</Link></div></article>
-      <article className="observatory-data-panel home-community-preview"><div className="observatory-data-panel__heading"><span className="eyebrow">COMMUNITY · AKTUELL</span><span className={`observatory-status observatory-status--${community.isSuccess && !community.isFetching ? "ready" : community.isLoading || community.isFetching ? "loading" : "error"}`}><i />{community.isSuccess && !community.isFetching ? "LIVE-VORSCHAU" : community.isLoading || community.isFetching ? "SYNC …" : "NICHT VERFÜGBAR"}</span></div><strong>{locale === "de" ? "Echte Naturmomente aus der Community" : "Real nature moments from the community"}</strong><p>{locale === "de" ? "Sieh dir öffentliche Beiträge an und entdecke, was andere gerade beobachten, pflegen und teilen." : "See public posts and discover what others are observing, caring for, and sharing."}</p>{community.isLoading ? <div className="home-feed-preview__skeleton" aria-label="Feed wird geladen" /> : community.isError ? <p className="observatory-inline-state">{locale === "de" ? "Die Vorschau ist gerade nicht erreichbar." : "The preview is currently unavailable."}</p> : community.data?.length ? <div className="home-feed-preview">{community.data.map(post => <Link key={post.id} href={`/community?post=${post.id}`} className="home-feed-preview__item">{post.media[0]?.accessUrl ? <img src={post.media[0].accessUrl} alt="" loading="lazy" /> : <span className="home-feed-preview__fallback"><Leaf size={19} /></span>}<span><strong>{post.author.displayName}</strong><small>{post.content}</small><em>{post.realm === "aquarium" ? "Aquaristik" : post.realm === "botany" ? "Botanik" : "Terraristik"} · {post.likesCount} Likes</em></span><ArrowRight size={15} /></Link>)}</div> : <p className="observatory-inline-state">{locale === "de" ? "Noch kein öffentlicher Beitrag verfügbar." : "No public post is available yet."}</p>}<div className="home-community-preview__actions"><Link href="/community" className="primary-action">FEED ENTDECKEN<ArrowRight size={14} /></Link>{!auth.isAuthenticated ? <Link href="/login" className="secondary-action">MITMACHEN</Link> : null}</div></article>
+      <article className="observatory-data-panel home-community-preview"><div className="observatory-data-panel__heading"><span className="eyebrow">COMMUNITY · AKTUELL</span><span className={`observatory-status observatory-status--${community.isSuccess && !community.isFetching ? "ready" : community.isLoading || community.isFetching ? "loading" : "error"}`}><i />{community.isSuccess && !community.isFetching ? "LIVE-VORSCHAU" : community.isLoading || community.isFetching ? "SYNC …" : "NICHT VERFÜGBAR"}</span></div><strong>{locale === "de" ? "Echte Naturmomente aus der Community" : "Real nature moments from the community"}</strong><p>{locale === "de" ? "Sieh dir öffentliche Beiträge an und entdecke, was andere gerade beobachten, pflegen und teilen." : "See public posts and discover what others are observing, caring for, and sharing."}</p>{community.isLoading ? <div className="home-feed-preview__skeleton" aria-label="Feed wird geladen" /> : community.isError ? <p className="observatory-inline-state">{locale === "de" ? "Die Vorschau ist gerade nicht erreichbar." : "The preview is currently unavailable."}</p> : community.data?.length ? <div className="home-feed-preview">{community.data.map(post => <Link key={post.id} href={`/community?post=${post.id}`} className="home-feed-preview__item">{post.media[0]?.accessUrl ? <img src={post.media[0].accessUrl} alt="" loading="lazy" /> : <span className="home-feed-preview__fallback"><Leaf size={19} /></span>}<span><strong>{post.author.name ?? post.author.username ?? "BlackWaterLeaf"}</strong><small>{post.content}</small><em>{post.realm === "aquarium" ? "Aquaristik" : post.realm === "botany" ? "Botanik" : "Terraristik"} · {post.likesCount} Likes</em></span><ArrowRight size={15} /></Link>)}</div> : <p className="observatory-inline-state">{locale === "de" ? "Noch kein öffentlicher Beitrag verfügbar." : "No public post is available yet."}</p>}<div className="home-community-preview__actions"><Link href="/community" className="primary-action">FEED ENTDECKEN<ArrowRight size={14} /></Link>{!auth.isAuthenticated ? <Link href="/login" className="secondary-action">MITMACHEN</Link> : null}</div></article>
     </section>
 
     <section className="home-partner-panel observatory-data-panel"><div className="observatory-data-panel__heading"><span className="eyebrow">PARTNER · TRANSPARENT GETRENNT</span><Link className="section-link" href="/marketplace">MARKTPLATZ<ArrowRight size={14} /></Link></div>{partners.isLoading ? <p className="observatory-inline-state">{locale === "de" ? "Partnerplatzierungen werden geprüft." : "Partner placements are being verified."}</p> : partners.isError ? <p className="observatory-inline-state">{locale === "de" ? "Partnerplatzierungen sind derzeit nicht verfügbar." : "Partner placements are unavailable."}</p> : partners.data?.length ? <div className="home-partner-list">{partners.data.slice(0, 2).map(partner => { const card = publicPartnerCardPresentation(partner, locale); return <article key={partner.placementId}><span>{card.disclosureLabel}</span><strong>{card.displayName}</strong><small>{card.partyLabel}</small>{card.destinationUrl ? <a href={card.destinationUrl} target="_blank" rel="sponsored nofollow noopener">{locale === "de" ? "Partnerseite öffnen" : "Open partner page"}<ArrowRight size={13} /></a> : null}</article>; })}</div> : <p className="observatory-inline-state">{locale === "de" ? "Noch keine aktiv freigegebene Partnerplatzierung." : "No active approved partner placement."}</p>}</section>
