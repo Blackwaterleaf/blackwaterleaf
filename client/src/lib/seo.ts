@@ -12,7 +12,7 @@ export const HOME_SEO_DESCRIPTIONS: Record<AppLocale, string> = {
   en: "BlackWaterLeaf connects botany, aquatics and terrariums with species knowledge, nature observation and a community for plant and animal lovers.",
 };
 
-export const HOME_SEO_KEYWORDS = ["Botanik", "Aquaristik", "Terraristik", "Tierwelt", "Naturbeobachtung"] as const;
+export const HOME_SEO_KEYWORDS = ["Botanik", "Aquaristik", "Terraristik", "Pflanzenpflege", "Naturbeobachtung"] as const;
 
 export const HOME_WORLD_IMAGE_ALTS: Record<AppLocale, { botany: string; aquarium: string; terrarium: string; assistant: string }> = {
   de: { botany: "Regenwaldpflanzen und Wasserfall für die Botanik-Welt", aquarium: "Bepflanztes Süßwasseraquarium für die Aquaristik-Welt", terrarium: "Moosbedecktes Terrarium für die Terraristik-Welt", assistant: "Regenwaldmotiv für den BlackWaterLeaf KI-Assistenten" },
