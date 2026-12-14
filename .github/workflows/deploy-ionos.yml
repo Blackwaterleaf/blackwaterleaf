@@ -47,13 +47,26 @@ jobs:
 
           path = Path(".github/workflows/deploy-ionos.yml")
           lines = path.read_text(encoding="utf-8").splitlines()
-          heredoc = next(i for i, line in enumerate(lines) if "<<'REMOTE'" in line)
-          start = heredoc + 1
-          end = next(i for i in range(start, len(lines)) if lines[i].strip() == "REMOTE")
+          heredocs = [
+              i for i, line in enumerate(lines)
+              if line.lstrip().startswith("ssh ") and line.strip().endswith("<<'REMOTE'")
+          ]
+          if len(heredocs) != 1:
+              raise SystemExit(f"Expected exactly one SSH REMOTE heredoc; found {len(heredocs)}")
+          start = heredocs[0] + 1
+          terminators = [
+              i for i in range(start, len(lines))
+              if lines[i].strip() == "REMOTE"
+          ]
+          if len(terminators) != 1:
+              raise SystemExit(f"Expected exactly one REMOTE terminator; found {len(terminators)}")
+          end = terminators[0]
           remote_script = "\n".join(
               line[10:] if line.startswith(" " * 10) else line
               for line in lines[start:end]
           ) + "\n"
+          if not remote_script.strip():
+              raise SystemExit("Extracted remote deployment script is empty")
           subprocess.run(["bash", "-n"], input=remote_script, text=True, check=True)
           print("Remote deployment shell syntax OK")
           PY
@@ -139,12 +152,55 @@ jobs:
           test -f "$release/Dockerfile.ionos"
           test -f "$release/deploy/ionos/docker-compose.yml"
           rollback() {
-            if [ -n "$previous" ]; then
-              ln -sfn "$previous" "$current.new"
-              mv -Tf "$current.new" "$current"
-              cd "$current/deploy/ionos"
-              docker compose -p ionos --env-file /etc/blackwaterleaf/production.conf up -d --build --remove-orphans --no-deps --force-recreate app proxy || true
+            local rollback_release_id rollback_status=0 compose_rollback_status
+            if [ -z "$previous" ]; then
+              echo 'ROLLBACK FEHLGESCHLAGEN: previous release symlink is missing' >&2
+              return 1
             fi
+            rollback_release_id=$(basename "$previous")
+            if ! ln -sfn "$previous" "$current.new" || ! mv -Tf "$current.new" "$current"; then
+              echo 'ROLLBACK FEHLGESCHLAGEN: unable to restore previous release symlink' >&2
+              return 1
+            fi
+            if ! cd "$current/deploy/ionos"; then
+              echo 'ROLLBACK FEHLGESCHLAGEN: previous release directory is unavailable' >&2
+              return 1
+            fi
+            RELEASE_ID="$rollback_release_id" docker compose -p ionos --env-file /etc/blackwaterleaf/production.conf up -d --build --remove-orphans --no-deps --force-recreate app proxy
+            compose_rollback_status=$?
+            echo "Rollback Compose exit status: $compose_rollback_status"
+            if [ "$compose_rollback_status" -ne 0 ]; then
+              echo "ROLLBACK FEHLGESCHLAGEN: Compose restore returned $compose_rollback_status" >&2
+              rollback_status=1
+            fi
+            for n in $(seq 1 30); do
+              echo "ROLLBACK_HEALTH_ATTEMPT=$n EXPECTED_OLD_RELEASE_ID=$rollback_release_id"
+              app_ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' ionos-app-1 2>/dev/null)
+              if [ -n "$app_ip" ]; then
+                app_raw=$(curl -sS --max-time 5 -w $'\n__HTTP_STATUS__=%{http_code}' "http://$app_ip:3000/healthz" 2>&1)
+                app_curl_exit=$?
+              else
+                app_raw='Unable to determine ionos-app-1 IP after rollback'
+                app_curl_exit=1
+              fi
+              validate_rollback_response APP "$app_curl_exit" "$app_raw"
+              app_rollback_check=$?
+              check_rollback_endpoint DOCKER_NGINX http://127.0.0.1:8080/healthz
+              proxy_rollback_check=$?
+              check_rollback_endpoint PUBLIC https://www.blackwaterleaf.com/healthz
+              public_rollback_check=$?
+              if [ "$app_rollback_check" -eq 0 ] && [ "$proxy_rollback_check" -eq 0 ] && [ "$public_rollback_check" -eq 0 ]; then
+                if [ "$rollback_status" -ne 0 ]; then
+                  echo 'ROLLBACK FEHLGESCHLAGEN: health endpoints respond, but Compose restore failed' >&2
+                  return 1
+                fi
+                echo "ROLLBACK_VERIFIED_RELEASE_ID=$rollback_release_id"
+                return 0
+              fi
+              sleep 2
+            done
+            echo 'ROLLBACK FEHLGESCHLAGEN: old release health validation did not pass on all endpoints' >&2
+            return 1
           }
           ln -sfn "$release" "$current.new"
           mv -Tf "$current.new" "$current"
@@ -189,6 +245,46 @@ jobs:
             raw=$(curl -sS --max-time 5 -w $'\n__HTTP_STATUS__=%{http_code}' "$url" 2>&1)
             curl_exit=$?
             validate_response "$label" "$curl_exit" "$raw"
+            return $?
+          }
+          validate_rollback_response() {
+            local label="$1" curl_exit="$2" raw="$3" status body
+            if [[ "$raw" == *$'\n__HTTP_STATUS__='* ]]; then
+              status="${raw##*$'\n__HTTP_STATUS__='}"
+              body="${raw%$'\n__HTTP_STATUS__='*}"
+            else
+              status=000
+              body="$raw"
+            fi
+            printf '%s_ROLLBACK_HTTP_STATUS=%s\n' "$label" "$status"
+            printf '%s_ROLLBACK_RESPONSE=%s\n' "$label" "$body"
+            printf '%s_ROLLBACK_CURL_EXIT=%s\n' "$label" "$curl_exit"
+            if [ "$curl_exit" -ne 0 ]; then return 1; fi
+            docker exec \
+              -e "NEW_RELEASE_ID=$sha" \
+              -e "HEALTH_HTTP_STATUS=$status" \
+              -e "HEALTH_RESPONSE=$body" \
+              -e "HEALTH_LABEL=$label" \
+              ionos-app-1 node -e '
+                const label = process.env.HEALTH_LABEL;
+                const newRelease = process.env.NEW_RELEASE_ID;
+                const status = Number(process.env.HEALTH_HTTP_STATUS);
+                const body = process.env.HEALTH_RESPONSE ?? "";
+                let payload;
+                try { payload = JSON.parse(body); } catch {}
+                const releaseId = payload?.releaseId;
+                const ok = status === 200 && payload?.status === "ok" &&
+                  typeof releaseId === "string" && releaseId.length > 0 && releaseId !== newRelease;
+                console.log(`${label}_ROLLBACK_JSON_VALID=${ok}`);
+                console.log(`${label}_ROLLBACK_RELEASE_ID=${releaseId ?? "missing"}`);
+                process.exit(ok ? 0 : 1);
+              '
+          }
+          check_rollback_endpoint() {
+            local label="$1" url="$2" raw curl_exit
+            raw=$(curl -sS --max-time 5 -w $'\n__HTTP_STATUS__=%{http_code}' "$url" 2>&1)
+            curl_exit=$?
+            validate_rollback_response "$label" "$curl_exit" "$raw"
             return $?
           }
           for n in $(seq 1 30); do
