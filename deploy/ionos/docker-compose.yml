@@ -17,7 +17,7 @@ services:
   app:
     build:
       context: ../..
-      dockerfile: ../../Dockerfile.ionos
+      dockerfile: Dockerfile.ionos
     restart: unless-stopped
     env_file: /etc/blackwaterleaf/production.conf
     environment:
