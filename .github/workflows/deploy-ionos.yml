@@ -142,6 +142,6 @@ jobs:
           done
           echo 'Healthcheck failed; rolling back' >&2
           rollback
-          exit "$compose_status"
+          exit 1
           REMOTE
 
