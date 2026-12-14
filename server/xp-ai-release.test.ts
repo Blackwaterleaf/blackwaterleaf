@@ -40,6 +40,22 @@ describe("XP and AI staged release guards", () => {
     expect(index).not.toContain("findAvailablePort");
   });
 
+  it("checks the expected release identity in local, proxy, and public health responses", () => {
+    const index = source("server/_core/index.ts");
+    const compose = source("deploy/ionos/docker-compose.yml");
+    const dockerfile = source("Dockerfile.ionos");
+    const workflow = source(".github/workflows/deploy-ionos.yml");
+
+    expect(index).toContain('const releaseId = process.env.RELEASE_ID || "development";');
+    expect(index).toContain('res.status(200).json({ status: "ok", releaseId })');
+    expect(compose).toContain("context: ../..");
+    expect(compose).toContain("RELEASE_ID: ${RELEASE_ID:-development}");
+    expect(dockerfile).toContain("data?.releaseId === process.env.RELEASE_ID");
+    expect(workflow).toContain('payload?.status === "ok"');
+    expect(workflow).toContain('payload?.releaseId === expected');
+    expect(workflow).toContain("http://127.0.0.1:8080/healthz");
+  });
+
   it("grants XP only from server-created source identifiers", () => {
     const assistant = source("server/routers/assistant.ts");
     const observations = source("server/routers/observations.ts");

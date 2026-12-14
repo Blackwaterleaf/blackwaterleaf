@@ -39,6 +39,24 @@ jobs:
           JWT_SECRET: ci-only-blackwaterleaf-test-key-2026-not-production
         run: pnpm test -- --runInBand
       - run: pnpm build
+      - name: Validate remote deployment shell syntax
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import subprocess
+
+          path = Path(".github/workflows/deploy-ionos.yml")
+          lines = path.read_text(encoding="utf-8").splitlines()
+          heredoc = next(i for i, line in enumerate(lines) if "<<'REMOTE'" in line)
+          start = heredoc + 1
+          end = next(i for i in range(start, len(lines)) if lines[i].strip() == "REMOTE")
+          remote_script = "\n".join(
+              line[10:] if line.startswith(" " * 10) else line
+              for line in lines[start:end]
+          ) + "\n"
+          subprocess.run(["bash", "-n"], input=remote_script, text=True, check=True)
+          print("Remote deployment shell syntax OK")
+          PY
       - name: Create immutable release archive
         run: |
           set -euo pipefail
@@ -132,13 +150,64 @@ jobs:
           mv -Tf "$current.new" "$current"
           cd "$current/deploy/ionos"
           set +e
-          docker compose -p ionos --env-file /etc/blackwaterleaf/production.conf up -d --build --remove-orphans --no-deps --force-recreate app proxy
+          RELEASE_ID="$sha" docker compose -p ionos --env-file /etc/blackwaterleaf/production.conf up -d --build --remove-orphans --no-deps --force-recreate app proxy
           compose_status=$?
           echo "Compose activation exit status: $compose_status"
+          validate_response() {
+            local label="$1" curl_exit="$2" raw="$3" status body
+            if [[ "$raw" == *$'\n__HTTP_STATUS__='* ]]; then
+              status="${raw##*$'\n__HTTP_STATUS__='}"
+              body="${raw%$'\n__HTTP_STATUS__='*}"
+            else
+              status=000
+              body="$raw"
+            fi
+            printf '%s_HTTP_STATUS=%s\n' "$label" "$status"
+            printf '%s_RESPONSE=%s\n' "$label" "$body"
+            printf '%s_CURL_EXIT=%s\n' "$label" "$curl_exit"
+            if [ "$curl_exit" -ne 0 ]; then return 1; fi
+            docker exec \
+              -e "EXPECTED_RELEASE_ID=$sha" \
+              -e "HEALTH_HTTP_STATUS=$status" \
+              -e "HEALTH_RESPONSE=$body" \
+              -e "HEALTH_LABEL=$label" \
+              ionos-app-1 node -e '
+                const label = process.env.HEALTH_LABEL;
+                const expected = process.env.EXPECTED_RELEASE_ID;
+                const status = Number(process.env.HEALTH_HTTP_STATUS);
+                const body = process.env.HEALTH_RESPONSE ?? "";
+                let payload;
+                try { payload = JSON.parse(body); } catch {}
+                const ok = status === 200 && payload?.status === "ok" && payload?.releaseId === expected;
+                console.log(`${label}_JSON_VALID=${ok}`);
+                console.log(`${label}_ACTUAL_RELEASE=${payload?.releaseId ?? "missing"}`);
+                process.exit(ok ? 0 : 1);
+              '
+          }
+          check_http_endpoint() {
+            local label="$1" url="$2" raw curl_exit
+            raw=$(curl -sS --max-time 5 -w $'\n__HTTP_STATUS__=%{http_code}' "$url" 2>&1)
+            curl_exit=$?
+            validate_response "$label" "$curl_exit" "$raw"
+            return $?
+          }
           for n in $(seq 1 30); do
-            local_health=$(docker exec ionos-app-1 node -e "fetch('http://127.0.0.1:3000/healthz').then(async r=>{process.stdout.write(await r.text());process.exit(r.status===200?0:1)}).catch(()=>process.exit(1))" 2>/dev/null)
-            public_health=$(curl -fsS https://www.blackwaterleaf.com/healthz 2>/dev/null)
-            if [ "$local_health" = '{"status":"ok"}' ] && [ "$public_health" = '{"status":"ok"}' ]; then exit 0; fi
+            echo "HEALTH_ATTEMPT=$n EXPECTED_RELEASE_ID=$sha"
+            app_ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' ionos-app-1 2>/dev/null)
+            if [ -n "$app_ip" ]; then
+              app_raw=$(curl -sS --max-time 5 -w $'\n__HTTP_STATUS__=%{http_code}' "http://$app_ip:3000/healthz" 2>&1)
+              app_curl_exit=$?
+            else
+              app_raw='Unable to determine ionos-app-1 IP'
+              app_curl_exit=1
+            fi
+            validate_response APP "$app_curl_exit" "$app_raw"
+            app_check=$?
+            check_http_endpoint DOCKER_NGINX http://127.0.0.1:8080/healthz
+            proxy_check=$?
+            check_http_endpoint PUBLIC https://www.blackwaterleaf.com/healthz
+            public_check=$?
+            if [ "$compose_status" -eq 0 ] && [ "$app_check" -eq 0 ] && [ "$proxy_check" -eq 0 ] && [ "$public_check" -eq 0 ]; then exit 0; fi
             sleep 2
           done
           echo 'Healthcheck failed; rolling back' >&2

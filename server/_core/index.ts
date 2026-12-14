@@ -26,7 +26,10 @@ async function startServer() {
   const server = createServer(app);
   app.set("trust proxy", 1);
   app.disable("x-powered-by");
-  app.get("/healthz", (_req, res) => res.status(200).json({ status: "ok" }));
+  const releaseId = process.env.RELEASE_ID || "development";
+  app.get("/healthz", (_req, res) =>
+    res.status(200).json({ status: "ok", releaseId })
+  );
   app.use(securityHeaders);
   // 12 MB request limit allows an 8 MB image plus base64 overhead while
   // preventing the previous unrestricted 50 MB API payload surface.
