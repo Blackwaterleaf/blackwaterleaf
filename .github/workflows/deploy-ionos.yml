@@ -52,7 +52,7 @@ jobs:
               --exclude='./uploads' \
               --exclude='./logs' \
               -czf "$RUNNER_TEMP/release/blackwaterleaf-${GITHUB_SHA}.tar.gz" .
-          sha256sum "$RUNNER_TEMP/release/blackwaterleaf-${GITHUB_SHA}.tar.gz" > "$RUNNER_TEMP/release/SHA256SUMS"
+          (cd "$RUNNER_TEMP/release" && sha256sum "blackwaterleaf-${GITHUB_SHA}.tar.gz" > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
           name: blackwaterleaf-release-${{ github.sha }}
@@ -129,3 +129,4 @@ jobs:
           if [ -n "$previous" ]; then ln -sfn "$previous" "$current.new"; mv -Tf "$current.new" "$current"; cd "$current/deploy/ionos"; docker compose -p blackwaterleaf --env-file /etc/blackwaterleaf/production.conf up -d --build --remove-orphans; fi
           exit 1
           REMOTE
+
