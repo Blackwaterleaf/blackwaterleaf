@@ -307,7 +307,10 @@ jobs:
             sleep 2
           done
           echo 'Healthcheck failed; rolling back' >&2
+          echo 'Container startup diagnostics:' >&2
+          docker inspect ionos-app-1 --format 'status={{.State.Status}} exit={{.State.ExitCode}} error={{.State.Error}} oom={{.State.OOMKilled}}' >&2 || true
+          docker logs --tail 80 ionos-app-1 2>&1 \
+            | sed -E 's/(JWT_SECRET|SESSION_SECRET|OAUTH_CLIENT_SECRET|BUILT_IN_FORGE_API_KEY|OPENAI_API_KEY|BWL_DB_PASSWORD|BWL_DB_ROOT_PASSWORD)=([^ ]+)/\1=<redacted>/g' >&2 || true
           rollback
           exit 1
           REMOTE
-
