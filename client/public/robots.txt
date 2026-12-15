@@ -1,19 +1,11 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /api/
 Disallow: /login
 Disallow: /register
-Disallow: /forgot-password
-Disallow: /reset-password
-Disallow: /verify-email
-Disallow: /search
-Disallow: /saved
-Disallow: /member/
 Disallow: /profile
-Disallow: /today
 Disallow: /notifications
-Disallow: /community
-Disallow: /flow/
-Disallow: /marketplace/manage
+Disallow: /messages
 
 Sitemap: https://blackwaterleaf.com/sitemap.xml

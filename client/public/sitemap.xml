@@ -1,22 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <sitemap><loc>https://blackwaterleaf.com/sitemap-de.xml</loc><lastmod>2026-09-27</lastmod></sitemap>
-  <sitemap><loc>https://blackwaterleaf.com/sitemap-en.xml</loc><lastmod>2026-09-27</lastmod></sitemap>
-  <sitemap><loc>https://blackwaterleaf.com/sitemap-zh-CN.xml</loc><lastmod>2026-09-27</lastmod></sitemap>
-  <sitemap><loc>https://blackwaterleaf.com/sitemap-es.xml</loc><lastmod>2026-09-27</lastmod></sitemap>
-  <sitemap><loc>https://blackwaterleaf.com/sitemap-fr.xml</loc><lastmod>2026-09-27</lastmod></sitemap>
-  <sitemap><loc>https://blackwaterleaf.com/sitemap-it.xml</loc><lastmod>2026-09-27</lastmod></sitemap>
-  <sitemap><loc>https://blackwaterleaf.com/sitemap-pt-BR.xml</loc><lastmod>2026-09-27</lastmod></sitemap>
-  <sitemap><loc>https://blackwaterleaf.com/sitemap-ja.xml</loc><lastmod>2026-09-27</lastmod></sitemap>
-  <sitemap><loc>https://blackwaterleaf.com/sitemap-ko.xml</loc><lastmod>2026-09-27</lastmod></sitemap>
-  <sitemap><loc>https://blackwaterleaf.com/sitemap-nl.xml</loc><lastmod>2026-09-27</lastmod></sitemap>
-  <sitemap><loc>https://blackwaterleaf.com/sitemap-tr.xml</loc><lastmod>2026-09-27</lastmod></sitemap>
-  <sitemap><loc>https://blackwaterleaf.com/sitemap-pl.xml</loc><lastmod>2026-09-27</lastmod></sitemap>
-  <sitemap><loc>https://blackwaterleaf.com/sitemap-ar.xml</loc><lastmod>2026-09-27</lastmod></sitemap>
-  <sitemap><loc>https://blackwaterleaf.com/sitemap-sv.xml</loc><lastmod>2026-09-27</lastmod></sitemap>
-  <sitemap><loc>https://blackwaterleaf.com/sitemap-da.xml</loc><lastmod>2026-09-27</lastmod></sitemap>
-  <sitemap><loc>https://blackwaterleaf.com/sitemap-hi.xml</loc><lastmod>2026-09-27</lastmod></sitemap>
-  <sitemap><loc>https://blackwaterleaf.com/sitemap-id.xml</loc><lastmod>2026-09-27</lastmod></sitemap>
-  <sitemap><loc>https://blackwaterleaf.com/sitemap-vi.xml</loc><lastmod>2026-09-27</lastmod></sitemap>
-  <sitemap><loc>https://blackwaterleaf.com/sitemap-uk.xml</loc><lastmod>2026-09-27</lastmod></sitemap>
-</sitemapindex>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://blackwaterleaf.com/</loc></url>
+  <url><loc>https://blackwaterleaf.com/explore</loc></url>
+  <url><loc>https://blackwaterleaf.com/community</loc></url>
+  <url><loc>https://blackwaterleaf.com/knowledge</loc></url>
+  <url><loc>https://blackwaterleaf.com/world/botany</loc></url>
+  <url><loc>https://blackwaterleaf.com/world/aquarium</loc></url>
+  <url><loc>https://blackwaterleaf.com/world/terrarium</loc></url>
+  <url><loc>https://blackwaterleaf.com/assistant</loc></url>
+</urlset>

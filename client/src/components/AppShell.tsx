@@ -9,8 +9,7 @@ import {
   UsersRound,
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
-import { resolveAccountLocale, useI18n, type AppLocale } from "@/i18n";
-import { SEO_LOCALES, getSeoMeta } from "@/lib/seo";
+import { resolveAccountLocale, useI18n } from "@/i18n";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { lazy, useEffect, type PropsWithChildren } from "react";
@@ -19,8 +18,6 @@ import { ConnectionStateBanner } from "./ConnectionStateBanner";
 const IdentificationShell = lazy(() =>
   import("./IdentificationShell").then(module => ({ default: module.IdentificationShell })),
 );
-
-const SEO_ORIGIN = "https://blackwaterleaf.com";
 
 const navigation = [
   { href: "/", label: "tabs.home" as const, icon: Home },
@@ -89,56 +86,6 @@ export function AppShell({ children }: PropsWithChildren) {
       return;
     dailyCheckIn.mutate();
   }, [auth.isAuthenticated, dailyCheckIn, experience.data?.status]);
-  useEffect(() => {
-    const pathname = location.split("?")[0] || "/";
-    const noIndex = pathname.startsWith("/profile") || pathname.startsWith("/community") || pathname.startsWith("/admin") || pathname.startsWith("/flow/");
-    const meta = getSeoMeta(pathname, locale);
-    const setMeta = (selector: string, attribute: "name" | "property", value: string) => {
-      let element = document.querySelector<HTMLMetaElement>(selector);
-      if (!element) {
-        element = document.createElement("meta");
-        element.setAttribute(attribute, selector.match(/^[^=]+="([^"]+)"/)?.[1] ?? "");
-        document.head.appendChild(element);
-      }
-      element.content = value;
-    };
-    let robots = document.querySelector('meta[name="robots"]');
-    if (!robots) {
-      robots = document.createElement("meta");
-      robots.setAttribute("name", "robots");
-      document.head.appendChild(robots);
-    }
-    robots.setAttribute("content", noIndex ? "noindex, nofollow, noarchive" : "index, follow");
-    document.title = meta.title;
-    document.documentElement.lang = locale;
-    setMeta('meta[name="description"]', "name", meta.description);
-    setMeta('meta[name="keywords"]', "name", meta.keywords);
-    setMeta('meta[property="og:title"]', "property", meta.title);
-    setMeta('meta[property="og:description"]', "property", meta.description);
-    const localizedUrl = (targetLocale: AppLocale) => {
-      const url = new URL(pathname, SEO_ORIGIN);
-      if (targetLocale !== "de") url.searchParams.set("lang", targetLocale);
-      return url.href;
-    };
-    const canonicalUrl = localizedUrl(locale);
-    let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (!canonical) {
-      canonical = document.createElement("link");
-      canonical.rel = "canonical";
-      document.head.appendChild(canonical);
-    }
-    canonical.href = canonicalUrl;
-    setMeta('meta[property="og:url"]', "property", canonicalUrl);
-    document.querySelectorAll('link[data-seo-alternate="true"]').forEach(link => link.remove());
-    if (!noIndex) for (const targetLocale of SEO_LOCALES) {
-      const alternate = document.createElement("link");
-      alternate.rel = "alternate";
-      alternate.hreflang = targetLocale;
-      alternate.href = localizedUrl(targetLocale);
-      alternate.dataset.seoAlternate = "true";
-      document.head.appendChild(alternate);
-    }
-  }, [locale, location]);
 
   if (
     location === "/assistant" ||
@@ -159,7 +106,7 @@ export function AppShell({ children }: PropsWithChildren) {
           aria-label="BlackWaterLeaf Home"
         >
           <span className="brand-mark">
-            <img src="/icons/blackwaterleaf-192.png" alt="BlackWaterLeaf Logo" />
+            <Leaf size={21} strokeWidth={1.8} />
           </span>
           <span className="brand-name">BLACKWATERLEAF</span>
         </Link>
@@ -208,10 +155,10 @@ export function AppShell({ children }: PropsWithChildren) {
             </summary>
             <div className="profile-quick-menu__panel">
               <p className="profile-quick-menu__eyebrow">
-                PROFIL Ã‚Â· SCHNELLWAHL
+                PROFIL · SCHNELLWAHL
               </p>
               <Link href="/profile" className="profile-quick-menu__item">
-                Profil ÃƒÂ¶ffnen
+                Profil öffnen
               </Link>
               <Link
                 href="/profile/settings#profile-edit"
@@ -226,16 +173,16 @@ export function AppShell({ children }: PropsWithChildren) {
                 Profilbild bearbeiten
               </Link>
               <Link href="/world/botany" className="profile-quick-menu__item">
-                01 Ã‚Â· Botanik
+                01 · Botanik
               </Link>
               <Link href="/world/aquarium" className="profile-quick-menu__item">
-                02 Ã‚Â· Aquaristik
+                02 · Aquaristik
               </Link>
               <Link
                 href="/world/terrarium"
                 className="profile-quick-menu__item"
               >
-                03 Ã‚Â· Terraristik
+                03 · Terraristik
               </Link>
               <Link
                 href="/profile/settings#profile-tools"
