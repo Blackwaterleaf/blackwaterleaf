@@ -208,10 +208,10 @@ export function AppShell({ children }: PropsWithChildren) {
             </summary>
             <div className="profile-quick-menu__panel">
               <p className="profile-quick-menu__eyebrow">
-                PROFIL Ã‚Â· SCHNELLWAHL
+                PROFIL · SCHNELLWAHL
               </p>
               <Link href="/profile" className="profile-quick-menu__item">
-                Profil ÃƒÂ¶ffnen
+                Profil öffnen
               </Link>
               <Link
                 href="/profile/settings#profile-edit"
@@ -226,16 +226,16 @@ export function AppShell({ children }: PropsWithChildren) {
                 Profilbild bearbeiten
               </Link>
               <Link href="/world/botany" className="profile-quick-menu__item">
-                01 Ã‚Â· Botanik
+                01 · Botanik
               </Link>
               <Link href="/world/aquarium" className="profile-quick-menu__item">
-                02 Ã‚Â· Aquaristik
+                02 · Aquaristik
               </Link>
               <Link
                 href="/world/terrarium"
                 className="profile-quick-menu__item"
               >
-                03 Ã‚Â· Terraristik
+                03 · Terraristik
               </Link>
               <Link
                 href="/profile/settings#profile-tools"
