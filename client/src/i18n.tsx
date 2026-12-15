@@ -3,6 +3,11 @@ import { createContext, useContext, useEffect, useMemo, useState, type PropsWith
 export type AppLocale = "de" | "en";
 export type UnitSystem = "metric" | "imperial";
 
+export const APP_LOCALES = [
+  { value: "de", nativeLabel: "Deutsch" },
+  { value: "en", nativeLabel: "English" },
+] as const satisfies readonly { value: AppLocale; nativeLabel: string }[];
+
 const de = {
   "tabs.home": "Home",
   "tabs.explore": "Entdecken",
