@@ -12,7 +12,9 @@ export const ENV = {
 export function assertProductionRuntimeConfiguration(env: NodeJS.ProcessEnv = process.env): void {
   if (env.NODE_ENV !== "production") return;
 
-  const missing = ["VITE_APP_ID", "JWT_SECRET"].filter(key => !env[key]?.trim());
+  const selfHostedAuthOnly = env.BWL_SELF_HOSTED_AUTH_ONLY === "true";
+  const requiredKeys = selfHostedAuthOnly ? ["JWT_SECRET"] : ["VITE_APP_ID", "JWT_SECRET"];
+  const missing = requiredKeys.filter(key => !env[key]?.trim());
   if (missing.length > 0) {
     throw new Error(`Production runtime requires: ${missing.join(", ")}`);
   }
