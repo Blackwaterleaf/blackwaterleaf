@@ -3,6 +3,21 @@
 // Downloads return /manus-storage/{key} paths served via 307 redirect.
 
 import { ENV } from "./_core/env";
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+
+function getLocalStorageRoot() {
+  return process.env.BWL_STORAGE_ROOT?.trim() || "";
+}
+
+function localStoragePath(root: string, key: string) {
+  const resolvedRoot = path.resolve(root);
+  const resolvedPath = path.resolve(resolvedRoot, key);
+  if (resolvedPath !== resolvedRoot && !resolvedPath.startsWith(`${resolvedRoot}${path.sep}`)) {
+    throw new Error("Invalid storage key");
+  }
+  return resolvedPath;
+}
 
 function getForgeConfig() {
   const forgeUrl = ENV.forgeApiUrl;
@@ -33,8 +48,18 @@ export async function storagePut(
   data: Buffer | Uint8Array | string,
   contentType = "application/octet-stream",
 ): Promise<{ key: string; url: string }> {
-  const { forgeUrl, forgeKey } = getForgeConfig();
   const key = appendHashSuffix(normalizeKey(relKey));
+  const localRoot = getLocalStorageRoot();
+
+  if (localRoot) {
+    const destination = localStoragePath(localRoot, key);
+    await mkdir(path.dirname(destination), { recursive: true });
+    const buffer = typeof data === "string" ? Buffer.from(data) : Buffer.from(data);
+    await writeFile(destination, buffer);
+    return { key, url: `/manus-storage/${key}` };
+  }
+
+  const { forgeUrl, forgeKey } = getForgeConfig();
 
   // 1. Get presigned PUT URL from Forge
   const presignUrl = new URL("v1/storage/presign/put", forgeUrl + "/");
@@ -77,6 +102,8 @@ export async function storageGet(relKey: string): Promise<{ key: string; url: st
 }
 
 export async function storageGetSignedUrl(relKey: string): Promise<string> {
+  if (getLocalStorageRoot()) return `/manus-storage/${normalizeKey(relKey)}`;
+
   const { forgeUrl, forgeKey } = getForgeConfig();
   const key = normalizeKey(relKey);
 

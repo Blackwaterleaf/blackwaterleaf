@@ -77,6 +77,7 @@ jobs:
           tar --exclude='./.git' \
               --exclude='./node_modules' \
               --exclude='./dist' \
+              --exclude='./docs/design' \
               --exclude='./.env' \
               --exclude='./.env.*' \
               --exclude='./data/catalog-media' \
