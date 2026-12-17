@@ -21,4 +21,12 @@ describe("production runtime configuration", () => {
   it("accepts a complete production configuration", () => {
     expect(() => assertProductionRuntimeConfiguration({ NODE_ENV: "production", VITE_APP_ID: "bwl", JWT_SECRET: "a".repeat(32) })).not.toThrow();
   });
+
+  it("accepts IONOS self-hosted auth without Manus app identity", () => {
+    expect(() => assertProductionRuntimeConfiguration({
+      NODE_ENV: "production",
+      BWL_SELF_HOSTED_AUTH_ONLY: "true",
+      JWT_SECRET: "a".repeat(32),
+    })).not.toThrow();
+  });
 });
