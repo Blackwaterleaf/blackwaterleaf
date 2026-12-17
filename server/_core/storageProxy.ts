@@ -1,11 +1,28 @@
 import type { Express } from "express";
 import { ENV } from "./env";
+import path from "node:path";
 
 export function registerStorageProxy(app: Express) {
   app.get("/manus-storage/*", async (req, res) => {
     const key = (req.params as Record<string, string>)[0];
     if (!key) {
       res.status(400).send("Missing storage key");
+      return;
+    }
+
+    const localRoot = process.env.BWL_STORAGE_ROOT?.trim() || "";
+    if (localRoot) {
+      const resolvedRoot = path.resolve(localRoot);
+      const resolvedPath = path.resolve(resolvedRoot, key);
+      if (resolvedPath !== resolvedRoot && !resolvedPath.startsWith(`${resolvedRoot}${path.sep}`)) {
+        res.status(400).send("Invalid storage key");
+        return;
+      }
+      res.set("Cache-Control", "public, max-age=86400, immutable");
+      res.sendFile(resolvedPath, err => {
+        const statusCode = err ? (err as { statusCode?: number }).statusCode : undefined;
+        if (err && !res.headersSent) res.status(statusCode === 404 ? 404 : 500).send("Storage file unavailable");
+      });
       return;
     }
 
