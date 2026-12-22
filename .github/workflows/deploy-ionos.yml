@@ -178,7 +178,7 @@ jobs:
               echo "ROLLBACK_HEALTH_ATTEMPT=$n EXPECTED_OLD_RELEASE_ID=$rollback_release_id"
               app_ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' ionos-app-1 2>/dev/null)
               if [ -n "$app_ip" ]; then
-                app_raw=$(curl -sS --max-time 5 -w $'\n__HTTP_STATUS__=%{http_code}' "http://$app_ip:3000/healthz" 2>&1)
+                app_raw=$(curl -sS --max-time 5 --resolve www.blackwaterleaf.com:443:127.0.0.1 -w $'\n__HTTP_STATUS__=%{http_code}' "http://$app_ip:3000/healthz" 2>&1)
                 app_curl_exit=$?
               else
                 app_raw='Unable to determine ionos-app-1 IP after rollback'
@@ -243,7 +243,7 @@ jobs:
           }
           check_http_endpoint() {
             local label="$1" url="$2" raw curl_exit
-            raw=$(curl -sS --max-time 5 -w $'\n__HTTP_STATUS__=%{http_code}' "$url" 2>&1)
+            raw=$(curl -sS --max-time 5 --resolve www.blackwaterleaf.com:443:127.0.0.1 -w $'\n__HTTP_STATUS__=%{http_code}' "$url" 2>&1)
             curl_exit=$?
             validate_response "$label" "$curl_exit" "$raw"
             return $?
@@ -283,7 +283,7 @@ jobs:
           }
           check_rollback_endpoint() {
             local label="$1" url="$2" raw curl_exit
-            raw=$(curl -sS --max-time 5 -w $'\n__HTTP_STATUS__=%{http_code}' "$url" 2>&1)
+            raw=$(curl -sS --max-time 5 --resolve www.blackwaterleaf.com:443:127.0.0.1 -w $'\n__HTTP_STATUS__=%{http_code}' "$url" 2>&1)
             curl_exit=$?
             validate_rollback_response "$label" "$curl_exit" "$raw"
             return $?
@@ -292,7 +292,7 @@ jobs:
             echo "HEALTH_ATTEMPT=$n EXPECTED_RELEASE_ID=$sha"
             app_ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' ionos-app-1 2>/dev/null)
             if [ -n "$app_ip" ]; then
-              app_raw=$(curl -sS --max-time 5 -w $'\n__HTTP_STATUS__=%{http_code}' "http://$app_ip:3000/healthz" 2>&1)
+              app_raw=$(curl -sS --max-time 5 --resolve www.blackwaterleaf.com:443:127.0.0.1 -w $'\n__HTTP_STATUS__=%{http_code}' "http://$app_ip:3000/healthz" 2>&1)
               app_curl_exit=$?
             else
               app_raw='Unable to determine ionos-app-1 IP'
