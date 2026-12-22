@@ -27,6 +27,9 @@ jobs:
       name: production
     if: inputs.confirm == 'HOST-MAINTENANCE'
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
       - name: Install SSH material
         env:
           IONOS_SSH_KEY: ${{ secrets.IONOS_SSH_KEY }}
