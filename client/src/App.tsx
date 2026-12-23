@@ -7,6 +7,11 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 // Alte Adressen (Runde 1 V2): Weiterleitung auf die echten Seiten
 const LEGACY_REDIRECTS: Record<string, string> = {
+  "/account": "/login",
+  "/legal": "/impressum",
+  "/plant": "/world/botany",
+  "/aquarium": "/world/aquarium",
+  "/terrarium": "/world/terrarium",
   "/botanik": "/world/botany",
   "/aquaristik": "/world/aquarium",
   "/terraristik": "/world/terrarium",
@@ -30,13 +35,22 @@ const MarketplaceProduct = lazy(() => import("./pages/MarketplaceProduct"));
 const SpeciesIdentification = lazy(
   () => import("./pages/SpeciesIdentification")
 );
-const Impressum = lazy(() => import("./pages/Legal").then(m => ({ default: m.Impressum })));
-const Datenschutz = lazy(() => import("./pages/Legal").then(m => ({ default: m.Datenschutz })));
+const Impressum = lazy(() =>
+  import("./pages/Legal").then(m => ({ default: m.Impressum }))
+);
+const Datenschutz = lazy(() =>
+  import("./pages/Legal").then(m => ({ default: m.Datenschutz }))
+);
 const SpeciesKnowledge = lazy(() => import("./pages/SpeciesKnowledge"));
 
 function RouteLoading() {
   return (
-    <div className="app-content" role="status" aria-live="polite" aria-label="Seite wird geladen">
+    <div
+      className="app-content"
+      role="status"
+      aria-live="polite"
+      aria-label="Seite wird geladen"
+    >
       <div className="route-skeleton" aria-hidden="true">
         <div className="route-skeleton__bar route-skeleton__bar--eyebrow" />
         <div className="route-skeleton__bar route-skeleton__bar--title" />
@@ -87,6 +101,11 @@ function Router() {
               <Route path={"/marketplace"} component={Marketplace} />
               <Route path={"/flow/:flow"} component={FlowDestination} />
               <Route path={"/world/:realm"} component={Realm} />
+              <Route path={"/account"} component={LegacyRedirect} />
+              <Route path={"/legal"} component={LegacyRedirect} />
+              <Route path={"/plant"} component={LegacyRedirect} />
+              <Route path={"/aquarium"} component={LegacyRedirect} />
+              <Route path={"/terrarium"} component={LegacyRedirect} />
               <Route path={"/botanik"} component={LegacyRedirect} />
               <Route path={"/aquaristik"} component={LegacyRedirect} />
               <Route path={"/terraristik"} component={LegacyRedirect} />

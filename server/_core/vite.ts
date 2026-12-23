@@ -47,10 +47,15 @@ export async function setupVite(app: Express, server: Server) {
   });
 }
 
-export function setStaticCacheHeaders(res: Pick<Response, "setHeader">, filePath: string) {
+export function setStaticCacheHeaders(
+  res: Pick<Response, "setHeader">,
+  filePath: string
+) {
   const normalizedPath = filePath.replace(/\\/g, "/");
   const fileName = path.posix.basename(normalizedPath);
-  const isHashedAsset = normalizedPath.includes("/assets/") && /[-.][a-z0-9_-]{8,}\.[a-z0-9]+$/i.test(fileName);
+  const isHashedAsset =
+    normalizedPath.includes("/assets/") &&
+    /[-.][a-z0-9_-]{8,}\.[a-z0-9]+$/i.test(fileName);
 
   if (isHashedAsset) {
     res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
@@ -83,6 +88,18 @@ export function serveStatic(app: Express) {
   app.use((req, res) => {
     res.setHeader("Cache-Control", "no-cache");
     const requestPath = (req.originalUrl || req.url || "/").split("?")[0];
+    const hasFileExtension = /\.[a-z0-9]{2,8}$/i.test(
+      path.posix.basename(requestPath)
+    );
+    const isAssetOrApiRequest =
+      requestPath.startsWith("/assets/") ||
+      requestPath.startsWith("/api/") ||
+      hasFileExtension;
+    if (isAssetOrApiRequest) {
+      res.setHeader("Cache-Control", "no-store");
+      res.status(404).end();
+      return;
+    }
     if (isKnownSpaRoute(requestPath)) {
       res.sendFile(path.resolve(distPath, "index.html"));
     } else {
@@ -108,7 +125,7 @@ export const KNOWN_SPA_PATTERNS: RegExp[] = [
   /^\/admin(\/[a-z0-9-]+)?\/?$/,
   /^\/(login|register|forgot-password|verify-email|reset-password)\/?$/,
   // alte Adressen leiten im Client weiter (App.tsx LegacyRedirect)
-  /^\/(botanik|aquaristik|terraristik|support)\/?$/,
+  /^\/(account|legal|plant|aquarium|terrarium|botanik|aquaristik|terraristik|support)\/?$/,
   /^\/(impressum|datenschutz)\/?$/,
   /^\/404\/?$/,
 ];
