@@ -496,3 +496,18 @@ button.reference-action { width: 100%; cursor: pointer; font: inherit; }
 /* Runde 1 V5: Hero-Bild als <img> mit srcset (WebP) */
 .reference-hero__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
 .reference-hero__copy, .reference-hero__badge { position: relative; z-index: 1; }
+
+/* Runde 2: rechtliche Seiten (Entwurf) */
+.legal-page { padding: 24px clamp(16px, 4vw, 48px) 120px; display: flex; justify-content: center; }
+.legal-document { max-width: 820px; width: 100%; color: var(--foreground, #edf4e9); line-height: 1.65; }
+.legal-document h1 { font-size: clamp(28px, 5vw, 44px); margin: 12px 0 18px; }
+.legal-document h2 { font-size: 17px; margin: 26px 0 8px; color: #c7f35b; letter-spacing: .04em; }
+.legal-document address { font-style: normal; }
+.legal-document a { color: #c7f35b; text-decoration: underline; }
+.legal-draft { border: 1px dashed #d9822b; background: rgba(217,130,43,.12); color: #ffd9ad; padding: 10px 14px; border-radius: 10px; font-size: 13px; }
+.legal-note { margin-top: 28px; font-size: 12.5px; color: rgba(237,244,233,.65); border-top: 1px solid rgba(160,192,164,.2); padding-top: 12px; }
+.legal-switch { display: flex; gap: 18px; margin-top: 24px; font-size: 14px; }
+.legal-footer { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; padding: 18px 16px 96px; font-size: 12.5px; color: rgba(237,244,233,.7); }
+.legal-footer a { color: inherit; text-decoration: underline; }
+.account-manus-note { font-size: 12.5px; color: rgba(237,244,233,.72); margin-top: 10px; }
+.account-manus-note a { color: #c7f35b; text-decoration: underline; }

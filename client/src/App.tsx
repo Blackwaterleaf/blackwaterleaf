@@ -30,6 +30,8 @@ const MarketplaceProduct = lazy(() => import("./pages/MarketplaceProduct"));
 const SpeciesIdentification = lazy(
   () => import("./pages/SpeciesIdentification")
 );
+const Impressum = lazy(() => import("./pages/Legal").then(m => ({ default: m.Impressum })));
+const Datenschutz = lazy(() => import("./pages/Legal").then(m => ({ default: m.Datenschutz })));
 const SpeciesKnowledge = lazy(() => import("./pages/SpeciesKnowledge"));
 
 function RouteLoading() {
@@ -82,6 +84,8 @@ function Router() {
               <Route path={"/aquaristik"} component={LegacyRedirect} />
               <Route path={"/terraristik"} component={LegacyRedirect} />
               <Route path={"/support"} component={LegacyRedirect} />
+              <Route path={"/impressum"} component={Impressum} />
+              <Route path={"/datenschutz"} component={Datenschutz} />
               <Route path={"/404"} component={NotFound} />
               <Route component={NotFound} />
             </Switch>
