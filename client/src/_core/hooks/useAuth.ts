@@ -57,8 +57,6 @@ export function useAuth(options?: UseAuthOptions) {
       throw error;
     } finally {
       try {
-        sessionStorage.removeItem("manus-cookie");
-        localStorage.removeItem("manus-runtime-user-info");
         localStorage.removeItem("blackwaterleaf-user-info");
       } catch {}
       utils.auth.me.setData(undefined, null);
