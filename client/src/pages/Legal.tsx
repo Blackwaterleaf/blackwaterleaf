@@ -98,7 +98,7 @@ export function Datenschutz() {
 
       <h2>3. Konto und Anmeldung</h2>
       <p>
-        Du kannst ein Konto mit E-Mail-Adresse und Passwort erstellen. Verarbeitet werden: E-Mail-Adresse, optional Anzeigename, Passwort (nur als gesalzener Hash mit scrypt gespeichert, nie im Klartext) und von dir hochgeladenes Profilbild. Bestätigungs- und Passwort-Reset-Links sind einmalig und zeitlich begrenzt. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO.
+        Du kannst dich mit Google anmelden oder ein Konto mit E-Mail-Adresse und Passwort erstellen. Verarbeitet werden: E-Mail-Adresse, optional Anzeigename, Passwort (nur als gesalzener Hash mit scrypt gespeichert, nie im Klartext) und von dir hochgeladenes Profilbild. Bestätigungs- und Passwort-Reset-Links sind einmalig und zeitlich begrenzt. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO.
       </p>
       <p>
         Bestätigungs- und Reset-E-Mails werden über den E-Mail-Dienst Resend (Plus Five Five, Inc., USA) versendet. Resend verarbeitet dafür deine E-Mail-Adresse und den Inhalt der E-Mail als Auftragsverarbeiter. Die Verarbeitung findet in den USA statt; abgesichert ist sie durch den Datenverarbeitungszusatz von Resend mit den EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO). Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO.
@@ -132,10 +132,10 @@ export function Datenschutz() {
         Der KI-Assistent und die KI-Bildbestimmung sind derzeit deaktiviert und erzeugen keine Antworten. Sollte eine Funktion aktiviert werden, informieren wir vorher darüber, welcher Anbieter und welches Modell verwendet wird, welche Daten übertragen werden und wie hoch die Kosten pro Bestimmung sind.
       </p>
 
-      <h2>9. Hinweis zur Anmeldung über Manus</h2>
-      <p>
-        Die Anmeldung über „Mit Manus anmelden“ nutzt ein Konto bei Manus (Manus AI). Dabei werden deine Konto-Kennung und deine E-Mail-Adresse an BlackWaterLeaf übermittelt, um dein Konto hier zu erstellen oder zu erkennen. Wie Manus selbst mit deinen Daten umgeht, regelt Manus in seiner eigenen Datenschutzerklärung. [Für die Prüfung: Anbieter und Anschrift von Manus ergänzen.]
-      </p>
+      <h2>9. Anmeldung mit Google</h2>
+<p>
+Wenn du „Mit Google anmelden“ wählst, meldest du dich über dein Google-Konto an (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland). Google übermittelt an BlackWaterLeaf dafür deine E-Mail-Adresse, die Angabe, dass sie verifiziert ist, deinen Namen und eine Google-Konto-Kennung. Wir verwenden diese Angaben, um dein BlackWaterLeaf-Konto zu erstellen oder über deine E-Mail-Adresse zu erkennen und anzumelden. Ein Passwort erhält BlackWaterLeaf dabei nicht. Zugriff auf Gmail, Drive, Kontakte oder andere Google-Daten wird nicht beantragt. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO. Für die Anmeldung bei Google selbst gelten die Datenschutzbestimmungen von Google. [Für die Prüfung: Sitz von Google Ireland Limited zum Prüfzeitpunkt bestätigen.]
+</p>
 
       <h2>10. Partner und Marktplatz</h2>
       <p>
