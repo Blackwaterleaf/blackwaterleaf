@@ -90,7 +90,7 @@ export function Datenschutz() {
 
       <h2>2. Hosting</h2>
       <p>
-        Die Website läuft auf einem Server der IONOS SE, Montabaur. Der Server steht im Rechenzentrum Berlin (Deutschland). Der Hoster verarbeitet technisch notwendige Verbindungsdaten. Mit IONOS besteht eine Vereinbarung zur Auftragsverarbeitung (Art. 28 DSGVO). [Für die Prüfung: Abschluss der AVV im IONOS-Konto bestätigen.]
+        Die Website läuft auf einem Server der IONOS SE, Montabaur. Der Server steht im Rechenzentrum Berlin (Deutschland). Der Hoster verarbeitet technisch notwendige Verbindungsdaten. Mit IONOS besteht eine Vereinbarung zur Auftragsverarbeitung (Art. 28 DSGVO). Die AVV wurde am 23.12.2026 im IONOS-Konto elektronisch abgeschlossen.
       </p>
       <p>
         Bei jedem Aufruf speichert der Webserver automatisch technische Zugriffsdaten (IP-Adresse, Datum und Uhrzeit, abgerufene Seite, übertragene Datenmenge, Browsertyp). Zweck: sicherer Betrieb und Abwehr von Angriffen. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO. Die Zugriffsprotokolle werden täglich gewechselt, komprimiert und nach 14 Tagen gelöscht.
