@@ -75,4 +75,4 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
-      - run: bash scripts/ionos/host-maintenance/verify-public.sh
+      - run: bash scripts/ionos/host-maintenance/verify-cube.sh
