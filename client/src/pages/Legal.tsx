@@ -101,7 +101,7 @@ export function Datenschutz() {
         Du kannst ein Konto mit E-Mail-Adresse und Passwort erstellen. Verarbeitet werden: E-Mail-Adresse, optional Anzeigename, Passwort (nur als gesalzener Hash mit scrypt gespeichert, nie im Klartext) und von dir hochgeladenes Profilbild. Bestätigungs- und Passwort-Reset-Links sind einmalig und zeitlich begrenzt. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO.
       </p>
       <p>
-        Alternativ kann die Anmeldung über ein Manus-Konto erfolgen (siehe Abschnitt 9). Bestätigungs- und Reset-E-Mails werden über den E-Mail-Dienst Resend (Resend, Inc., USA) versendet. [Für die Prüfung: Stand Resend und Angemessenheit der Drittlandübermittlung, z. B. EU-US Data Privacy Framework oder Standardvertragsklauseln, bestätigen.] Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO.
+        Bestätigungs- und Reset-E-Mails werden über den E-Mail-Dienst Resend (Plus Five Five, Inc., USA) versendet. Resend verarbeitet dafür deine E-Mail-Adresse und den Inhalt der E-Mail als Auftragsverarbeiter. Die Verarbeitung findet in den USA statt; abgesichert ist sie durch den Datenverarbeitungszusatz von Resend mit den EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO). Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO.
       </p>
       <p>
         Du kannst dein Konto jederzeit unter Profil → „Konto schließen“ löschen lassen.
@@ -139,7 +139,7 @@ export function Datenschutz() {
 
       <h2>10. Partner und Marktplatz</h2>
       <p>
-        Der Marktplatz zeigt Produkte von Partnerunternehmen an. Eine Bestellung wird nicht bei uns aufgegeben: Mit „Zum Angebot“ verlässt du unsere Website und gehst zum Shop des Partnerunternehmens, das seine Angebote selbst verkauft. Dort legst du die Bestellung an, dort erfolgen Zahlung und Lieferung. Für die Bestellung gelten Impressum, Datenschutz und AGB des jeweiligen Partners; dieser verarbeitet die dafür nötigen Daten (z. B. Name, Anschrift, Zahlungs- und Lieferdaten) in eigener Verantwortung. Bitte lies dort die Hinweise, bevor du bestellst. [Für die Prüfung: Bestätigung, ob Links Partnerprogramm-Links (Affiliate) sind; dann ist der Partner Mitverantwortlicher für Empfehlung, nicht für die Bestellung.]
+        Der Marktplatz zeigt Produkte von Partnerunternehmen an. Eine Bestellung wird nicht bei uns aufgegeben: Mit „Zum Angebot“ verlässt du unsere Website und gehst zum Shop des Partnerunternehmens, das seine Angebote selbst verkauft. Dort legst du die Bestellung an, dort erfolgen Zahlung und Lieferung. Für die Bestellung gelten Impressum, Datenschutz und AGB des jeweiligen Partners; dieser verarbeitet die dafür nötigen Daten (z. B. Name, Anschrift, Zahlungs- und Lieferdaten) in eigener Verantwortung. Die Links zum Partner-Shop sind Partnerprogramm-Links (Affiliate-Links). Beim Klick werden das Kennzeichen unseres Partnerprogramms und übliche technische Verbindungsdaten (z. B. IP-Adresse, Zeitpunkt) an den Partner bzw. sein Partnerprogramm übermittelt, damit dort eine Provision unserem Empfehlungsbereich zugeordnet werden kann. Dafür ist der Partner bzw. sein Partnerprogramm eigenständig verantwortlich. Auf unserer Website werden dafür keine Cookies gesetzt. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (Interesse an der Vergütung von Empfehlungen). Bitte lies auch dort die Hinweise, bevor du bestellst.
       </p>
 
       <h2>11. Speicherdauer</h2>
