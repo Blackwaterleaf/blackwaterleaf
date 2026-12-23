@@ -14,7 +14,7 @@ import "@/styles/realm-reference.css";
 
 const REALMS = {
   botany: { api: "botany" as const, tone: "botany" as ReferenceTone, eyebrow: "Pflanzen & Pflege", title: "Grün verstehen.", subtitle: "Deine Pflanzensammlung an einem ruhigen Ort.", image: REFERENCE_ASSETS.botany, icon: Leaf },
-  aquarium: { api: "aquarium" as const, tone: "aquarium" as ReferenceTone, eyebrow: "AQUARISTIK", title: "AQUARISTIK", subtitle: "Becken, Wasserwerte, Unterwasserwelt.", image: REFERENCE_ASSETS.aquarium, icon: Fish },
+  aquarium: { api: "aquarium" as const, tone: "aquarium" as ReferenceTone, eyebrow: "Wasser & Leben", title: "Wasser im Gleichgewicht.", subtitle: "Becken, Wasserwerte und Unterwasserwelt an einem Ort.", image: REFERENCE_ASSETS.aquarium, icon: Fish },
   terrarium: { api: "terrarium" as const, tone: "terrarium" as ReferenceTone, eyebrow: "TERRARISTIK", title: "TERRARISTIK", subtitle: "Regenwald im Kleinen.", image: REFERENCE_ASSETS.terrarium, icon: Sprout },
 };
 
