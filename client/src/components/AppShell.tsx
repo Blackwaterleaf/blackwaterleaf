@@ -151,6 +151,7 @@ export function AppShell({ children }: PropsWithChildren) {
     location === "/assistant" ||
     location.startsWith("/assistant/identify") ||
     location === "/explore" ||
+    location === "/map" ||
     location.startsWith("/world/") ||
     location.startsWith("/flow/") ||
     location === "/knowledge" ||
