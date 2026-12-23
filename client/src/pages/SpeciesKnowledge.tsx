@@ -12,24 +12,26 @@ export default function SpeciesKnowledge() {
     { enabled: Boolean(scientificName), retry: false }
   );
   return (
-    <section className="identification-database">
-      <Link href="/assistant">
+    <div className="species-knowledge-page reference-page reference-page--botany">
+      <Link className="species-knowledge-back" href="/assistant">
         <ArrowLeft size={18} />
         Zur Artenbestimmung
       </Link>
-      <p>Datenbank / veröffentlichte Quellen</p>
-      <h1>{scientificName}</h1>
-      <p>
+      <header className="species-knowledge-header">
+        <span className="eyebrow">Datenbank · veröffentlichte Quellen</span>
+        <h1>{scientificName}</h1>
+        <p>
         Der wissenschaftliche Name stammt aus einem unbestätigten KI-Vorschlag.
         Diese Ansicht zeigt nur vorhandene veröffentlichte Beiträge, die diesen
         Namen nennen, und deren Quellen.
-      </p>
+        </p>
+      </header>
       {entries.isLoading ? (
-        <p role="status">
+        <p className="species-knowledge-status" role="status">
           <Loader2 className="spin" size={16} /> Einträge werden geladen …
         </p>
       ) : entries.isError ? (
-        <div className="identification-error" role="alert">
+        <div className="species-knowledge-error" role="alert">
           <p>
             Die Datenbank ist momentan nicht erreichbar. Es werden keine
             Ersatzartikel angezeigt.
@@ -39,7 +41,7 @@ export default function SpeciesKnowledge() {
           </button>
         </div>
       ) : !entries.data?.length ? (
-        <article>
+        <article className="species-knowledge-empty">
           <h2>Noch kein veröffentlichter Eintrag</h2>
           <p>
             Für {scientificName} sind aktuell keine passenden veröffentlichten
@@ -50,10 +52,10 @@ export default function SpeciesKnowledge() {
         </article>
       ) : (
         entries.data.map(entry => (
-          <article key={entry.id}>
+          <article className="species-knowledge-entry glass-panel" key={entry.id}>
             <h2>{entry.title}</h2>
             <p>{entry.excerpt}</p>
-            <div>
+            <div className="species-knowledge-sources">
               {entry.sources.map(source => (
                 <p key={source.url}>
                   <a href={source.url} target="_blank" rel="noreferrer">
@@ -65,6 +67,6 @@ export default function SpeciesKnowledge() {
           </article>
         ))
       )}
-    </section>
+    </div>
   );
 }
