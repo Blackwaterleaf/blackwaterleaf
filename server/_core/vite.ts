@@ -79,9 +79,11 @@ export function serveStatic(app: Express) {
   });
   // fall through to index.html if the file doesn't exist
   // Runde 1 V6: bekannte Seiten = 200, unbekannte = echtes 404 mit noindex
-  app.use("*", (req, res) => {
+  // Wichtig: ohne Pfad-Muster registrieren – app.use("*") setzt req.path auf "/"
+  app.use((req, res) => {
     res.setHeader("Cache-Control", "no-cache");
-    if (isKnownSpaRoute(req.path)) {
+    const requestPath = (req.originalUrl || req.url || "/").split("?")[0];
+    if (isKnownSpaRoute(requestPath)) {
       res.sendFile(path.resolve(distPath, "index.html"));
     } else {
       res.status(404).setHeader("X-Robots-Tag", "noindex");
