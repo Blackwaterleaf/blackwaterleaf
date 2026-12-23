@@ -4,12 +4,14 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'diagnose | fix-nginx | fix-firewall'
+        description: 'diagnose | check-public-path | fix-nginx | restore-studio-vhost | fix-firewall'
         required: true
         type: choice
         options:
           - diagnose
+          - check-public-path
           - fix-nginx
+          - restore-studio-vhost
           - fix-firewall
       confirm:
         description: 'Type HOST-MAINTENANCE to run'
