@@ -30,6 +30,9 @@ async function startServer() {
   app.get("/healthz", (_req, res) =>
     res.status(200).json({ status: "ok", releaseId })
   );
+  app.get("/readyz", (_req, res) =>
+    res.status(200).json({ status: "ok", releaseId })
+  );
   app.use(securityHeaders);
   // 12 MB request limit allows an 8 MB image plus base64 overhead while
   // preventing the previous unrestricted 50 MB API payload surface.
@@ -40,17 +43,25 @@ async function startServer() {
   // The former Manus OAuth callback is no longer used; the login runs with Google
   // directly or with e-mail and password (see /api/oauth/google/*).
   app.all("/api/oauth/callback", (_req, res) => {
-    res.status(410).type("text/plain").send("Diese Anmelde-Route gibt es nicht mehr. Bitte über /login anmelden.");
+    res
+      .status(410)
+      .type("text/plain")
+      .send(
+        "Diese Anmelde-Route gibt es nicht mehr. Bitte über /login anmelden."
+      );
   });
   registerGoogleAuthRoutes(app);
-  app.use([
-    "/api/trpc/auth.register",
-    "/api/trpc/auth.login",
-    "/api/trpc/auth.requestPasswordReset",
-    "/api/trpc/auth.resetPassword",
-    "/api/trpc/auth.verifyEmail",
-    "/api/trpc/auth.resendVerification",
-  ], localAuthRateLimiter);
+  app.use(
+    [
+      "/api/trpc/auth.register",
+      "/api/trpc/auth.login",
+      "/api/trpc/auth.requestPasswordReset",
+      "/api/trpc/auth.resetPassword",
+      "/api/trpc/auth.verifyEmail",
+      "/api/trpc/auth.resendVerification",
+    ],
+    localAuthRateLimiter
+  );
   app.use("/api/trpc/profile.uploadAvatar", uploadRateLimiter);
   app.use("/api/trpc/observations.uploadImage", uploadRateLimiter);
   app.use("/api/trpc/community.uploadDraftImage", uploadRateLimiter);
