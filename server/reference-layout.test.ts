@@ -10,14 +10,13 @@ const leafCore = readFileSync(resolve(root, "client/src/components/LeafCore.tsx"
 const style = readFileSync(resolve(root, "client/src/index.css"), "utf8");
 
 describe("BlackWaterLeaf reference layout", () => {
-  it("keeps the reference composition of sensor strip, nature imagery, realm selection and a central leaf action", () => {
-    for (const token of ["LiveSensorStrip", "home-hero", "world-rail--home", "home-capture-zone", "<LeafCore"]) {
+  it("keeps the reference composition of nature imagery, realm selection and a central leaf action", () => {
+    for (const token of ["home-hero", "world-rail--home", "home-capture-zone", "<LeafCore"]) {
       expect(home).toContain(token);
     }
     for (const token of ["home-status-card", "sensor-grid", "Waves", "Droplets", "Gauge", "ThermometerSun"]) {
       expect(liveSensors).toContain(token);
     }
-    expect(home.indexOf("<LiveSensorStrip")).toBeLessThan(home.indexOf("home-hero"));
     expect(home.indexOf("home-hero")).toBeLessThan(home.indexOf("world-rail--home"));
   });
 
@@ -36,8 +35,8 @@ describe("BlackWaterLeaf reference layout", () => {
     }
   });
 
-  it("keeps the four sensor states in one compact desktop strip", () => {
-    expect(style).toContain(".home-status-card .sensor-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }");
+  it("does not render the removed top weather strip on the home page", () => {
+    expect(home).not.toContain("LiveSensorStrip");
   });
 
   it("keeps desktop navigation clear while retaining the mobile icon bar", () => {

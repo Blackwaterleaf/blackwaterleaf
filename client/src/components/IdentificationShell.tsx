@@ -1,4 +1,4 @@
-import { useState, type PropsWithChildren } from "react";
+import { type PropsWithChildren } from "react";
 import {
   Bell,
   BookOpen,
@@ -13,22 +13,15 @@ import {
   UsersRound,
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import "@/styles/identification.css";
 import "@/styles/identification-motion.css";
 import "@/styles/reference-global.css";
 
 export function IdentificationShell({ children }: PropsWithChildren) {
   const [location] = useLocation();
-  const [mapNotice, setMapNotice] = useState(false);
   const aiPage = location.startsWith("/assistant");
   const explorePage = location === "/explore" || location.startsWith("/world/");
+  const mapPage = location.startsWith("/map");
   const capturePage = location.startsWith("/flow/");
   const database = location === "/knowledge" || location.startsWith("/knowledge/");
   const feedPage = location.startsWith("/community");
@@ -75,10 +68,10 @@ export function IdentificationShell({ children }: PropsWithChildren) {
           <Compass />
           <span>Entdecken</span>
         </Link>
-        <button type="button" onClick={() => setMapNotice(true)}>
+        <Link href="/map" className={mapPage ? "active" : ""} aria-current={mapPage ? "page" : undefined}>
           <Map />
           <span>Karte</span>
-        </button>
+        </Link>
         <Link href="/flow/foto" className={capturePage ? "active" : ""} aria-current={capturePage ? "page" : undefined}>
           <Camera />
           <span>Erfassen</span>
@@ -110,21 +103,6 @@ export function IdentificationShell({ children }: PropsWithChildren) {
           <span>Profil</span>
         </Link>
       </nav>
-      <Dialog open={mapNotice} onOpenChange={setMapNotice}>
-        <DialogContent className="identification-dialog">
-          <DialogHeader>
-            <DialogTitle>Karte</DialogTitle>
-            <DialogDescription>
-              Die Kartenansicht gehört nicht zum jetzt umgesetzten
-              Artenbestimmungsbereich und ist in der bestehenden App noch nicht
-              verfügbar. Es werden keine Fundorte erfunden.
-            </DialogDescription>
-          </DialogHeader>
-          <Link className="identification-button" href="/explore">
-            Entdecken öffnen
-          </Link>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

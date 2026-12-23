@@ -32,6 +32,7 @@ const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const AccountAccess = lazy(() => import("./pages/AccountAccess"));
 const Marketplace = lazy(() => import("./pages/Marketplace"));
 const MarketplaceProduct = lazy(() => import("./pages/MarketplaceProduct"));
+const MapArea = lazy(() => import("./pages/MapArea"));
 const SpeciesIdentification = lazy(
   () => import("./pages/SpeciesIdentification")
 );
@@ -81,6 +82,7 @@ function Router() {
             <Switch>
               <Route path={"/"} component={Home} />
               <Route path={"/explore"} component={Explore} />
+              <Route path={"/map"} component={MapArea} />
               <Route path={"/community"} component={Community} />
               <Route
                 path={"/assistant/identify"}
