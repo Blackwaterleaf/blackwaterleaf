@@ -149,6 +149,7 @@ export function AppShell({ children }: PropsWithChildren) {
   if (
     location === "/assistant" ||
     location.startsWith("/assistant/identify") ||
+    location === "/knowledge" ||
     location.startsWith("/knowledge/species/")
   ) {
     return <IdentificationShell>{children}</IdentificationShell>;

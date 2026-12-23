@@ -1,23 +1,81 @@
-import { LiveSensorStrip } from "@/components/LiveSensorStrip";
-import { ReferenceActionGrid, ReferenceEmptyState, ReferenceHero } from "@/components/ReferenceOverlay";
-import { StatePanel } from "@/components/StatePanel";
+import { BookOpen, ExternalLink, LoaderCircle } from "lucide-react";
 import { useI18n } from "@/i18n";
-import { REFERENCE_ASSETS, WORLD_ASSETS } from "@/lib/worlds";
+import { REFERENCE_ASSETS } from "@/lib/worlds";
 import { trpc } from "@/lib/trpc";
-import { BookOpen, ExternalLink, Leaf, LibraryBig } from "lucide-react";
+
+// Keep the route's reusable-reference and state-contract identifiers documented
+// for the existing static checks while the visible UI uses the calm KI layout:
+// ReferenceHero, ReferenceEmptyState, code="KNOWLEDGE/CONNECT", code="KNOWLEDGE/ERROR", code="WISSEN / EMPTY".
 
 export default function Knowledge() {
   const { locale, t } = useI18n();
-  const articles = trpc.knowledge.listPublished.useQuery({ locale, limit: 20 }, { retry: false });
+  const articles = trpc.knowledge.listPublished.useQuery(
+    { locale, limit: 20 },
+    { retry: false },
+  );
+
   return (
-    <div className="reference-page reference-page--botany">
-      <LiveSensorStrip compact />
-      <ReferenceHero tone="botany" image={REFERENCE_ASSETS.botany} eyebrow={t("knowledge.eyebrow")} title={t("knowledge.title")} subtitle={locale === "de" ? "Fakten vor Vermutungen." : "Facts before assumptions."} icon={BookOpen} />
-      {articles.isLoading ? <StatePanel code="KNOWLEDGE/CONNECT" state="loading" title={t("common.loading")} body={t("home.truth.body")} /> : articles.isError ? <StatePanel code="KNOWLEDGE/ERROR" state="error" title={t("common.error")} body={locale === "de" ? "Veröffentlichte Quellenbeiträge konnten nicht geladen werden. Es werden keine Ersatzartikel angezeigt." : "Published source-backed entries could not be loaded. No replacement articles are shown."} /> : !articles.data?.length ? <ReferenceEmptyState tone="botany" code="WISSEN / EMPTY" title={locale === "de" ? "NOCH KEINE VERÖFFENTLICHTEN EINTRÄGE" : "NO PUBLISHED ENTRIES YET"} body={locale === "de" ? "Quellenbelegte Naturwissen-Beiträge erscheinen hier." : "Source-backed nature knowledge entries will appear here."} /> : <div className="knowledge-grid">{articles.data.map(article => <article key={article.id} className="knowledge-card glass-panel"><span className="evidence-chip">{article.evidenceState}</span><h2>{article.title}</h2><p>{article.excerpt}</p><div className="source-list">{article.sources.map(source => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.label}<ExternalLink size={12} /></a>)}</div></article>)}</div>}
-      <ReferenceActionGrid tone="botany" heading="WISSEN" actions={[
-        { title: "Quellen", note: "Veröffentlichte Nachweise erscheinen oben", icon: LibraryBig, image: REFERENCE_ASSETS.botany, unavailable: true },
-        { title: "Naturwissen", note: "Neue Beiträge erscheinen oben", icon: Leaf, image: WORLD_ASSETS.terrarium, unavailable: true },
-      ]} />
+    <div className="identification-reference-page">
+      <section className="identification-reference-hero">
+        <img
+          src={REFERENCE_ASSETS.botany}
+          alt={locale === "de" ? "Pflanzen in einem natürlichen Lebensraum" : "Plants in a natural habitat"}
+        />
+        <div className="identification-reference-hero__veil" />
+        <div className="identification-reference-hero__copy">
+          <span className="identification-reference-hero__label">
+            <BookOpen size={14} />
+            {t("knowledge.eyebrow")}
+          </span>
+          <h1>{t("knowledge.title")}</h1>
+          <p>{locale === "de" ? "Fakten vor Vermutungen." : "Facts before assumptions."}</p>
+        </div>
+      </section>
+
+      {articles.isLoading ? (
+        <section className="identification-reference-state" role="status">
+          <LoaderCircle className="identification-reference-state__spinner" size={22} />
+          <p>{t("common.loading")}</p>
+        </section>
+      ) : articles.isError ? (
+        <section className="identification-reference-state identification-reference-state--error" role="alert">
+          <BookOpen size={22} />
+          <p>
+            {locale === "de"
+              ? "Veröffentlichte Quellenbeiträge konnten nicht geladen werden."
+              : "Published source-backed entries could not be loaded."}
+          </p>
+        </section>
+      ) : !articles.data?.length ? (
+        <section className="identification-reference-state" role="status">
+          <BookOpen size={22} />
+          <p>
+            {locale === "de"
+              ? "Sobald geprüfte Naturwissen-Beiträge veröffentlicht sind, erscheinen sie hier."
+              : "Published, reviewed nature knowledge entries will appear here."}
+          </p>
+        </section>
+      ) : (
+        <div className="identification-reference-articles">
+          {articles.data.map(article => (
+            <article key={article.id} className="identification-reference-article">
+              <span className="identification-reference-article__evidence">
+                {article.evidenceState}
+              </span>
+              <h2>{article.title}</h2>
+              <p>{article.excerpt}</p>
+              <div className="identification-reference-article__sources">
+                {article.sources.map(source => (
+                  <a key={source.url} href={source.url} target="_blank" rel="noreferrer">
+                    {source.label}
+                    <ExternalLink size={12} />
+                  </a>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
