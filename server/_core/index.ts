@@ -2,7 +2,7 @@ import "dotenv/config";
 import express from "express";
 import { createServer } from "http";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
-import { registerOAuthRoutes } from "./oauth";
+import { registerGoogleAuthRoutes } from "../googleAuth";
 import { registerStorageProxy } from "./storageProxy";
 import { assertProductionRuntimeConfiguration } from "./env";
 import { appRouter } from "../routers";
@@ -37,7 +37,12 @@ async function startServer() {
   app.use(express.urlencoded({ limit: "12mb", extended: true }));
   registerStorageProxy(app);
   app.use("/api/oauth", authRateLimiter);
-  registerOAuthRoutes(app);
+  // The former Manus OAuth callback is no longer used; the login runs with Google
+  // directly or with e-mail and password (see /api/oauth/google/*).
+  app.all("/api/oauth/callback", (_req, res) => {
+    res.status(410).type("text/plain").send("Diese Anmelde-Route gibt es nicht mehr. Bitte über /login anmelden.");
+  });
+  registerGoogleAuthRoutes(app);
   app.use([
     "/api/trpc/auth.register",
     "/api/trpc/auth.login",

@@ -22,11 +22,22 @@ describe("production runtime configuration", () => {
     expect(() => assertProductionRuntimeConfiguration({ NODE_ENV: "production", VITE_APP_ID: "bwl", JWT_SECRET: "a".repeat(32) })).not.toThrow();
   });
 
-  it("accepts IONOS self-hosted auth without Manus app identity", () => {
+  it("rejects IONOS self-hosted auth without Google sign-in credentials", () => {
     expect(() => assertProductionRuntimeConfiguration({
       NODE_ENV: "production",
       BWL_SELF_HOSTED_AUTH_ONLY: "true",
       JWT_SECRET: "a".repeat(32),
+    })).toThrow("GOOGLE_OAUTH_CLIENT_ID");
+  });
+
+  it("accepts IONOS self-hosted auth without Manus app identity when Google sign-in is configured", () => {
+    expect(() => assertProductionRuntimeConfiguration({
+      NODE_ENV: "production",
+      BWL_SELF_HOSTED_AUTH_ONLY: "true",
+      JWT_SECRET: "a".repeat(32),
+      GOOGLE_OAUTH_CLIENT_ID: "client-id.apps.googleusercontent.com",
+      GOOGLE_OAUTH_CLIENT_SECRET: "secret",
+      GOOGLE_OAUTH_REDIRECT_URI: "https://blackwaterleaf.com/api/oauth/google/callback",
     })).not.toThrow();
   });
 });
