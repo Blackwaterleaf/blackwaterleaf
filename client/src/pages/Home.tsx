@@ -8,33 +8,38 @@ import { trpc } from "@/lib/trpc";
 import { HOME_SEO_DESCRIPTIONS, HOME_SEO_TITLES, HOME_WORLD_IMAGE_ALTS } from "@/lib/seo";
 import { WORLD_ASSETS, WORLD_CONFIG } from "@/lib/worlds";
 import type { WeatherEffect } from "@shared/current-weather";
+import { useAuth } from "@/_core/hooks/useAuth";
 import { ArrowRight, Leaf, Play, RadioTower, Sparkles, UsersRound } from "lucide-react";
-import { lazy, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "wouter";
 
-const WelcomeDialog = lazy(() =>
-  import("@/components/WelcomeDialog").then(module => ({ default: module.WelcomeDialog })),
-);
-const WELCOME_SEEN_KEY = "blackwaterleaf.welcome-dialog.v1";
-
-function WelcomeDialogLoader() {
-  const [shouldLoad, setShouldLoad] = useState(false);
-
-  useEffect(() => {
-    if (window.localStorage.getItem(WELCOME_SEEN_KEY) === "1") return;
-    const timer = window.setTimeout(() => setShouldLoad(true), 700);
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  return shouldLoad ? <WelcomeDialog /> : null;
+// Runde 3 (V12): compact founder preview on the page instead of a blocking dialog.
+function FounderPreview({ locale, t }: { locale: "de" | "en"; t: (key: "welcome.eyebrow" | "welcome.title" | "welcome.intro" | "welcome.project" | "welcome.closing" | "welcome.action" | "welcome.story") => string }) {
+  return (
+    <section id="geschichte" className="home-founder glass-panel" aria-labelledby="home-founder-title">
+      <div className="home-founder__mark" aria-hidden="true"><Leaf size={20} /></div>
+      <div className="home-founder__copy">
+        <span className="eyebrow">{t("welcome.eyebrow")}</span>
+        <h2 id="home-founder-title">{t("welcome.title")}</h2>
+        <p>{t("welcome.intro")}</p>
+        <details className="home-founder__story">
+          <summary>{t("welcome.story")}</summary>
+          <p>{t("welcome.project")}</p>
+          <p>{t("welcome.closing")}</p>
+        </details>
+        <Link href="/register" className="primary-action">{t("welcome.action")}<ArrowRight size={15} /></Link>
+      </div>
+    </section>
+  );
 }
 
 export default function Home() {
   const { t, locale } = useI18n();
   const pageTitle = HOME_SEO_TITLES[locale];
   const pageDescription = HOME_SEO_DESCRIPTIONS[locale];
+  const auth = useAuth();
   const platform = trpc.platform.availability.useQuery(undefined, { retry: false });
-  const community = trpc.community.feed.useQuery({ limit: 1 }, { retry: false });
+  const community = trpc.community.feed.useQuery({ limit: 3 }, { retry: false });
   const partners = trpc.partners.homepage.useQuery(undefined, { retry: false });
   const [weatherEffect, setWeatherEffect] = useState<WeatherEffect>("none");
   const [introVideoPlaying, setIntroVideoPlaying] = useState(false);
@@ -59,9 +64,8 @@ export default function Home() {
 
   return (
     <div className={`home-stack weather-effect--${weatherEffect}`}>
-      <WelcomeDialogLoader />
+      {auth.isAuthenticated ? <LiveSensorStrip compact onWeatherEffectChange={applyWeatherEffect} /> : null}
       <div className="weather-atmosphere" aria-hidden="true"><i /><i /><i /><i /><i /><i /></div>
-      <LiveSensorStrip compact onWeatherEffectChange={applyWeatherEffect} />
 
       <section className="home-hero hero-scene" style={{ backgroundImage: `url(${WORLD_ASSETS.botany})` }}>
         <span className="hero-light" aria-hidden="true" />
@@ -71,7 +75,7 @@ export default function Home() {
           <p>{t("home.hero.body")}</p>
           <div className="hero-actions">
             <Link href="/register" className="primary-action"><UsersRound size={16} />{t("home.hero.signup")}</Link>
-            <Link href="/explore" className="hero-text-link">{t("home.hero.action")}<ArrowRight size={16} /></Link>
+            <Link href="/knowledge" className="hero-text-link">{t("home.hero.action")}<ArrowRight size={16} /></Link>
           </div>
         </div>
         <aside className="hero-note" aria-label={copy.status}>
@@ -85,6 +89,8 @@ export default function Home() {
         <Link href="/world/aquarium" className="home-portal-card"><span className="eyebrow">Aquaristik</span><h2>{locale === "de" ? "Fische & Wirbellose" : "Fish & invertebrates"}</h2><p>{locale === "de" ? "Aquarien verstehen, Tiere verantwortungsvoll halten." : "Understand aquariums and care for animals responsibly."}</p><ArrowRight size={16} /></Link>
         <Link href="/world/terrarium" className="home-portal-card"><span className="eyebrow">Terraristik</span><h2>{locale === "de" ? "Terrarien & Lebensräume" : "Terrariums & habitats"}</h2><p>{locale === "de" ? "Naturnahe Lebensräume mit Wissen planen." : "Plan nature-inspired habitats with confidence."}</p><ArrowRight size={16} /></Link>
       </section>
+
+      <FounderPreview locale={locale} t={t} />
 
       <section className="home-intro-film glass-panel" aria-labelledby="home-intro-title">
         <div className="home-intro-film__copy">
@@ -129,11 +135,18 @@ export default function Home() {
           <StatePanel code="FEED/CONNECT" state="loading" title={t("common.loading")} body={t("home.truth.body")} />
         ) : community.isError ? (
           <StatePanel code="FEED/ERROR" state="error" title={t("common.error")} body={t("home.feed.emptyBody")} />
-        ) : community.data?.[0] ? (
-          <article className="featured-moment glass-panel">
-            <div className="moment-copy"><span className="eyebrow">{locale === "de" ? "Echter Naturmoment" : "Real nature moment"}</span><h3>{community.data[0].author.name ?? community.data[0].author.username ?? "BlackWaterLeaf"}</h3><p>{community.data[0].content}</p></div>
-            {community.data[0].media[0] ? <img src={community.data[0].media[0].accessUrl} alt="" /> : null}
-          </article>
+        ) : community.data?.length ? (
+          <>
+            <div className="section-heading"><div><span className="eyebrow">{t("home.community.eyebrow")}</span><h3>{t("home.community.title")}</h3></div><Link href="/community" className="section-link">{t("home.community.link")}<ArrowRight size={15} /></Link></div>
+            <div className="home-community-grid">
+              {community.data.slice(0, 3).map(post => (
+                <Link key={post.id} href="/community" className="featured-moment glass-panel home-community-card">
+                  <div className="moment-copy"><span className="eyebrow">{locale === "de" ? "Echter Beitrag" : "Real post"}</span><h3>{post.author.name ?? post.author.username ?? "BlackWaterLeaf"}</h3><p>{post.content}</p></div>
+                  {post.media[0] ? <img src={post.media[0].accessUrl} alt="" loading="lazy" /> : null}
+                </Link>
+              ))}
+            </div>
+          </>
         ) : (
           <section className="empty-moment" style={{ backgroundImage: `url(${WORLD_ASSETS.botany})` }}>
             <div><span className="eyebrow">{t("home.feed.pending")}</span><h3>{t("home.feed.emptyTitle")}</h3><p>{t("home.feed.emptyBody")}</p></div>
@@ -143,7 +156,7 @@ export default function Home() {
 
       <section className="partner-home-section glass-panel">
         <div className="section-heading"><div><span className="eyebrow">{locale === "de" ? "Empfehlungen" : "Recommendations"}</span><h2>{copy.partner}</h2></div><Link className="partner-marketplace-link" href="/marketplace">{locale === "de" ? "MARKTPLATZ" : "MARKETPLACE"}<ArrowRight size={14} /></Link></div>
-        {partners.isLoading ? <p className="partner-empty">{locale === "de" ? "Partnerplatzierungen werden geprüft." : "Partner placements are being verified."}</p> : partners.isError ? <p className="partner-empty">{locale === "de" ? "Partnerplatzierungen sind derzeit nicht verfügbar." : "Partner placements are currently unavailable."}</p> : partners.data?.length ? <div className="partner-home-grid">{partners.data.map(partner => { const card = publicPartnerCardPresentation(partner, locale); return <article className="partner-home-card" key={partner.placementId}><span>{card.disclosureLabel}</span><h3>{card.displayName}</h3><p>{card.partyLabel}</p>{card.destinationUrl ? <a href={card.destinationUrl} target="_blank" rel="sponsored nofollow noopener">{locale === "de" ? "Partnerseite öffnen" : "Open partner page"}<ArrowRight size={14} /></a> : null}{card.products.kind === "products" ? <div className="partner-product-teasers"><small>{locale === "de" ? "Produkte · Werbung" : "Products · advertisement"}</small>{card.products.products.map(product => <a key={product.id} className="partner-product-teaser" href={product.destinationUrl} target="_blank" rel="sponsored nofollow noopener">{product.imageUrl ? <img src={product.imageUrl} alt="" /> : null}<span>{product.title}</span>{product.priceLabel ? <strong>{product.priceLabel}</strong> : null}<ArrowRight size={13} /></a>)}</div> : <p className="partner-product-empty">{card.products.message}</p>}</article>; })}</div> : <p className="partner-empty">{locale === "de" ? "Noch keine aktiv freigegebene Partnerplatzierung." : "No actively approved partner placement yet."}</p>}
+        {partners.isLoading ? <p className="partner-empty">{locale === "de" ? "Partnerplatzierungen werden geprüft." : "Partner placements are being verified."}</p> : partners.isError ? <p className="partner-empty">{locale === "de" ? "Partnerplatzierungen sind derzeit nicht verfügbar." : "Partner placements are currently unavailable."}</p> : partners.data?.length ? <div className="partner-home-grid">{partners.data.slice(0, 2).map(partner => { const card = publicPartnerCardPresentation(partner, locale); return <article className="partner-home-card" key={partner.placementId}><span>{card.disclosureLabel}</span><h3>{card.displayName}</h3><p>{card.partyLabel}</p>{card.destinationUrl ? <a href={card.destinationUrl} target="_blank" rel="sponsored nofollow noopener">{locale === "de" ? "Partnerseite öffnen" : "Open partner page"}<ArrowRight size={14} /></a> : null}{card.products.kind === "products" ? <div className="partner-product-teasers"><small>{locale === "de" ? "Produkte · Werbung" : "Products · advertisement"}</small>{card.products.products.map(product => <a key={product.id} className="partner-product-teaser" href={product.destinationUrl} target="_blank" rel="sponsored nofollow noopener">{product.imageUrl ? <img src={product.imageUrl} alt="" /> : null}<span>{product.title}</span>{product.priceLabel ? <strong>{product.priceLabel}</strong> : null}<ArrowRight size={13} /></a>)}</div> : <p className="partner-product-empty">{card.products.message}</p>}</article>; })}</div> : <p className="partner-empty">{locale === "de" ? "Noch keine aktiv freigegebene Partnerplatzierung." : "No actively approved partner placement yet."}</p>}
       </section>
 
       <section className="truth-panel glass-panel">

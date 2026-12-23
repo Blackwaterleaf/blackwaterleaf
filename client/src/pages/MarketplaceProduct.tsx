@@ -34,6 +34,27 @@ export default function MarketplaceProduct() {
   }, [product.data]);
 
   const item = product.data;
+
+  // Runde 3 (V13): strukturierte Daten für Partnerangebote, bewusst ohne Preis/Angebot (Kauf beim Partner).
+  useEffect(() => {
+    if (!item) return;
+    const script = document.createElement("script");
+    script.type = "application/ld+json";
+    script.dataset.page = "marketplace-product";
+    const data: Record<string, unknown> = {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: item.title,
+      url: `https://blackwaterleaf.com/marketplace/product/${item.id}`,
+      brand: { "@type": "Brand", name: "BlackWaterLeaf" },
+    };
+    if (item.description || item.seoDescription) data.description = item.seoDescription ?? item.description;
+    const image = item.imageUrl ?? item.gallery[0]?.imageUrl;
+    if (image) data.image = image.startsWith("http") ? image : `https://blackwaterleaf.com${image}`;
+    script.textContent = JSON.stringify(data);
+    document.head.appendChild(script);
+    return () => { script.remove(); };
+  }, [item]);
   const detailState: DetailState | null = !hasValidId
     ? { code: "MARKET/ROUTE", title: "PRODUKT NICHT GEFUNDEN", body: "Diese Produktadresse ist ungültig. Es wurde kein Partnerangebot geladen.", state: "error" }
     : product.isLoading
