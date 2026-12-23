@@ -1,3 +1,4 @@
+import { midImage, srcSetFor } from "@/lib/imageSrcSets";
 import { AlertTriangle, ChevronRight, Leaf, type LucideIcon } from "lucide-react";
 import { Link } from "wouter";
 import type { ReactNode } from "react";
@@ -26,7 +27,8 @@ type ReferenceHeroProps = {
 
 export function ReferenceHero({ tone, image, eyebrow, title, subtitle, icon: Icon = Leaf, badge }: ReferenceHeroProps) {
   return (
-    <section className={`reference-hero reference-tone--${tone}`} style={{ backgroundImage: `url(${image})` }}>
+    <section className={`reference-hero reference-tone--${tone}`}>
+      <img className="reference-hero__bg" src={midImage(image)} srcSet={srcSetFor(image)} sizes="100vw" alt="" fetchPriority="high" decoding="async" />
       <div className="reference-hero__shade" aria-hidden="true" />
       <div className="reference-hero__copy">
         <span className="reference-hero__icon"><Icon size={20} /></span>
@@ -47,7 +49,7 @@ export function ReferenceActionGrid({ tone, actions, heading = "DEINE AUSWAHL" }
         {actions.map(action => {
           const Icon = action.icon;
           const card = <>
-            <img src={action.image} alt="" />
+            <img src={midImage(action.image)} srcSet={srcSetFor(action.image)} sizes="(max-width: 700px) 46vw, 340px" alt="" loading="lazy" decoding="async" />
             <span className="reference-action__shade" aria-hidden="true" />
             <span className="reference-action__icon"><Icon size={17} /></span>
             <span className="reference-action__copy"><strong>{action.title}</strong><small>{action.note}</small></span>

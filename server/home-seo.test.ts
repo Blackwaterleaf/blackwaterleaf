@@ -34,7 +34,7 @@ describe("Startseite: SEO- und Zugänglichkeitsgrundlagen", () => {
   });
 
   it("verwendet für wichtige deutsche und englische Routen eigenständige Beschreibungen", () => {
-    const routes = ["/explore", "/knowledge", "/botanik", "/aquaristik", "/terraristik", "/marketplace", "/support"];
+    const routes = ["/explore", "/knowledge", "/world/botany", "/world/aquarium", "/world/terrarium", "/marketplace", "/support"];
     for (const locale of ["de", "en"] as const) {
       const descriptions = routes.map(route => getSeoMeta(route, locale).description);
       expect(new Set(descriptions).size).toBe(routes.length);

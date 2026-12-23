@@ -1,10 +1,21 @@
 import NotFound from "@/pages/NotFound";
 import { lazy, Suspense } from "react";
-import { Route, Switch } from "wouter";
+import { Redirect, Route, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { AppShell } from "./components/AppShell";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
+// Alte Adressen (Runde 1 V2): Weiterleitung auf die echten Seiten
+const LEGACY_REDIRECTS: Record<string, string> = {
+  "/botanik": "/world/botany",
+  "/aquaristik": "/world/aquarium",
+  "/terraristik": "/world/terrarium",
+  "/support": "/",
+};
+function LegacyRedirect() {
+  const [loc] = useLocation();
+  return <Redirect to={LEGACY_REDIRECTS[loc] ?? "/"} replace />;
+}
 
 const Community = lazy(() => import("./pages/Community"));
 const Explore = lazy(() => import("./pages/Explore"));
@@ -67,6 +78,10 @@ function Router() {
               <Route path={"/marketplace"} component={Marketplace} />
               <Route path={"/flow/:flow"} component={FlowDestination} />
               <Route path={"/world/:realm"} component={Realm} />
+              <Route path={"/botanik"} component={LegacyRedirect} />
+              <Route path={"/aquaristik"} component={LegacyRedirect} />
+              <Route path={"/terraristik"} component={LegacyRedirect} />
+              <Route path={"/support"} component={LegacyRedirect} />
               <Route path={"/404"} component={NotFound} />
               <Route component={NotFound} />
             </Switch>

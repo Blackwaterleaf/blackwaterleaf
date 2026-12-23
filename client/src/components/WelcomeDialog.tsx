@@ -2,18 +2,22 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { useI18n } from "@/i18n";
 import { ArrowRight, Leaf } from "lucide-react";
 import { Link } from "wouter";
+import { useState } from "react";
 
 const WELCOME_SEEN_KEY = "blackwaterleaf.welcome-dialog.v1";
 
 export function WelcomeDialog() {
   const { locale, t } = useI18n();
 
+  const [open, setOpen] = useState(true);
+  // Runde 1 Bugfix: "Später umsehen" merkt sich den Besuch UND schließt den Dialog.
   const close = (nextOpen: boolean) => {
     if (!nextOpen) window.localStorage.setItem(WELCOME_SEEN_KEY, "1");
+    setOpen(nextOpen);
   };
 
   return (
-    <Dialog open onOpenChange={close}>
+    <Dialog open={open} onOpenChange={close}>
       <DialogContent className="welcome-dialog" aria-describedby="welcome-dialog-description">
         <div className="welcome-dialog__mark" aria-hidden="true"><Leaf size={22} /></div>
         <DialogHeader className="welcome-dialog__header">
