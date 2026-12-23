@@ -1,6 +1,7 @@
 import { LiveSensorStrip } from "@/components/LiveSensorStrip";
 import { useI18n } from "@/i18n";
 import { HOME_WORLD_IMAGE_ALTS } from "@/lib/seo";
+import { midImage, srcSetFor } from "@/lib/imageSrcSets";
 import { REFERENCE_ASSETS, WORLD_CONFIG } from "@/lib/worlds";
 import { ArrowUpRight, BookOpenText, Leaf } from "lucide-react";
 import { Link } from "wouter";
@@ -29,7 +30,7 @@ export default function Explore() {
         <div className="explore-reference__worlds">
           {WORLD_CONFIG.map(world => (
             <Link key={world.href} href={world.href} className={`explore-world-card explore-world-card--${world.realm}`}>
-              <img src={world.imageUrl} alt={HOME_WORLD_IMAGE_ALTS[locale][world.realm]} loading="lazy" decoding="async" />
+              <img src={midImage(world.imageUrl)} srcSet={srcSetFor(world.imageUrl)} sizes="(max-width: 600px) 92vw, 460px" alt={HOME_WORLD_IMAGE_ALTS[locale][world.realm]} loading="lazy" decoding="async" />
               <span className="explore-world-card__shade" aria-hidden="true" />
               <span className="explore-world-card__copy">
                 <strong>{t(world.titleKey)}</strong>
