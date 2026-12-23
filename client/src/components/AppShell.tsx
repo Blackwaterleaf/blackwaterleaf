@@ -147,9 +147,17 @@ export function AppShell({ children }: PropsWithChildren) {
   }, [locale, location]);
 
   if (
+    location === "/" ||
     location === "/assistant" ||
     location.startsWith("/assistant/identify") ||
+    location === "/explore" ||
+    location.startsWith("/world/") ||
+    location.startsWith("/flow/") ||
+    location === "/knowledge" ||
     location.startsWith("/knowledge/species/")
+    || location.startsWith("/community")
+    || location.startsWith("/profile")
+    || location.startsWith("/marketplace")
   ) {
     return <IdentificationShell>{children}</IdentificationShell>;
   }

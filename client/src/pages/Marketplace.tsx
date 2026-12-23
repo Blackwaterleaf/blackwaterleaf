@@ -1,4 +1,3 @@
-import { LiveSensorStrip } from "@/components/LiveSensorStrip";
 import { ReferenceHero } from "@/components/ReferenceOverlay";
 import { StatePanel } from "@/components/StatePanel";
 import { readMarketplaceFavorites, toggleMarketplaceFavorite, writeMarketplaceFavorites } from "@/lib/marketplaceCart";
@@ -36,21 +35,20 @@ export default function Marketplace() {
 
   return (
     <div className="marketplace-page reference-page reference-page--aquarium">
-      <LiveSensorStrip compact />
       <ReferenceHero
         tone="aquarium"
         icon={ShoppingBag}
-        eyebrow="BLACKWATERLEAF MARKTPLATZ"
-        title="GUTES FINDET SEINEN ORT."
+        eyebrow="BlackWaterLeaf Marktplatz"
+        title="Gutes findet seinen Ort."
         subtitle="Entdecke sorgfältig freigegebene Angebote unserer Partner für Aquaristik, Botanik und Terraristik."
         image={REFERENCE_ASSETS.aquarium}
-        badge="PARTNER-ANGEBOTE"
+        badge="Partnerangebote"
       />
 
       <section className="marketplace-entry glass-panel" aria-label="Marktplatz Einstieg">
         <div className="marketplace-entry__icon"><ShoppingBag size={20} /></div>
-        <div><span className="eyebrow">[KURATIERT & TRANSPARENT]</span><h2>Finde, was zu deiner Welt passt.</h2><p>Durchsuche ausschließlich aktuell freigegebene Partnerangebote oder sichere Artikel für später in deiner lokalen Merkliste.</p></div>
-        <a className="secondary-action" href="#partnerangebote"><Search size={16} />ANGEBOTE ANSEHEN</a>
+        <div><span className="eyebrow">Kuratiert & transparent</span><h2>Finde, was zu deiner Welt passt.</h2><p>Durchsuche ausschließlich aktuell freigegebene Partnerangebote oder sichere Artikel für später in deiner lokalen Merkliste.</p></div>
+        <a className="secondary-action" href="#partnerangebote"><Search size={16} />Angebote ansehen</a>
       </section>
 
       <section className="marketplace-trust glass-panel">
@@ -60,11 +58,11 @@ export default function Marketplace() {
 
       <section className="marketplace-toolbar" aria-label="Produkte filtern">
         <label className="marketplace-search"><Search size={18} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Produkte oder Partner suchen" aria-label="Produkte oder Partner suchen" /></label>
-        <button className="marketplace-cart-trigger" type="button" onClick={() => setFavoritesOpen(true)} aria-label={`Merkliste öffnen, ${favoriteCount} Favoriten`}><Heart size={18} /><span>MERKLISTE</span>{favoriteCount ? <b>{favoriteCount}</b> : null}</button>
+        <button className="marketplace-cart-trigger" type="button" onClick={() => setFavoritesOpen(true)} aria-label={`Merkliste öffnen, ${favoriteCount} Favoriten`}><Heart size={18} /><span>Merkliste</span>{favoriteCount ? <b>{favoriteCount}</b> : null}</button>
       </section>
 
       <section id="partnerangebote" className="marketplace-catalogue" aria-label="Partnerangebote">
-        <div className="section-heading"><div><span className="eyebrow">[AUSGEWÄHLT & TRANSPARENT]</span><h2>Partner-Angebote</h2></div><span className="marketplace-count">{catalogue.isLoading ? "…" : `${filtered.length} PRODUKTE`}</span></div>
+        <div className="section-heading"><div><span className="eyebrow">Ausgewählt & transparent</span><h2>Partnerangebote</h2></div><span className="marketplace-count">{catalogue.isLoading ? "…" : `${filtered.length} Produkte`}</span></div>
         {partners.length > 1 ? <div className="marketplace-filters" role="list" aria-label="Partner auswählen"><button className={partnerId === "all" ? "active" : ""} type="button" onClick={() => setPartnerId("all")}>Alle Partner</button>{partners.map(partner => <button key={partner.id} className={partner.id === partnerId ? "active" : ""} type="button" onClick={() => setPartnerId(partner.id)}>{partner.name}</button>)}</div> : null}
         {categories.length ? <div className="marketplace-filters marketplace-filters--categories" role="list" aria-label="Kategorie auswählen"><button className={category === "all" ? "active" : ""} type="button" onClick={() => setCategory("all")}>Alle Kategorien</button>{categories.map(item => <button key={item} className={item === category ? "active" : ""} type="button" onClick={() => setCategory(item)}>{marketplaceCategoryLabel(item)}</button>)}</div> : null}
 
@@ -85,7 +83,7 @@ export default function Marketplace() {
 
 function MarketplaceFavorites({ open, onClose, favorites, onChange }: { open: boolean; onClose: () => void; favorites: MarketplaceProduct[]; onChange: (next: MarketplaceProduct[]) => void }) {
   if (!open) return null;
-  return <div className="marketplace-cart-layer" role="dialog" aria-modal="true" aria-label="Favoriten in der Merkliste"><button className="marketplace-cart-backdrop" type="button" aria-label="Merkliste schließen" onClick={onClose} /><aside className="marketplace-cart marketplace-favorites"><header><div><p className="eyebrow">[DEINE MERKLISTE]</p><h2>Favoriten</h2></div><button type="button" onClick={onClose} aria-label="Schließen"><X size={20} /></button></header>{favorites.length === 0 ? <div className="marketplace-cart-empty"><Heart size={27} /><p>Markiere Produkte mit dem Herz, damit sie hier für später gespeichert bleiben.</p></div> : <div className="marketplace-favorite-list">{favorites.map(product => <article key={product.id} className="marketplace-favorite-line">{product.imageUrl ? <img src={product.imageUrl} alt="" /> : <span className="marketplace-cart-fallback"><PackageOpen size={16} /></span>}<div><strong>{product.title}</strong><small>{product.priceLabel ?? "Preis beim Partner"} · {product.partnerName}</small></div><a className="marketplace-favorite-link" href={product.destinationUrl} target="_blank" rel="sponsored nofollow noopener" aria-label={`${product.title} beim Partner öffnen`}><ExternalLink size={15} /></a><button className="marketplace-remove" type="button" aria-label={`${product.title} aus der Merkliste entfernen`} onClick={() => onChange(favorites.filter(favorite => favorite.id !== product.id))}><Heart size={16} fill="currentColor" /></button></article>)}</div>}<p className="marketplace-cart-note">Favoriten bleiben nur auf diesem Gerät. Preis, Verfügbarkeit, Zahlung, Versand und Rückgabe gelten beim jeweiligen Partner.</p></aside></div>;
+  return <div className="marketplace-cart-layer" role="dialog" aria-modal="true" aria-label="Favoriten in der Merkliste"><button className="marketplace-cart-backdrop" type="button" aria-label="Merkliste schließen" onClick={onClose} /><aside className="marketplace-cart marketplace-favorites"><header><div><p className="eyebrow">Deine Merkliste</p><h2>Favoriten</h2></div><button type="button" onClick={onClose} aria-label="Schließen"><X size={20} /></button></header>{favorites.length === 0 ? <div className="marketplace-cart-empty"><Heart size={27} /><p>Markiere Produkte mit dem Herz, damit sie hier für später gespeichert bleiben.</p></div> : <div className="marketplace-favorite-list">{favorites.map(product => <article key={product.id} className="marketplace-favorite-line">{product.imageUrl ? <img src={product.imageUrl} alt="" /> : <span className="marketplace-cart-fallback"><PackageOpen size={16} /></span>}<div><strong>{product.title}</strong><small>{product.priceLabel ?? "Preis beim Partner"} · {product.partnerName}</small></div><a className="marketplace-favorite-link" href={product.destinationUrl} target="_blank" rel="sponsored nofollow noopener" aria-label={`${product.title} beim Partner öffnen`}><ExternalLink size={15} /></a><button className="marketplace-remove" type="button" aria-label={`${product.title} aus der Merkliste entfernen`} onClick={() => onChange(favorites.filter(favorite => favorite.id !== product.id))}><Heart size={16} fill="currentColor" /></button></article>)}</div>}<p className="marketplace-cart-note">Favoriten bleiben nur auf diesem Gerät. Preis, Verfügbarkeit, Zahlung, Versand und Rückgabe gelten beim jeweiligen Partner.</p></aside></div>;
 }
 
 function MarketplaceLoading() {

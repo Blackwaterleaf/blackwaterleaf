@@ -1,25 +1,53 @@
 import { LiveSensorStrip } from "@/components/LiveSensorStrip";
-import { ReferenceHero } from "@/components/ReferenceOverlay";
-import { WorldCard } from "@/components/WorldCard";
 import { useI18n } from "@/i18n";
-import { REFERENCE_ASSETS, WORLD_CONFIG } from "@/lib/worlds";
 import { HOME_WORLD_IMAGE_ALTS } from "@/lib/seo";
-import { BookOpenText, Leaf } from "lucide-react";
+import { midImage, srcSetFor } from "@/lib/imageSrcSets";
+import { REFERENCE_ASSETS, WORLD_CONFIG } from "@/lib/worlds";
+import { ArrowUpRight, BookOpenText, Leaf } from "lucide-react";
 import { Link } from "wouter";
+import "@/styles/explore-reference.css";
 
 export default function Explore() {
   const { t, locale } = useI18n();
+
   return (
-    <div className="reference-page reference-page--botany">
-      <LiveSensorStrip compact />
-      <ReferenceHero tone="botany" image={REFERENCE_ASSETS.botany} eyebrow="WORLD INDEX" title={t("explore.title")} subtitle={locale === "de" ? "Vier lebendige Naturwelten." : "Four living nature worlds."} icon={Leaf} />
-      <section aria-label={t("home.worlds.title")}>
-        <div className="reference-actions__heading"><span>DEINE WELTEN</span><i aria-hidden="true" /></div>
-        <div className="world-grid">
-          {WORLD_CONFIG.map(world => <WorldCard key={world.number} {...world} title={t(world.titleKey)} subtitle={t(world.subtitleKey)} tone={world.realm} imageAlt={HOME_WORLD_IMAGE_ALTS[locale][world.realm]} />)}
+    <div className="explore-reference">
+      <section className="explore-reference__hero" aria-labelledby="explore-title">
+        <img src={REFERENCE_ASSETS.botany} alt="" />
+        <div className="explore-reference__hero-shade" aria-hidden="true" />
+        <div className="explore-reference__hero-copy">
+          <span className="explore-reference__eyebrow"><Leaf size={14} /> NATURWELTEN</span>
+          <h1 id="explore-title">{t("explore.title")}</h1>
+          <p>{locale === "de" ? "Botanik, Aquaristik und Terraristik in einem ruhigen System." : "Botany, aquatics and terrariums in one calm system."}</p>
         </div>
       </section>
-      <Link href="/knowledge" className="reference-divider"><Leaf size={16} /><span>WISSEN &amp; EVIDENZ</span><BookOpenText size={16} /></Link>
+
+      <section aria-labelledby="explore-worlds-title">
+        <div className="explore-reference__section-heading">
+          <span id="explore-worlds-title">{locale === "de" ? "Deine Welten" : "Your worlds"}</span>
+          <i aria-hidden="true" />
+        </div>
+        <div className="explore-reference__worlds">
+          {WORLD_CONFIG.map(world => (
+            <Link key={world.href} href={world.href} className={`explore-world-card explore-world-card--${world.realm}`}>
+              <img src={midImage(world.imageUrl)} srcSet={srcSetFor(world.imageUrl)} sizes="(max-width: 600px) 92vw, 460px" alt={HOME_WORLD_IMAGE_ALTS[locale][world.realm]} loading="lazy" decoding="async" />
+              <span className="explore-world-card__shade" aria-hidden="true" />
+              <span className="explore-world-card__copy">
+                <strong>{t(world.titleKey)}</strong>
+                <small>{t(world.subtitleKey)}</small>
+              </span>
+              <ArrowUpRight className="explore-world-card__arrow" size={18} aria-hidden="true" />
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <LiveSensorStrip compact />
+
+      <Link href="/knowledge" className="explore-reference__knowledge">
+        <span><BookOpenText size={17} /> {locale === "de" ? "Quellenbasiertes Naturwissen" : "Source-based nature knowledge"}</span>
+        <ArrowUpRight size={17} />
+      </Link>
     </div>
   );
 }

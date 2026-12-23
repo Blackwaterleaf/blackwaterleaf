@@ -10,10 +10,11 @@ import { trpc } from "@/lib/trpc";
 import { BookOpen, Bot, Camera, Fish, Leaf, LibraryBig, Plus, Save, ShieldCheck, Sprout } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 import { useParams } from "wouter";
+import "@/styles/realm-reference.css";
 
 const REALMS = {
-  botany: { api: "botany" as const, tone: "botany" as ReferenceTone, eyebrow: "PFLANZEN WORLD", title: "BOTANIK", subtitle: "Deine Pflanzensammlung.", image: REFERENCE_ASSETS.botany, icon: Leaf },
-  aquarium: { api: "aquarium" as const, tone: "aquarium" as ReferenceTone, eyebrow: "AQUARISTIK", title: "AQUARISTIK", subtitle: "Becken, Wasserwerte, Unterwasserwelt.", image: REFERENCE_ASSETS.aquarium, icon: Fish },
+  botany: { api: "botany" as const, tone: "botany" as ReferenceTone, eyebrow: "Pflanzen & Pflege", title: "Grün verstehen.", subtitle: "Deine Pflanzensammlung an einem ruhigen Ort.", image: REFERENCE_ASSETS.botany, icon: Leaf },
+  aquarium: { api: "aquarium" as const, tone: "aquarium" as ReferenceTone, eyebrow: "Wasser & Leben", title: "Wasser im Gleichgewicht.", subtitle: "Becken, Wasserwerte und Unterwasserwelt an einem Ort.", image: REFERENCE_ASSETS.aquarium, icon: Fish },
   terrarium: { api: "terrarium" as const, tone: "terrarium" as ReferenceTone, eyebrow: "TERRARISTIK", title: "TERRARISTIK", subtitle: "Regenwald im Kleinen.", image: REFERENCE_ASSETS.terrarium, icon: Sprout },
 };
 
@@ -85,10 +86,10 @@ export default function Realm() {
     <div className={`reference-page reference-page--${realm.tone}`}>
       <LiveSensorStrip compact />
       <ReferenceHero tone={realm.tone} image={realm.image} eyebrow={realm.eyebrow} title={realm.title} subtitle={realm.subtitle} icon={realm.icon} />
-      <ReferenceActionGrid tone={realm.tone} actions={actionsFor(realmKey)} />
+      <ReferenceActionGrid tone={realm.tone} actions={actionsFor(realmKey)} heading={locale === "de" ? realmKey === "botany" ? "Meine Botanik" : realmKey === "aquarium" ? "Mein Aquarium" : "Mein Terrarium" : realmKey === "botany" ? "My botany" : realmKey === "aquarium" ? "My aquarium" : "My terrarium"} />
       {!auth.isAuthenticated ? <ReferenceEmptyState tone={realm.tone} code="AUTH / REQUIRED" title={t("realm.signedOut")} body={t("home.truth.body")} action={<button type="button" className="primary-action" onClick={startLogin}><ShieldCheck size={16} />{t("common.signIn")}</button>} /> : (
         <form id="capture" className="observation-form glass-panel reference-after-actions" onSubmit={submitObservation}>
-          <div className="form-heading"><div><span className="eyebrow">[PRIVATE_CAPTURE]</span><h2>{locale === "de" ? "BEOBACHTUNG ERFASSEN" : "CAPTURE OBSERVATION"}</h2></div><span className="system-chip">V1</span></div>
+          <div className="form-heading"><div><span className="eyebrow">{locale === "de" ? "Private Sammlung" : "Private collection"}</span><h2>{locale === "de" ? "Beobachtung erfassen" : "Capture observation"}</h2></div></div>
           <p>{locale === "de" ? "Erfasse nur, was du selbst beobachtest. Der Eintrag bleibt standardmäßig privat und ungeprüft." : "Record only what you observe. The entry stays private and unverified by default."}</p>
           <div className="form-grid">
             <label className="field"><span>{locale === "de" ? "Bereich oder Objekt" : "Area or subject"}</span><input value={subject} maxLength={128} onChange={event => setSubject(event.target.value)} /></label>

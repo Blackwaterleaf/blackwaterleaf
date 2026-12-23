@@ -67,11 +67,10 @@ describe("marketplace UI truth contract", () => {
     expect(styles).toContain("@media (prefers-reduced-motion: reduce)");
   });
 
-  it("keeps the reference sensor rail, entry composition, and detail states inside the aqua overlay", () => {
-    expect(marketplace).toContain("LiveSensorStrip compact");
+  it("keeps the reference entry composition and detail states inside the aqua overlay", () => {
+    expect(marketplace).toContain("reference-page--aquarium");
     expect(marketplace).toContain("marketplace-entry");
     for (const token of [
-      "LiveSensorStrip compact",
       "MARKET/ROUTE",
       "MARKET/DETAIL_LOAD",
       "MARKET/DETAIL_UNAVAILABLE",

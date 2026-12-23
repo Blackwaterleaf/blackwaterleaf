@@ -22,12 +22,17 @@ import {
 } from "@/components/ui/dialog";
 import "@/styles/identification.css";
 import "@/styles/identification-motion.css";
+import "@/styles/reference-global.css";
 
 export function IdentificationShell({ children }: PropsWithChildren) {
   const [location] = useLocation();
   const [mapNotice, setMapNotice] = useState(false);
   const aiPage = location.startsWith("/assistant");
-  const database = location.startsWith("/knowledge/");
+  const explorePage = location === "/explore" || location.startsWith("/world/");
+  const capturePage = location.startsWith("/flow/");
+  const database = location === "/knowledge" || location.startsWith("/knowledge/");
+  const feedPage = location.startsWith("/community");
+  const profilePage = location.startsWith("/profile");
   return (
     <div className="identification-shell">
       <header className="identification-header">
@@ -66,7 +71,7 @@ export function IdentificationShell({ children }: PropsWithChildren) {
       </header>
       <main className="identification-content">{children}</main>
       <nav className="identification-navigation" aria-label="Hauptnavigation">
-        <Link href="/explore">
+        <Link href="/explore" className={explorePage ? "active" : ""} aria-current={explorePage ? "page" : undefined}>
           <Compass />
           <span>Entdecken</span>
         </Link>
@@ -74,7 +79,7 @@ export function IdentificationShell({ children }: PropsWithChildren) {
           <Map />
           <span>Karte</span>
         </button>
-        <Link href="/flow/foto">
+        <Link href="/flow/foto" className={capturePage ? "active" : ""} aria-current={capturePage ? "page" : undefined}>
           <Camera />
           <span>Erfassen</span>
         </Link>
@@ -96,11 +101,11 @@ export function IdentificationShell({ children }: PropsWithChildren) {
           <BookOpen />
           <span>Datenbank</span>
         </Link>
-        <Link href="/community">
+        <Link href="/community" className={feedPage ? "active" : ""} aria-current={feedPage ? "page" : undefined}>
           <UsersRound />
           <span>Feed</span>
         </Link>
-        <Link href="/profile">
+        <Link href="/profile" className={profilePage ? "active" : ""} aria-current={profilePage ? "page" : undefined}>
           <UserRound />
           <span>Profil</span>
         </Link>

@@ -10,7 +10,7 @@ type FlowSpec = { tone: ReferenceTone; image: string; eyebrow: string; title: st
 
 const FLOW_SPECS: Record<FlowId, FlowSpec> = {
   live: {
-    tone: "aquarium", image: REFERENCE_ASSETS.aquarium, eyebrow: "LIVE-BEREICH", title: "DEINE WELT LIVE", subtitle: "Kamera, Wasserwerte und Stimmung – erst mit echter Verbindung aktiv.", icon: Radio,
+    tone: "aquarium", image: REFERENCE_ASSETS.aquarium, eyebrow: "Live-Bereich", title: "Deine Welt live", subtitle: "Kamera, Wasserwerte und Stimmung – erst mit echter Verbindung aktiv.", icon: Radio,
     actions: [
       { title: "Kamera starten", note: "Foto sicher auswählen", icon: Camera, image: WORLD_ASSETS.botany, href: "/flow/foto" },
       { title: "Wasserwerte", note: "Private Anlagen öffnen", icon: Droplets, image: WORLD_ASSETS.aquarium, href: "/profile#habitats" },
@@ -19,7 +19,7 @@ const FLOW_SPECS: Record<FlowId, FlowSpec> = {
     ],
   },
   foto: {
-    tone: "botany", image: REFERENCE_ASSETS.botany, eyebrow: "MOMENT FESTHALTEN", title: "FOTO", subtitle: "Wähle einen echten Bildausschnitt und ordne ihn danach deiner Welt zu.", icon: Camera,
+    tone: "botany", image: REFERENCE_ASSETS.botany, eyebrow: "Moment festhalten", title: "Foto", subtitle: "Wähle einen echten Bildausschnitt und ordne ihn danach deiner Welt zu.", icon: Camera,
     actions: [
       { title: "Als Pflanzenfoto", note: "Beobachtung in Botanik erfassen", icon: Leaf, image: WORLD_ASSETS.botany, href: "/world/botany#capture" },
       { title: "Als Aquariumfoto", note: "Beobachtung im Becken erfassen", icon: Fish, image: WORLD_ASSETS.aquarium, href: "/world/aquarium#capture" },
@@ -28,7 +28,7 @@ const FLOW_SPECS: Record<FlowId, FlowSpec> = {
     ],
   },
   beitrag: {
-    tone: "botany", image: REFERENCE_ASSETS.botany, eyebrow: "COMMUNITY", title: "BEITRAG", subtitle: "Teile eine Beobachtung, Frage oder Inspiration mit der BlackWaterLeaf-Community.", icon: FileText,
+    tone: "botany", image: REFERENCE_ASSETS.botany, eyebrow: "Community", title: "Beitrag", subtitle: "Teile eine Beobachtung, Frage oder Inspiration mit der BlackWaterLeaf-Community.", icon: FileText,
     actions: [
       { title: "Beitrag verfassen", note: "Echten Feed-Editor öffnen", icon: Send, image: WORLD_ASSETS.botany, href: "/community?compose=1" },
       { title: "Foto auswählen", note: "Bildmoment vorbereiten", icon: Camera, image: WORLD_ASSETS.aquarium, href: "/flow/foto" },
@@ -64,7 +64,7 @@ export default function FlowDestination() {
       <ReferenceHero {...spec} />
       {flow === "live" ? <ReferenceEmptyState tone="aquarium" code="LIVE-VERBINDUNG" title="NOCH NICHT VERBUNDEN" body="Smartgeräte, Kamera und automatische Benachrichtigungen werden erst nach einer echten, widerrufbaren Verbindung aktiviert." /> : null}
       {flow === "foto" ? <PhotoCapture /> : null}
-      {flow === "beitrag" ? <section className="reference-composer-preview"><span><Leaf size={19} /></span><div><strong>DEIN MOMENT</strong><small>Der nächste Schritt öffnet den echten Feed-Editor.</small></div><Link href="/community?compose=1"><Send size={16} /> ZUM FEED-EDITOR</Link></section> : null}
+      {flow === "beitrag" ? <section className="reference-composer-preview"><span><Leaf size={19} /></span><div><strong>Dein Moment</strong><small>Der nächste Schritt öffnet den echten Feed-Editor.</small></div><Link href="/community?compose=1"><Send size={16} /> Zum Feed-Editor</Link></section> : null}
       <ReferenceActionGrid tone={spec.tone} actions={spec.actions} />
     </div>
   );

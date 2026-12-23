@@ -1,12 +1,9 @@
 import { useAuth } from "@/_core/hooks/useAuth";
 import { HabitatHubCards, HabitatProfiles } from "@/components/HabitatProfiles";
-import { LiveSensorStrip } from "@/components/LiveSensorStrip";
-import { ReferenceHero } from "@/components/ReferenceOverlay";
 import { SmartDeviceDialog } from "@/components/SmartDeviceDialog";
 import { StatePanel } from "@/components/StatePanel";
 import { useI18n, type AppLocale, type UnitSystem } from "@/i18n";
 import { readImageAsBase64 } from "@/lib/files";
-import { REFERENCE_ASSETS } from "@/lib/worlds";
 import { trpc } from "@/lib/trpc";
 import { AlertTriangle, Camera, Languages, LockKeyhole, LogOut, Ruler, Save, ShieldCheck, Trophy, UserPlus, UserRound } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
@@ -142,16 +139,6 @@ export default function Profile() {
 
   return (
     <div className="reference-page reference-page--botany">
-      <LiveSensorStrip compact />
-      <ReferenceHero
-        tone="botany"
-        image={REFERENCE_ASSETS.botany}
-        eyebrow={t("profile.eyebrow")}
-        title={t("profile.title")}
-        subtitle={locale === "de" ? "Privat, sicher und in deiner Hand." : "Private, secure and in your hands."}
-        icon={UserRound}
-      />
-
       {!auth.isAuthenticated ? <ProfileAuthOverlay locale={locale} /> : profile.isLoading ? (
         <StatePanel code="PROFILE/LOAD" state="loading" title={t("common.loading")} body={t("profile.signedOut")} />
       ) : profile.isError || !profile.data ? (
@@ -237,7 +224,7 @@ function ProfileAuthOverlay({ locale }: { locale: AppLocale }) {
   return (
     <section className="profile-auth-overlay glass-panel" data-state="server-auth-required" role="status">
       <span className="profile-auth-overlay__orbit" aria-hidden="true"><LockKeyhole size={29} /></span>
-      <p className="eyebrow">[AUTH / REQUIRED]</p>
+      <p className="eyebrow">{locale === "de" ? "ANMELDUNG ERFORDERLICH" : "SIGN-IN REQUIRED"}</p>
       <h2>{locale === "de" ? "IDENTITÄT BLEIBT VERIFIZIERT" : "IDENTITY STAYS VERIFIED"}</h2>
       <p>{locale === "de" ? "Deine Aquarien, Pflanzen, Terrarien, Einstellungen und Werte werden erst nach einer sicheren Anmeldung geladen." : "Your aquariums, plants, terrariums, settings, and readings load only after a secure sign-in."}</p>
       <div className="profile-auth-overlay__actions">

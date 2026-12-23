@@ -1,4 +1,3 @@
-import { LiveSensorStrip } from "@/components/LiveSensorStrip";
 import { ReferenceHero } from "@/components/ReferenceOverlay";
 import { StatePanel } from "@/components/StatePanel";
 import { addMarketplaceProduct, readMarketplaceCart, writeMarketplaceCart } from "@/lib/marketplaceCart";
@@ -56,11 +55,11 @@ export default function MarketplaceProduct() {
     return () => { script.remove(); };
   }, [item]);
   const detailState: DetailState | null = !hasValidId
-    ? { code: "MARKET/ROUTE", title: "PRODUKT NICHT GEFUNDEN", body: "Diese Produktadresse ist ungültig. Es wurde kein Partnerangebot geladen.", state: "error" }
+    ? { code: "MARKET/ROUTE", title: "Produkt nicht gefunden", body: "Diese Produktadresse ist ungültig. Es wurde kein Partnerangebot geladen.", state: "error" }
     : product.isLoading
-      ? { code: "MARKET/DETAIL_LOAD", title: "PARTNERANGEBOT WIRD GEPRÜFT", body: "Sichtbar wird nur ein aktuell freigegebenes Angebot.", state: "loading" }
+      ? { code: "MARKET/DETAIL_LOAD", title: "Partnerangebot wird geprüft", body: "Sichtbar wird nur ein aktuell freigegebenes Angebot.", state: "loading" }
       : product.isError || !item
-        ? { code: "MARKET/DETAIL_UNAVAILABLE", title: "ANGEBOT NICHT VERFÜGBAR", body: "Das Produkt ist nicht mehr aktiv, die Partnerfreigabe ist abgelaufen oder die Angaben konnten nicht verifiziert werden.", state: "error" }
+        ? { code: "MARKET/DETAIL_UNAVAILABLE", title: "Angebot nicht verfügbar", body: "Das Produkt ist nicht mehr aktiv, die Partnerfreigabe ist abgelaufen oder die Angaben konnten nicht verifiziert werden.", state: "error" }
         : null;
   const gallery = item
     ? item.gallery.length
@@ -78,13 +77,12 @@ export default function MarketplaceProduct() {
     setNotice("Produkt wurde auf diesem Gerät in deiner Merkliste gespeichert.");
   };
 
-  const heroTitle = item?.title ?? detailState?.title ?? "PARTNERANGEBOT";
+  const heroTitle = item?.title ?? detailState?.title ?? "Partnerangebot";
   const heroSubtitle = item?.seoDescription ?? item?.description ?? detailState?.body ?? "Details und Konditionen erhältst du direkt beim Partner.";
-  const heroEyebrow = item ? `PARTNER-ANGEBOT · ${marketplaceCategoryLabel(item.marketplaceCategory).toUpperCase()}` : "MARKTPLATZ / STATUS";
+  const heroEyebrow = item ? `Partnerangebot · ${marketplaceCategoryLabel(item.marketplaceCategory)}` : "Marktplatz · Status";
 
   return (
     <div className="marketplace-detail reference-page reference-page--aquarium">
-      <LiveSensorStrip compact />
       <ReferenceHero
         tone="aquarium"
         icon={ShoppingBag}
@@ -92,9 +90,9 @@ export default function MarketplaceProduct() {
         title={heroTitle}
         subtitle={heroSubtitle}
         image={activeImage?.imageUrl ?? REFERENCE_ASSETS.aquarium}
-        badge={item?.disclosureLabel ?? "PARTNER-ANGEBOT"}
+        badge={item?.disclosureLabel ?? "Partnerangebot"}
       />
-      <Link href="/marketplace" className="marketplace-back"><ArrowLeft size={16} />ZURÜCK ZUM MARKTPLATZ</Link>
+      <Link href="/marketplace" className="marketplace-back"><ArrowLeft size={16} />Zurück zum Marktplatz</Link>
 
       {detailState ? (
         <StatePanel
@@ -102,7 +100,7 @@ export default function MarketplaceProduct() {
           state={detailState.state}
           title={detailState.title}
           body={detailState.body}
-          action={detailState.state === "error" ? <Link className="primary-action" href="/marketplace">ZUM MARKTPLATZ</Link> : undefined}
+          action={detailState.state === "error" ? <Link className="primary-action" href="/marketplace">Zum Marktplatz</Link> : undefined}
         />
       ) : item ? (
         <>
@@ -131,8 +129,8 @@ export default function MarketplaceProduct() {
               <p>{item.description ?? "Für genaue Produktdetails, Verfügbarkeit, Versand und Rückgabe öffne den Shop des Partners."}</p>
               {item.variantSummary ? <div className="marketplace-variants"><strong>{item.variantCount > 1 ? `${item.variantCount} Varianten` : "Variante"}</strong><span>{item.variantSummary}</span></div> : null}
               <div className="marketplace-detail-actions">
-                <button type="button" className="secondary-action" onClick={addToCart}><Plus size={16} />MERKEN</button>
-                <a className="primary-action" href={item.destinationUrl} target="_blank" rel="sponsored nofollow noopener">ZUM ANGEBOT <ExternalLink size={16} /></a>
+                <button type="button" className="secondary-action" onClick={addToCart}><Plus size={16} />Merken</button>
+                <a className="primary-action" href={item.destinationUrl} target="_blank" rel="sponsored nofollow noopener">Zum Angebot <ExternalLink size={16} /></a>
               </div>
               {notice ? <p className="marketplace-detail-notice" role="status">{notice}</p> : null}
             </div>
