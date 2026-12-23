@@ -54,7 +54,7 @@ export function ReferenceActionGrid({ tone, actions, heading = "DEINE AUSWAHL" }
             <span className="reference-action__icon"><Icon size={17} /></span>
             <span className="reference-action__copy"><strong>{action.title}</strong><small>{action.note}</small></span>
             <ChevronRight className="reference-action__chevron" size={17} aria-hidden="true" />
-            {action.unavailable ? <span className="reference-action__status">KÜNFTIG</span> : null}
+            {action.unavailable ? <span className="reference-action__status">KI kommt noch</span> : null}
           </>;
           if (action.href) return <Link key={action.title} href={action.href} className="reference-action">{card}</Link>;
           return <button key={action.title} type="button" className="reference-action" onClick={() => action.onActivate?.()}>{card}</button>;

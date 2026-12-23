@@ -27,7 +27,7 @@ export function IdentificationShell({ children }: PropsWithChildren) {
   const [location] = useLocation();
   const [mapNotice, setMapNotice] = useState(false);
   const aiPage = location.startsWith("/assistant");
-  const explorePage = location === "/explore";
+  const explorePage = location === "/explore" || location.startsWith("/world/");
   const database = location.startsWith("/knowledge/");
   return (
     <div className="identification-shell">
