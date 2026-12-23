@@ -56,6 +56,9 @@ export function Impressum() {
         <br />
         {PROVIDER.country}
       </address>
+      <p>
+        Rechtsform: Einzelunternehmen. Inhaber: {PROVIDER.name}.
+      </p>
       <h2>Kontakt</h2>
       <p>
         E-Mail: <a href={`mailto:${PROVIDER.email}`}>{PROVIDER.email}</a>
@@ -66,7 +69,7 @@ export function Impressum() {
       <p>{PROVIDER.name}, Anschrift wie oben.</p>
       <h2>Umsatzsteuer und Register</h2>
       <p>
-        Tim Höfges ist Kleinunternehmer im Sinne von § 19 UStG. Eine Umsatzsteuer-Identifikationsnummer und ein Registereintrag (z. B. Handelsregister) bestehen nicht.
+        Das Einzelunternehmen ist Kleinunternehmen im Sinne von § 19 UStG. Es verzichtet auf die Erhebung der Umsatzsteuer und weist keine Umsatzsteuer aus. Eine Umsatzsteuer-Identifikationsnummer wird nicht geführt. Ein Registereintrag (z. B. Handelsregister) besteht nicht.
       </p>
       <p className="legal-note">
         Hinweis für die anwaltliche Prüfung: § 5 Abs. 1 Nr. 4 und Nr. 6 DDG sind damit erledigt, solange kein Registereintrag und keine USt-IdNr. bestehen.
@@ -87,10 +90,10 @@ export function Datenschutz() {
 
       <h2>2. Hosting</h2>
       <p>
-        Die Website läuft auf Servern der IONOS SE, Montabaur. Der Hoster verarbeitet technisch notwendige Verbindungsdaten. [Für die Prüfung: Auftragsverarbeitungsvertrag mit IONOS bestätigen; Serverstandort bestätigen.]
+        Die Website läuft auf einem Server der IONOS SE, Montabaur. Der Server steht im Rechenzentrum Berlin (Deutschland). Der Hoster verarbeitet technisch notwendige Verbindungsdaten. Mit IONOS besteht eine Vereinbarung zur Auftragsverarbeitung (Art. 28 DSGVO). [Für die Prüfung: Abschluss der AVV im IONOS-Konto bestätigen.]
       </p>
       <p>
-        Bei jedem Aufruf speichert der Webserver automatisch technische Zugriffsdaten (IP-Adresse, Datum und Uhrzeit, abgerufene Seite, übertragene Datenmenge, Browsertyp). Zweck: sicherer Betrieb und Abwehr von Angriffen. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO. [Löschfrist der Logfiles bestätigen.]
+        Bei jedem Aufruf speichert der Webserver automatisch technische Zugriffsdaten (IP-Adresse, Datum und Uhrzeit, abgerufene Seite, übertragene Datenmenge, Browsertyp). Zweck: sicherer Betrieb und Abwehr von Angriffen. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO. Die Zugriffsprotokolle werden täglich gewechselt, komprimiert und nach 14 Tagen gelöscht.
       </p>
 
       <h2>3. Konto und Anmeldung</h2>
@@ -116,7 +119,7 @@ export function Datenschutz() {
 
       <h2>6. Standort und Wetter</h2>
       <p>
-        Für die Wetteranzeige fragt die Website deinen Standort ab, nur nach deiner ausdrücklichen Freigabe im Browser. Die Koordinaten werden zur Abfrage der Wetterdaten an Open-Meteo (open-meteo.com, Schweiz) übermittelt. Ohne Freigabe wird kein Standort übertragen. Rechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO; die Freigabe kannst du jederzeit im Browser widerrufen. [Für die Prüfung: ob Koordinaten auf dem Server gespeichert werden.]
+        Für die Wetteranzeige fragt die Website deinen Standort ab, nur nach deiner ausdrücklichen Freigabe im Browser. Die Koordinaten werden zur Abfrage der Wetterdaten an Open-Meteo (open-meteo.com, Schweiz) übermittelt und auf unserem Server nicht gespeichert. Ohne Freigabe wird kein Standort übertragen. Rechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO; die Freigabe kannst du jederzeit im Browser widerrufen.
       </p>
 
       <h2>7. Inhalte, Beobachtungen und Bilder</h2>
@@ -136,7 +139,7 @@ export function Datenschutz() {
 
       <h2>10. Partner und Marktplatz</h2>
       <p>
-        Der Marktplatz zeigt Produkte von Partnerunternehmen an. [Für die Prüfung: klären, ob Bestellungen bei Partnerunternehmen aufgegeben werden und welche Daten dabei übertragen werden.]
+        Der Marktplatz zeigt Produkte von Partnerunternehmen an. Eine Bestellung wird nicht bei uns aufgegeben: Mit „Zum Angebot“ verlässt du unsere Website und gehst zum Shop des Partnerunternehmens, das seine Angebote selbst verkauft. Dort legst du die Bestellung an, dort erfolgen Zahlung und Lieferung. Für die Bestellung gelten Impressum, Datenschutz und AGB des jeweiligen Partners; dieser verarbeitet die dafür nötigen Daten (z. B. Name, Anschrift, Zahlungs- und Lieferdaten) in eigener Verantwortung. Bitte lies dort die Hinweise, bevor du bestellst. [Für die Prüfung: Bestätigung, ob Links Partnerprogramm-Links (Affiliate) sind; dann ist der Partner Mitverantwortlicher für Empfehlung, nicht für die Bestellung.]
       </p>
 
       <h2>11. Speicherdauer</h2>
