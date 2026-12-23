@@ -131,6 +131,9 @@ export function Datenschutz() {
       <p>
         Der KI-Assistent und die KI-Bildbestimmung sind derzeit deaktiviert und erzeugen keine Antworten. Sollte eine Funktion aktiviert werden, informieren wir vorher darüber, welcher Anbieter und welches Modell verwendet wird, welche Daten übertragen werden und wie hoch die Kosten pro Bestimmung sind.
       </p>
+      <p>
+        Geplante Umsetzung bei einer Freigabe: Deine Frage läuft über unsere eigenen Server in der IONOS Cloud (Berlin, Deutschland) zum IONOS AI Model Hub in Berlin und wird nicht an weitere Anbieter weitergeleitet. Bilder werden nur an einen zusätzlichen, vorher angekündigten Anbieter übertragen, sofern die Bilderkennung ausdrücklich freigegeben ist.
+      </p>
 
       <h2>9. Anmeldung mit Google</h2>
 <p>

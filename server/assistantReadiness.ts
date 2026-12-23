@@ -4,6 +4,7 @@ import {
   xpEvents,
 } from "../drizzle/schema";
 import { getDb } from "./db";
+import { isStudioAiConfigured, isStudioAiLiveEnabled } from "./studioAi";
 
 export type AssistantReadiness = {
   state: "available" | "disabled_by_policy" | "temporarily_unavailable";
@@ -22,7 +23,12 @@ export async function getAssistantReadiness(): Promise<AssistantReadiness> {
   const db = await getDb();
   if (!db)
     return { state: "temporarily_unavailable", reason: "pending_migration" };
-  if (
+  if (isStudioAiConfigured()) {
+    // Provider is BlackWaterLeaf Studio -> IONOS AI Model Hub (Frankfurt).
+    // Visitors only see the assistant after the owner released it (BWL_AI_ENABLED=true).
+    if (!isStudioAiLiveEnabled())
+      return { state: "disabled_by_policy", reason: "pending_provider_approval" };
+  } else if (
     !process.env.BUILT_IN_FORGE_API_URL ||
     !process.env.BUILT_IN_FORGE_API_KEY
   ) {

@@ -27,7 +27,7 @@ import { validateImageUpload } from "../uploadValidation";
 import { invokeLLM, type Message } from "../_core/llm";
 import { protectedProcedure, router } from "../_core/trpc";
 import { hasCurrentConsent } from "../consents";
-
+import { callStudioAi, isStudioAiConfigured, type StudioAiTask } from "../studioAi";
 const ASSISTANT_MODEL = "gpt-5-mini";
 const MAX_DAILY_ASSISTANT_CALLS = DAILY_ASSISTANT_CALL_LIMIT;
 /** The UI and API both promise no more than 8 MiB of decoded image data per request. */
@@ -93,6 +93,44 @@ function isDuplicateKey(error: unknown) {
   return /duplicate|ER_DUP_ENTRY/i.test(
     error instanceof Error ? error.message : String(error)
   );
+}
+
+/**
+ * Answers run through BlackWaterLeaf Studio (IONOS AI Model Hub, Frankfurt) whenever
+ * BWL_AI_STUDIO_URL and BWL_AI_TOKEN are configured. Without that configuration the
+ * previous provider path stays untouched.
+ */
+async function runAssistantModel(params: {
+  task: StudioAiTask;
+  messages: Message[];
+  maxTokens: number;
+  jsonMode?: boolean;
+}): Promise<{ text: string; model: string }> {
+  if (isStudioAiConfigured()) {
+    try {
+      const result = await callStudioAi(params);
+      return { text: result.text, model: result.model };
+    } catch (error) {
+      console.error(
+        "[Assistant] Studio AI request failed:",
+        error instanceof Error ? error.message : "unknown"
+      );
+      throw new TRPCError({
+        code: "SERVICE_UNAVAILABLE",
+        message: "assistant_provider_unavailable",
+      });
+    }
+  }
+  const response = await invokeLLM({
+    model: ASSISTANT_MODEL,
+    maxTokens: params.maxTokens,
+    ...(params.jsonMode ? { responseFormat: { type: "json_object" as const } } : {}),
+    messages: params.messages,
+  });
+  return {
+    text: responseText(response.choices[0]?.message.content ?? ""),
+    model: response.model || ASSISTANT_MODEL,
+  };
 }
 
 async function requireDatabase() {
@@ -259,23 +297,18 @@ async function completeRequest(
 async function generateAnswer(
   reservation: RequestReservation,
   userId: number,
-  messages: Message[]
+  messages: Message[],
+  task: StudioAiTask = "chat"
 ) {
   try {
-    const response = await invokeLLM({
-      model: ASSISTANT_MODEL,
-      maxTokens: 700,
-      messages,
-    });
-    const answer = responseText(
-      response.choices[0]?.message.content ?? ""
-    ).slice(0, 6_000);
+    const result = await runAssistantModel({ task, messages, maxTokens: 700 });
+    const answer = result.text.slice(0, 6_000);
     if (!answer)
       throw new TRPCError({
         code: "INTERNAL_SERVER_ERROR",
         message: "assistant_empty_response",
       });
-    const model = response.model || ASSISTANT_MODEL;
+    const model = result.model || ASSISTANT_MODEL;
     const xpAwarded = await completeRequest(reservation, userId, answer, model);
     return {
       answer,
@@ -353,10 +386,10 @@ async function identifySpecies(
   ];
 
   try {
-    const response = await invokeLLM({
-      model: ASSISTANT_MODEL,
+    const result = await runAssistantModel({
+      task: "plant",
       maxTokens: 1_200,
-      responseFormat: { type: "json_object" },
+      jsonMode: true,
       messages: [
         {
           role: "system",
@@ -365,9 +398,9 @@ async function identifySpecies(
         { role: "user", content: imageContent },
       ],
     });
-    const rawOutput = responseText(response.choices[0]?.message.content ?? "");
+    const rawOutput = result.text;
     const output = parseSpeciesIdentificationModelOutput(rawOutput);
-    const model = response.model || ASSISTANT_MODEL;
+    const model = result.model || ASSISTANT_MODEL;
     const xpAwarded = await completeRequest(
       reservation,
       userId,
@@ -506,7 +539,7 @@ export const assistantRouter = router({
             { type: "image_url", image_url: { url: imageUrl, detail: "high" } },
           ],
         },
-      ]);
+      ], "plant");
     }),
 
   speciesIdentify: protectedProcedure
@@ -608,6 +641,6 @@ export const assistantRouter = router({
             input.question?.trim() ||
             "Bitte bewerte die vorhandenen Angaben vorsichtig und nenne die wichtigsten nächsten Prüfschritte.",
         },
-      ]);
+      ], "aquarium");
     }),
 });
