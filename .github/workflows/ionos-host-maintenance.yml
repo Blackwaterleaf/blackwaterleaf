@@ -11,6 +11,7 @@ on:
           - diagnose
           - check-public-path
           - public-ip
+          - ip-owner
           - fix-nginx
           - restore-studio-vhost
           - fix-firewall
