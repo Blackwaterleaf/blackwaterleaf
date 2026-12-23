@@ -28,7 +28,10 @@ export function IdentificationShell({ children }: PropsWithChildren) {
   const [mapNotice, setMapNotice] = useState(false);
   const aiPage = location.startsWith("/assistant");
   const explorePage = location === "/explore" || location.startsWith("/world/");
-  const database = location.startsWith("/knowledge/");
+  const capturePage = location.startsWith("/flow/");
+  const database = location === "/knowledge" || location.startsWith("/knowledge/");
+  const feedPage = location.startsWith("/community");
+  const profilePage = location.startsWith("/profile");
   return (
     <div className="identification-shell">
       <header className="identification-header">
@@ -75,7 +78,7 @@ export function IdentificationShell({ children }: PropsWithChildren) {
           <Map />
           <span>Karte</span>
         </button>
-        <Link href="/flow/foto">
+        <Link href="/flow/foto" className={capturePage ? "active" : ""} aria-current={capturePage ? "page" : undefined}>
           <Camera />
           <span>Erfassen</span>
         </Link>
@@ -97,11 +100,11 @@ export function IdentificationShell({ children }: PropsWithChildren) {
           <BookOpen />
           <span>Datenbank</span>
         </Link>
-        <Link href="/community">
+        <Link href="/community" className={feedPage ? "active" : ""} aria-current={feedPage ? "page" : undefined}>
           <UsersRound />
           <span>Feed</span>
         </Link>
-        <Link href="/profile">
+        <Link href="/profile" className={profilePage ? "active" : ""} aria-current={profilePage ? "page" : undefined}>
           <UserRound />
           <span>Profil</span>
         </Link>
