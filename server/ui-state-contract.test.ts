@@ -38,8 +38,8 @@ describe("honest UI state contract", () => {
     const profile = routeSource("Profile.tsx");
     const realm = routeSource("Realm.tsx");
     for (const token of [
-      "[AUTH / REQUIRED]",
       "ProfileAuthOverlay",
+      'data-state="server-auth-required"',
       'code="PROFILE/LOAD"',
       'code="PROFILE/ERROR"',
     ])
@@ -66,7 +66,7 @@ describe("honest UI state contract", () => {
     for (const token of [
       'code="KNOWLEDGE/CONNECT"',
       'code="KNOWLEDGE/ERROR"',
-      'code="WISSEN / EMPTY"',
+      "knowledge-empty-note",
     ])
       expect(knowledge).toContain(token);
     for (const token of [

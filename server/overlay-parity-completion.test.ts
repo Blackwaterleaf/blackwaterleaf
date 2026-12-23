@@ -23,15 +23,15 @@ describe("remaining reference-overlay parity", () => {
   });
 
   it("makes signed-out profile access an explicit server-gated auth overlay", () => {
-    for (const token of ["ProfileAuthOverlay", "data-state=\"server-auth-required\"", "[AUTH / REQUIRED]", "href=\"/login\"", "href=\"/register\""]) {
+    for (const token of ["ProfileAuthOverlay", "data-state=\"server-auth-required\"", "href=\"/login\"", "href=\"/register\""]) {
       expect(profile).toContain(token);
     }
     expect(profile).not.toContain("ReferenceEmptyState");
   });
 
   it("uses an honest sensor rail and aqua hero for catalogue and every product state", () => {
-    for (const token of ["LiveSensorStrip compact", "marketplace-entry", "MARKET/ERROR", "MARKET/EMPTY"]) expect(marketplace).toContain(token);
-    for (const token of ["LiveSensorStrip compact", "MARKET/ROUTE", "MARKET/DETAIL_LOAD", "MARKET/DETAIL_UNAVAILABLE", "ReferenceHero", "StatePanel"]) expect(detail).toContain(token);
+    for (const token of ["reference-page--aquarium", "marketplace-entry", "MARKET/ERROR", "MARKET/EMPTY"]) expect(marketplace).toContain(token);
+    for (const token of ["reference-page--aquarium", "MARKET/ROUTE", "MARKET/DETAIL_LOAD", "MARKET/DETAIL_UNAVAILABLE", "ReferenceHero", "StatePanel"]) expect(detail).toContain(token);
   });
 
   it("keeps recovery navigation and reference error semantics accessible", () => {

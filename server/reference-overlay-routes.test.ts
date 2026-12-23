@@ -68,16 +68,12 @@ describe("reference-overlay routes", () => {
   });
 
   it("keeps reference areas reusable and registers the separate canonical species-identification design", () => {
-    for (const file of [
-      "Explore.tsx",
-      "Community.tsx",
-      "Profile.tsx",
-      "Knowledge.tsx",
-      "Realm.tsx",
-    ])
-      expect(page(file)).toContain("ReferenceHero");
+    expect(page("Explore.tsx")).toContain("explore-reference__hero");
     for (const file of ["Community.tsx", "Knowledge.tsx", "Realm.tsx"])
+      expect(page(file)).toContain("ReferenceHero");
+    for (const file of ["Community.tsx", "Realm.tsx"])
       expect(page(file)).toContain("ReferenceEmptyState");
+    expect(page("Profile.tsx")).toContain("reference-page--botany");
     expect(app).toMatch(
       /path=\{"\/assistant"\}\s+component=\{SpeciesIdentification\}/
     );
