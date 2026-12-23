@@ -42,6 +42,7 @@ const Datenschutz = lazy(() =>
   import("./pages/Legal").then(m => ({ default: m.Datenschutz }))
 );
 const SpeciesKnowledge = lazy(() => import("./pages/SpeciesKnowledge"));
+const DesignPreview = lazy(() => import("./pages/DesignPreview"));
 
 function RouteLoading() {
   return (
@@ -69,6 +70,7 @@ function Router() {
   return (
     <Suspense fallback={<RouteLoading />}>
       <Switch>
+        <Route path={"/design-preview"} component={DesignPreview} />
         <Route path={"/admin"} component={AdminDashboard} />
         <Route path={"/admin/:section"} component={AdminDashboard} />
         <Route path={"/login"} component={AccountAccess} />
