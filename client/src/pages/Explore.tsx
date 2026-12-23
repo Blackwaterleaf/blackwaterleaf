@@ -1,4 +1,3 @@
-import { LiveSensorStrip } from "@/components/LiveSensorStrip";
 import { useI18n } from "@/i18n";
 import { HOME_WORLD_IMAGE_ALTS } from "@/lib/seo";
 import { midImage, srcSetFor } from "@/lib/imageSrcSets";
@@ -42,7 +41,6 @@ export default function Explore() {
         </div>
       </section>
 
-      <LiveSensorStrip compact />
 
       <Link href="/knowledge" className="explore-reference__knowledge">
         <span><BookOpenText size={17} /> {locale === "de" ? "Quellenbasiertes Naturwissen" : "Source-based nature knowledge"}</span>

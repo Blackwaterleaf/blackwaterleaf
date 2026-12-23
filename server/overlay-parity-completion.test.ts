@@ -16,7 +16,7 @@ const worlds = source("client/src/lib/worlds.ts");
 
 describe("remaining reference-overlay parity", () => {
   it("replaces the generic 404 page with a dark botanical recovery route", () => {
-    for (const token of ["LiveSensorStrip", "ReferenceHero", "ReferenceEmptyState", "ROUTE / 404", "SEITE NICHT GEFUNDEN", "ZUR STARTSEITE", "reference-page--botany"]) {
+    for (const token of ["ReferenceHero", "ReferenceEmptyState", "ROUTE / 404", "SEITE NICHT GEFUNDEN", "ZUR STARTSEITE", "reference-page--botany"]) {
       expect(notFound).toContain(token);
     }
     for (const prohibited of ["bg-gradient-to-br", "text-red-500", "Page Not Found", "Go Home", "animate-pulse"]) expect(notFound).not.toContain(prohibited);

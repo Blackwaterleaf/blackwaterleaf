@@ -1,5 +1,4 @@
 import { LeafCore } from "@/components/LeafCore";
-import { LiveSensorStrip } from "@/components/LiveSensorStrip";
 import { StatePanel } from "@/components/StatePanel";
 import { WorldCard } from "@/components/WorldCard";
 import { useI18n } from "@/i18n";
@@ -7,10 +6,9 @@ import { publicPartnerCardPresentation } from "@/lib/partnerPresentation";
 import { trpc } from "@/lib/trpc";
 import { HOME_SEO_DESCRIPTIONS, HOME_SEO_TITLES, HOME_WORLD_IMAGE_ALTS } from "@/lib/seo";
 import { WORLD_ASSETS, WORLD_CONFIG } from "@/lib/worlds";
-import type { WeatherEffect } from "@shared/current-weather";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { ArrowRight, Leaf, Play, RadioTower, Sparkles, UsersRound } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "wouter";
 
 // Runde 3 (V12): compact founder preview on the page instead of a blocking dialog.
@@ -41,12 +39,8 @@ export default function Home() {
   const platform = trpc.platform.availability.useQuery(undefined, { retry: false });
   const community = trpc.community.feed.useQuery({ limit: 3 }, { retry: false });
   const partners = trpc.partners.homepage.useQuery(undefined, { retry: false });
-  const [weatherEffect, setWeatherEffect] = useState<WeatherEffect>("none");
   const [introVideoPlaying, setIntroVideoPlaying] = useState(false);
   const [introVideoError, setIntroVideoError] = useState(false);
-  const applyWeatherEffect = useCallback((effect: WeatherEffect) => {
-    setWeatherEffect(current => current === effect ? current : effect);
-  }, []);
 
   useEffect(() => {
     document.title = pageTitle;
@@ -63,9 +57,7 @@ export default function Home() {
     : { welcome: "Your animal & plant world", overview: "Your overview", status: "Current status", values: "Values at a glance", partner: "Selected & transparent" };
 
   return (
-    <div className={`home-stack weather-effect--${weatherEffect}`}>
-      {auth.isAuthenticated ? <LiveSensorStrip compact onWeatherEffectChange={applyWeatherEffect} /> : null}
-      <div className="weather-atmosphere" aria-hidden="true"><i /><i /><i /><i /><i /><i /></div>
+    <div className="home-stack">
 
       <section className="home-hero hero-scene" style={{ backgroundImage: `url(${WORLD_ASSETS.botany})` }}>
         <span className="hero-light" aria-hidden="true" />

@@ -8,9 +8,9 @@ const sensorStrip = readFileSync(resolve(root, "client/src/components/LiveSensor
 const weatherService = readFileSync(resolve(root, "server/weather.ts"), "utf8");
 
 describe("live sensor interface", () => {
-  it("uses a dedicated live sensor component rather than hard-coded offline readings", () => {
-    expect(home).toContain("<LiveSensorStrip");
-    expect(home).toContain("weather-effect--${weatherEffect}");
+  it("does not render the top sensor block while retaining its dedicated component", () => {
+    expect(home).not.toContain("LiveSensorStrip");
+    expect(sensorStrip).toContain("export function LiveSensorStrip");
     expect(home).not.toContain('value={t("common.offline")}');
   });
 
