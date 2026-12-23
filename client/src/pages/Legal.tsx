@@ -64,8 +64,12 @@ export function Impressum() {
       </p>
       <h2>Verantwortlich für Inhalte</h2>
       <p>{PROVIDER.name}, Anschrift wie oben.</p>
+      <h2>Umsatzsteuer und Register</h2>
+      <p>
+        Tim Höfges ist Kleinunternehmer im Sinne von § 19 UStG. Eine Umsatzsteuer-Identifikationsnummer und ein Registereintrag (z. B. Handelsregister) bestehen nicht.
+      </p>
       <p className="legal-note">
-        Hinweis für die anwaltliche Prüfung: Umsatzsteuer-Identifikationsnummer nach § 27a UStG und Registerangaben (§ 5 Abs. 1 Nr. 4 DDG) sind nur anzugeben, falls vorhanden. Der Betreiber hat keine Angaben gemacht.
+        Hinweis für die anwaltliche Prüfung: § 5 Abs. 1 Nr. 4 und Nr. 6 DDG sind damit erledigt, solange kein Registereintrag und keine USt-IdNr. bestehen.
       </p>
     </LegalLayout>
   );
@@ -153,7 +157,7 @@ export function Datenschutz() {
       <p>Die Website wird über eine verschlüsselte HTTPS-Verbindung ausgeliefert.</p>
 
       <p className="legal-note">
-        Entwurf vom {DRAFT_DATE}, erstellt auf Grundlage des tatsächlichen Funktionsumfangs der Website. Punkte in [eckigen Klammern] müssen vor Veröffentlichung geklärt werden. Veröffentlichung erst nach anwaltlicher Prüfung.
+        Entwurf vom {DRAFT_DATE}, erstellt auf Grundlage des tatsächlichen Funktionsumfangs der Website. Punkte in [eckigen Klammern] müssen vor Veröffentlichung geklärt werden. Für die Prüfung außerdem: Als Kleinunternehmer ohne Arbeitnehmer ist ein Datenschutzbeauftragter nach § 38 BDSG in der Regel nicht erforderlich; ein Verzeichnis der Verarbeitungstätigkeiten nach Art. 30 DSGVO ist bei regelmäßiger Verarbeitung dennoch zu führen. Veröffentlichung erst nach anwaltlicher Prüfung.
       </p>
     </LegalLayout>
   );
