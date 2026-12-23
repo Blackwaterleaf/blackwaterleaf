@@ -41,6 +41,30 @@
     <link rel="icon" href="/favicon.ico?v=20261223" sizes="16x16 32x32 48x48" />
     <link rel="preload" href="/fonts/inter-400_900-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/bebas-neue-400-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Runde 3 (V13): strukturierte Daten der Marke -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://blackwaterleaf.com/#organization",
+          "name": "BlackWaterLeaf",
+          "url": "https://blackwaterleaf.com/",
+          "logo": "https://blackwaterleaf.com/icons/blackwaterleaf-512.png",
+          "email": "info.blackwaterleaf@gmail.com"
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://blackwaterleaf.com/#website",
+          "name": "BlackWaterLeaf",
+          "url": "https://blackwaterleaf.com/",
+          "inLanguage": "de",
+          "publisher": { "@id": "https://blackwaterleaf.com/#organization" }
+        }
+      ]
+    }
+    </script>
   </head>
 
   <body>

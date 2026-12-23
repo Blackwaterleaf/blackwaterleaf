@@ -511,3 +511,41 @@ button.reference-action { width: 100%; cursor: pointer; font: inherit; }
 .legal-footer a { color: inherit; text-decoration: underline; }
 .account-manus-note { font-size: 12.5px; color: rgba(237,244,233,.72); margin-top: 10px; }
 .account-manus-note a { color: #c7f35b; text-decoration: underline; }
+
+/* Runde 3 (V10): Route-Skeleton statt Ladekreis */
+.route-skeleton { padding: clamp(20px, 4vw, 48px); max-width: 1200px; margin: 0 auto; display: grid; gap: 14px; }
+.route-skeleton__bar, .route-skeleton__card {
+  border-radius: 14px;
+  background: linear-gradient(100deg, rgba(160,192,164,.10) 30%, rgba(199,243,91,.18) 50%, rgba(160,192,164,.10) 70%);
+  background-size: 240% 100%;
+  animation: route-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+.route-skeleton__bar--eyebrow { width: 160px; height: 14px; }
+.route-skeleton__bar--title { width: min(520px, 80%); height: 46px; }
+.route-skeleton__bar--text { width: min(680px, 95%); height: 18px; }
+.route-skeleton__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 10px; }
+.route-skeleton__card { height: 180px; }
+@keyframes route-skeleton-shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .route-skeleton__bar, .route-skeleton__card { animation: none; } }
+
+/* Runde 3 (V12): Gründer-Abschnitt auf der Startseite statt Dialog */
+.home-founder { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: start; padding: clamp(20px, 3vw, 32px); }
+.home-founder__mark { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: rgba(199,243,91,.12); color: #c7f35b; border: 1px solid rgba(199,243,91,.3); }
+.home-founder__copy h2 { font-size: clamp(22px, 3vw, 32px); margin: 6px 0 10px; }
+.home-founder__copy p { color: rgba(237,244,233,.82); line-height: 1.6; max-width: 72ch; }
+.home-founder__story { margin: 12px 0 16px; border-top: 1px solid rgba(160,192,164,.2); padding-top: 12px; }
+.home-founder__story summary { cursor: pointer; color: #c7f35b; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; list-style: none; display: flex; align-items: center; gap: 8px; }
+.home-founder__story summary::-webkit-details-marker { display: none; }
+.home-founder__story summary::before { content: "+"; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(199,243,91,.45); font-size: 14px; }
+.home-founder__story[open] summary::before { content: "\2212"; }
+.home-founder__story p { margin-top: 10px; }
+@media (max-width: 640px) { .home-founder { grid-template-columns: 1fr; } }
+
+/* Runde 3 (V11): Community-Teaser mit echten Beiträgen */
+.home-community-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.home-community-card { display: grid; gap: 12px; text-decoration: none; color: inherit; padding: 16px; transition: border-color .2s ease, transform .2s ease; }
+.home-community-card:hover, .home-community-card:focus-visible { border-color: rgba(199,243,91,.45); transform: translateY(-2px); }
+.home-community-card p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; color: rgba(237,244,233,.8); font-size: 14px; line-height: 1.5; }
+.home-community-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; }
+@media (max-width: 900px) { .home-community-grid, .route-skeleton__cards { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .home-community-card { transition: none; } .home-community-card:hover { transform: none; } }

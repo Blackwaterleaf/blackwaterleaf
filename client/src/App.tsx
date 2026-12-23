@@ -36,10 +36,17 @@ const SpeciesKnowledge = lazy(() => import("./pages/SpeciesKnowledge"));
 
 function RouteLoading() {
   return (
-    <div className="app-content">
-      <section className="state-panel" role="status" aria-live="polite">
-        SEITE WIRD GELADEN …
-      </section>
+    <div className="app-content" role="status" aria-live="polite" aria-label="Seite wird geladen">
+      <div className="route-skeleton" aria-hidden="true">
+        <div className="route-skeleton__bar route-skeleton__bar--eyebrow" />
+        <div className="route-skeleton__bar route-skeleton__bar--title" />
+        <div className="route-skeleton__bar route-skeleton__bar--text" />
+        <div className="route-skeleton__cards">
+          <div className="route-skeleton__card" />
+          <div className="route-skeleton__card" />
+          <div className="route-skeleton__card" />
+        </div>
+      </div>
     </div>
   );
 }

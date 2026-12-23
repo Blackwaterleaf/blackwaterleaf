@@ -1,5 +1,6 @@
 import {
   Bell,
+  BookOpenText,
   Compass,
   Home,
   Leaf,
@@ -22,16 +23,21 @@ const IdentificationShell = lazy(() =>
 
 const SEO_ORIGIN = "https://blackwaterleaf.com";
 
+// Bottom tab bar: Knowledge is a first-class destination (Runde 3, V10).
 const navigation = [
   { href: "/", label: "tabs.home" as const, icon: Home },
   { href: "/explore", label: "tabs.explore" as const, icon: Compass },
-  {
-    href: "/marketplace",
-    label: "tabs.marketplace" as const,
-    icon: ShoppingBag,
-  },
+  { href: "/knowledge", label: "tabs.knowledge" as const, icon: BookOpenText },
   { href: "/community", label: "tabs.community" as const, icon: UsersRound },
   { href: "/profile", label: "tabs.profile" as const, icon: UserRound },
+];
+
+// Desktop header keeps the marketplace as a labelled text link.
+const desktopNavigation = [
+  { href: "/explore", label: "tabs.explore" as const },
+  { href: "/knowledge", label: "tabs.knowledge" as const },
+  { href: "/community", label: "tabs.community" as const },
+  { href: "/marketplace", label: "tabs.marketplace" as const },
 ];
 
 function isReferenceNavigationActive(location: string, href: string) {
@@ -46,8 +52,8 @@ function isReferenceNavigationActive(location: string, href: string) {
       !["explore", "marketplace", "community", "profile"].includes(topLevel)
     );
   }
-  if (href === "/explore")
-    return location.startsWith("/explore") || location.startsWith("/knowledge");
+  if (href === "/explore") return location.startsWith("/explore");
+  if (href === "/knowledge") return location.startsWith("/knowledge");
   if (href === "/marketplace") return location.startsWith("/marketplace");
   if (href === "/community")
     return (
@@ -164,7 +170,7 @@ export function AppShell({ children }: PropsWithChildren) {
           <span className="brand-name">BLACKWATERLEAF</span>
         </Link>
         <nav className="desktop-navigation" aria-label="Hauptnavigation">
-          {navigation.map(item => {
+          {desktopNavigation.map(item => {
             const active = isReferenceNavigationActive(location, item.href);
             return (
               <Link
