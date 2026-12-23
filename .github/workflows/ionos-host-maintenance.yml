@@ -18,6 +18,7 @@ on:
           - fix-nginx-masters
           - restore-studio-vhost
           - fix-firewall
+          - verify-public
       confirm:
         description: 'Type HOST-MAINTENANCE to run'
         required: true
@@ -32,7 +33,7 @@ jobs:
     runs-on: ubuntu-22.04
     environment:
       name: production
-    if: inputs.confirm == 'HOST-MAINTENANCE'
+    if: inputs.mode != 'verify-public' && inputs.confirm == 'HOST-MAINTENANCE'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -65,3 +66,13 @@ jobs:
             -o ServerAliveInterval=30 -o ServerAliveCountMax=6 \
             "$IONOS_USER@$IONOS_HOST" \
             "echo '$(cat script.b64)' | base64 -d > /tmp/ionos-maint.sh && chmod 700 /tmp/ionos-maint.sh && (sudo -n bash /tmp/ionos-maint.sh || bash /tmp/ionos-maint.sh); rc=\$?; rm -f /tmp/ionos-maint.sh; exit \$rc"
+
+  verify:
+    name: Verify public endpoint from runner network
+    runs-on: ubuntu-22.04
+    if: inputs.mode == 'verify-public' && inputs.confirm == 'HOST-MAINTENANCE'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - run: bash scripts/ionos/host-maintenance/verify-public.sh
