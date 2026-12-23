@@ -26,6 +26,7 @@ import "@/styles/identification-motion.css";
 export function IdentificationShell({ children }: PropsWithChildren) {
   const [location] = useLocation();
   const [mapNotice, setMapNotice] = useState(false);
+  const aiPage = location.startsWith("/assistant");
   const database = location.startsWith("/knowledge/");
   return (
     <div className="identification-shell">
@@ -67,7 +68,7 @@ export function IdentificationShell({ children }: PropsWithChildren) {
       <nav className="identification-navigation" aria-label="Hauptnavigation">
         <Link href="/explore">
           <Compass />
-          <span>Entdecke</span>
+          <span>Entdecken</span>
         </Link>
         <button type="button" onClick={() => setMapNotice(true)}>
           <Map />
@@ -75,12 +76,12 @@ export function IdentificationShell({ children }: PropsWithChildren) {
         </button>
         <Link href="/flow/foto">
           <Camera />
-          <span>Erfasse</span>
+          <span>Erfassen</span>
         </Link>
         <Link
           href="/assistant"
-          className={`identification-navigation__core ${!database ? "active" : ""}`}
-          aria-current={!database ? "page" : undefined}
+          className={`identification-navigation__core ${aiPage ? "active" : ""}`}
+          aria-current={aiPage ? "page" : undefined}
         >
           <span className="identification-navigation__orb">
             <Cpu />

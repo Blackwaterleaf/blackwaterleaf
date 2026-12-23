@@ -32,6 +32,7 @@ export type IdentificationViewProps = {
   remaining: number | null;
   limit: number;
   quotaError: boolean;
+  aiAvailable: boolean;
   ready: boolean;
   busy: boolean;
   status: string | null;
@@ -227,6 +228,9 @@ export function SpeciesIdentificationView(props: IdentificationViewProps) {
           <div className="identification-banner__copy">
             <h1>Natur erkennen.</h1>
             <p>Pflanzen und Tiere. Mit einem neuen Blick.</p>
+            {!props.aiAvailable && (
+              <span className="identification-banner__status">KI kommt noch</span>
+            )}
           </div>
         </motion.div>
       )}

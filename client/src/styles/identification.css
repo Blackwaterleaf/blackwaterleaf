@@ -195,6 +195,17 @@
   color: #c4d2be;
   line-height: 1.5;
 }
+.identification-banner__status {
+  display: inline-flex;
+  margin-top: 11px;
+  padding: 6px 9px;
+  border: 1px solid rgba(199, 243, 91, 0.34);
+  border-radius: 999px;
+  background: rgba(9, 23, 15, 0.72);
+  color: #d3efaa;
+  font-size: 10px;
+  font-weight: 600;
+}
 .identification-upload-panel {
   border: 1px solid var(--id-line);
   border-radius: 16px;

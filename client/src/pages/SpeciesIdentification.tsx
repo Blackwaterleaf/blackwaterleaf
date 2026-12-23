@@ -417,6 +417,7 @@ export default function SpeciesIdentification() {
         remaining={remaining}
         limit={quota.data?.limit ?? 10}
         quotaError={quota.isError}
+        aiAvailable={platform.data?.aiAssistant === "available"}
         ready={ready}
         busy={busy}
         status={status}
