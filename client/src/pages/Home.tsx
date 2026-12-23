@@ -71,7 +71,7 @@ export default function Home() {
         <span className="hero-light" aria-hidden="true" />
         <div className="hero-copy">
           <p className="eyebrow">{copy.welcome}</p>
-          <h1 className="glitch-title" data-text={t("home.hero.title")}>{t("home.hero.title")}</h1>
+          <h1 className="home-reference-title">{t("home.hero.title")}</h1>
           <p>{t("home.hero.body")}</p>
           <div className="hero-actions">
             <Link href="/register" className="primary-action"><UsersRound size={16} />{t("home.hero.signup")}</Link>
@@ -109,9 +109,9 @@ export default function Home() {
       </section>
 
       <section className="home-promise-grid" aria-label={locale === "de" ? "Was BlackWaterLeaf bietet" : "What BlackWaterLeaf offers"}>
-        <article className="home-promise-card"><span>01</span><h3>{locale === "de" ? "Erkennen" : "Identify"}</h3><p>{locale === "de" ? "Pflanzen, Lebensräume und Naturmomente schneller einordnen." : "Understand plants, habitats and nature moments faster."}</p></article>
-        <article className="home-promise-card"><span>02</span><h3>{locale === "de" ? "Verstehen" : "Understand"}</h3><p>{locale === "de" ? "Wissen, Pflege und Beobachtung an einem Ort verbinden." : "Connect knowledge, care and observation in one place."}</p></article>
-        <article className="home-promise-card"><span>03</span><h3>{locale === "de" ? "Dazugehören" : "Belong"}</h3><p>{locale === "de" ? "Mitglied werden, Momente teilen und die Community mitgestalten." : "Join, share moments and shape the community."}</p></article>
+        <article className="home-promise-card"><h3>{locale === "de" ? "Erkennen" : "Identify"}</h3><p>{locale === "de" ? "Pflanzen, Lebensräume und Naturmomente schneller einordnen." : "Understand plants, habitats and nature moments faster."}</p></article>
+        <article className="home-promise-card"><h3>{locale === "de" ? "Verstehen" : "Understand"}</h3><p>{locale === "de" ? "Wissen, Pflege und Beobachtung an einem Ort verbinden." : "Connect knowledge, care and observation in one place."}</p></article>
+        <article className="home-promise-card"><h3>{locale === "de" ? "Dazugehören" : "Belong"}</h3><p>{locale === "de" ? "Mitglied werden, Momente teilen und die Community mitgestalten." : "Join, share moments and shape the community."}</p></article>
       </section>
 
       <section className="home-areas">
