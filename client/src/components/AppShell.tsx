@@ -257,6 +257,11 @@ export function AppShell({ children }: PropsWithChildren) {
       </header>
       <ConnectionStateBanner />
       <main className="app-content">{children}</main>
+      <footer className="legal-footer">
+        <span>© BlackWaterLeaf</span>
+        <Link href="/impressum">Impressum</Link>
+        <Link href="/datenschutz">Datenschutz</Link>
+      </footer>
       <nav className="bottom-navigation" aria-label="Hauptnavigation">
         {navigation.map(item => {
           const Icon = item.icon;

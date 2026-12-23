@@ -109,6 +109,7 @@ export const KNOWN_SPA_PATTERNS: RegExp[] = [
   /^\/(login|register|forgot-password|verify-email|reset-password)\/?$/,
   // alte Adressen leiten im Client weiter (App.tsx LegacyRedirect)
   /^\/(botanik|aquaristik|terraristik|support)\/?$/,
+  /^\/(impressum|datenschutz)\/?$/,
   /^\/404\/?$/,
 ];
 export function isKnownSpaRoute(requestPath: string): boolean {
