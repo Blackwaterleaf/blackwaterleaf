@@ -72,9 +72,43 @@ export function serveStatic(app: Express) {
 
   app.use(express.static(distPath, { setHeaders: setStaticCacheHeaders }));
 
-  // fall through to index.html if the file doesn't exist
-  app.use("*", (_req, res) => {
-    res.setHeader("Cache-Control", "no-cache");
-    res.sendFile(path.resolve(distPath, "index.html"));
+  app.use(express.static(distPath, { setHeaders: setStaticCacheHeaders }));
+  // Runde 1 V6: alte indexierte Adressen dauerhaft weiterleiten
+  app.get(/^\/plant\/\d+\/?$/, (_req, res) => {
+    res.redirect(301, "/knowledge");
   });
+  // fall through to index.html if the file doesn't exist
+  // Runde 1 V6: bekannte Seiten = 200, unbekannte = echtes 404 mit noindex
+  app.use("*", (req, res) => {
+    res.setHeader("Cache-Control", "no-cache");
+    if (isKnownSpaRoute(req.path)) {
+      res.sendFile(path.resolve(distPath, "index.html"));
+    } else {
+      res.status(404).setHeader("X-Robots-Tag", "noindex");
+      res.sendFile(path.resolve(distPath, "index.html"));
+    }
+  });
+}
+/**
+ * Oeffentliche Client-Routen aus client/src/App.tsx (Runde 1 V6).
+ * Unbekannte Pfade bekommen HTTP 404 statt 200, damit Suchmaschinen sie fallen lassen.
+ */
+export const KNOWN_SPA_PATTERNS: RegExp[] = [
+  /^\/$/,
+  /^\/explore\/?$/,
+  /^\/community\/?$/,
+  /^\/assistant(\/identify)?\/?$/,
+  /^\/profile(\/settings)?\/?$/,
+  /^\/knowledge(\/species\/[^/]+)?\/?$/,
+  /^\/marketplace(\/product\/[^/]+)?\/?$/,
+  /^\/flow\/(live|foto|beitrag)\/?$/,
+  /^\/world\/(botany|aquarium|terrarium)\/?$/,
+  /^\/admin(\/[a-z0-9-]+)?\/?$/,
+  /^\/(login|register|forgot-password|verify-email|reset-password)\/?$/,
+  // alte Adressen leiten im Client weiter (App.tsx LegacyRedirect)
+  /^\/(botanik|aquaristik|terraristik|support)\/?$/,
+  /^\/404\/?$/,
+];
+export function isKnownSpaRoute(requestPath: string): boolean {
+  return KNOWN_SPA_PATTERNS.some(pattern => pattern.test(requestPath));
 }

@@ -81,9 +81,9 @@ export default function Home() {
       </section>
 
       <section className="home-portal-row" aria-label={locale === "de" ? "BlackWaterLeaf Portale" : "BlackWaterLeaf portals"}>
-        <Link href="/botanik" className="home-portal-card"><span className="eyebrow">Botanik</span><h2>{locale === "de" ? "Wasserpflanzen & Wissen" : "Water plants & knowledge"}</h2><p>{locale === "de" ? "Arten, Pflege und Beobachtung für grüne Lebensräume." : "Species, care and observation for green habitats."}</p><ArrowRight size={16} /></Link>
-        <Link href="/aquaristik" className="home-portal-card"><span className="eyebrow">Aquaristik</span><h2>{locale === "de" ? "Fische & Wirbellose" : "Fish & invertebrates"}</h2><p>{locale === "de" ? "Aquarien verstehen, Tiere verantwortungsvoll halten." : "Understand aquariums and care for animals responsibly."}</p><ArrowRight size={16} /></Link>
-        <Link href="/terraristik" className="home-portal-card"><span className="eyebrow">Terraristik</span><h2>{locale === "de" ? "Terrarien & Lebensräume" : "Terrariums & habitats"}</h2><p>{locale === "de" ? "Naturnahe Lebensräume mit Wissen planen." : "Plan nature-inspired habitats with confidence."}</p><ArrowRight size={16} /></Link>
+        <Link href="/world/botany" className="home-portal-card"><span className="eyebrow">Botanik</span><h2>{locale === "de" ? "Wasserpflanzen & Wissen" : "Water plants & knowledge"}</h2><p>{locale === "de" ? "Arten, Pflege und Beobachtung für grüne Lebensräume." : "Species, care and observation for green habitats."}</p><ArrowRight size={16} /></Link>
+        <Link href="/world/aquarium" className="home-portal-card"><span className="eyebrow">Aquaristik</span><h2>{locale === "de" ? "Fische & Wirbellose" : "Fish & invertebrates"}</h2><p>{locale === "de" ? "Aquarien verstehen, Tiere verantwortungsvoll halten." : "Understand aquariums and care for animals responsibly."}</p><ArrowRight size={16} /></Link>
+        <Link href="/world/terrarium" className="home-portal-card"><span className="eyebrow">Terraristik</span><h2>{locale === "de" ? "Terrarien & Lebensräume" : "Terrariums & habitats"}</h2><p>{locale === "de" ? "Naturnahe Lebensräume mit Wissen planen." : "Plan nature-inspired habitats with confidence."}</p><ArrowRight size={16} /></Link>
       </section>
 
       <section className="home-intro-film glass-panel" aria-labelledby="home-intro-title">
