@@ -12,6 +12,7 @@ on:
           - check-public-path
           - public-ip
           - ip-owner
+          - inspect-stray
           - fix-nginx
           - fix-nginx-masters
           - restore-studio-vhost
