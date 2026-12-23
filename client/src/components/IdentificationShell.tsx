@@ -27,6 +27,7 @@ export function IdentificationShell({ children }: PropsWithChildren) {
   const [location] = useLocation();
   const [mapNotice, setMapNotice] = useState(false);
   const aiPage = location.startsWith("/assistant");
+  const explorePage = location === "/explore";
   const database = location.startsWith("/knowledge/");
   return (
     <div className="identification-shell">
@@ -66,7 +67,7 @@ export function IdentificationShell({ children }: PropsWithChildren) {
       </header>
       <main className="identification-content">{children}</main>
       <nav className="identification-navigation" aria-label="Hauptnavigation">
-        <Link href="/explore">
+        <Link href="/explore" className={explorePage ? "active" : ""} aria-current={explorePage ? "page" : undefined}>
           <Compass />
           <span>Entdecken</span>
         </Link>
