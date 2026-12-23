@@ -42,7 +42,11 @@ export function getSessionCookieOptions(
   return {
     httpOnly: true,
     path: "/",
-    sameSite: "none",
-    secure: isSecureRequest(req),
+    // Top-Level redirects from Google and the same-origin SPA both send the
+    // cookie with SameSite=Lax. Mobile browsers (Samsung Internet, Chrome)
+    // reject SameSite=None cookies without Secure, so the cookie is always
+    // Secure outside local development.
+    sameSite: "lax",
+    secure: isSecureRequest(req) || process.env.NODE_ENV === "production",
   };
 }
