@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/dialog";
 import "@/styles/identification.css";
 import "@/styles/identification-motion.css";
+import "@/styles/reference-global.css";
 
 export function IdentificationShell({ children }: PropsWithChildren) {
   const [location] = useLocation();
