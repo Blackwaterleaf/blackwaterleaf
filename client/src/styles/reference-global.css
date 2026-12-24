@@ -1696,6 +1696,28 @@ select:focus-visible {
   }
 }
 
+/* Startseiten-Hero auf schmalen Handys: Notiz steht ruhig über dem Titel statt darüber */
+@media (max-width: 620px) {
+  .home-hero {
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: stretch;
+  }
+
+  .home-hero .hero-note {
+    position: static;
+    order: -1;
+    align-self: flex-end;
+    width: max-content;
+    max-width: calc(100% - 28px);
+    margin: 14px 14px 0;
+  }
+
+  .home-hero .hero-copy {
+    padding-top: 16px;
+  }
+}
+
 @media (max-width: 600px) {
   .reference-hero {
     min-height: 210px;
