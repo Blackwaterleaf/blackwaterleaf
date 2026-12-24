@@ -41,7 +41,7 @@ export function ReferenceHero({ tone, image, eyebrow, title, subtitle, icon: Ico
   );
 }
 
-export function ReferenceActionGrid({ tone, actions, heading = "DEINE AUSWAHL" }: { tone: ReferenceTone; actions: ReferenceAction[]; heading?: string }) {
+export function ReferenceActionGrid({ tone, actions, heading = "Deine Auswahl" }: { tone: ReferenceTone; actions: ReferenceAction[]; heading?: string }) {
   return (
     <section className={`reference-actions reference-tone--${tone}`} aria-label={heading}>
       <div className="reference-actions__heading"><span>{heading}</span><i aria-hidden="true" /></div>

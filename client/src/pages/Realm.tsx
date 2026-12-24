@@ -14,7 +14,7 @@ import "@/styles/realm-reference.css";
 const REALMS = {
   botany: { api: "botany" as const, tone: "botany" as ReferenceTone, eyebrow: "Pflanzen & Pflege", title: "Grün verstehen.", subtitle: "Deine Pflanzensammlung an einem ruhigen Ort.", image: REFERENCE_ASSETS.botany, icon: Leaf },
   aquarium: { api: "aquarium" as const, tone: "aquarium" as ReferenceTone, eyebrow: "Wasser & Leben", title: "Wasser im Gleichgewicht.", subtitle: "Becken, Wasserwerte und Unterwasserwelt an einem Ort.", image: REFERENCE_ASSETS.aquarium, icon: Fish },
-  terrarium: { api: "terrarium" as const, tone: "terrarium" as ReferenceTone, eyebrow: "TERRARISTIK", title: "TERRARISTIK", subtitle: "Regenwald im Kleinen.", image: REFERENCE_ASSETS.terrarium, icon: Sprout },
+  terrarium: { api: "terrarium" as const, tone: "terrarium" as ReferenceTone, eyebrow: "Terraristik & Klima", title: "Regenwald im Kleinen.", subtitle: "Naturnahe Lebensräume, Klima und Bepflanzung an einem ruhigen Ort.", image: REFERENCE_ASSETS.terrarium, icon: Sprout },
 };
 
 function newClientId() { return globalThis.crypto?.randomUUID?.() ?? `bwl-${Date.now()}-${Math.random().toString(36).slice(2)}`; }
@@ -99,7 +99,7 @@ export default function Realm() {
           </div>
           <label className="field"><span>{locale === "de" ? "Deine Beobachtung" : "Your observation"}</span><textarea required rows={5} maxLength={2000} value={note} onChange={event => setNote(event.target.value)} /></label>
           <label className="consent-toggle publish-toggle"><span>{locale === "de" ? "Nach sicherem Speichern ausdrücklich öffentlich freigeben" : "Explicitly publish after secure saving"}</span><input type="checkbox" checked={publish} onChange={event => setPublish(event.target.checked)} /></label>
-          <button type="submit" className="primary-action" disabled={createObservation.isPending || updateObservation.isPending || uploadImage.isPending}><Save size={16} />{createObservation.isPending ? t("common.loading") : locale === "de" ? "BEOBACHTUNG SPEICHERN" : "SAVE OBSERVATION"}</button>
+          <button type="submit" className="primary-action" disabled={createObservation.isPending || updateObservation.isPending || uploadImage.isPending}><Save size={16} />{createObservation.isPending ? t("common.loading") : locale === "de" ? "Beobachtung speichern" : "Save observation"}</button>
           {status ? <p className="form-status" role="status">{status}</p> : null}
         </form>
       )}

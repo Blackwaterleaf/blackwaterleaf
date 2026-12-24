@@ -1,1 +1,1732 @@
-.identification-shell .map-area-page{padding-bottom:32px}.identification-shell .map-area-header{padding:14px 0 20px}.identification-shell .map-area-header .eyebrow{display:inline-flex;align-items:center;gap:7px;color:var(--reference-botany)}.identification-shell .map-area-header h1{margin:12px 0 8px;font-size:clamp(2.35rem,8vw,4rem)}.identification-shell .map-area-header p{max-width:58ch;color:var(--id-muted);line-height:1.6}.identification-shell .map-area-empty,.identification-shell .map-area-card,.identification-shell .map-area-note{border:1px solid var(--id-line);border-radius:16px;background:#102319;box-shadow:none}.identification-shell .map-area-empty{display:grid;gap:12px;padding:24px 20px}.identification-shell .map-area-empty__icon{display:grid;place-items:center;width:56px;height:56px;border:1px solid rgba(186,219,132,.42);border-radius:50%;color:var(--reference-botany)}.identification-shell .map-area-empty h2,.identification-shell .map-area-note strong{margin:0;font-family:Georgia,"Times New Roman",serif!important;font-weight:400!important}.identification-shell .map-area-empty p,.identification-shell .map-area-note p,.identification-shell .map-area-privacy,.identification-shell .map-area-status{color:var(--id-muted);line-height:1.55}.identification-shell .map-area-card{overflow:hidden}.identification-shell .map-area-card__bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--id-line);color:var(--id-ink)}.identification-shell .map-area-card__bar span{display:inline-flex;align-items:center;gap:7px}.identification-shell .map-area-card iframe{display:block;width:100%;min-height:380px;border:0;filter:saturate(.72) sepia(.12)}.identification-shell .map-area-privacy,.identification-shell .map-area-status{display:flex;align-items:flex-start;gap:7px;margin:0;padding:12px 16px;font-size:.85rem}.identification-shell .map-area-note{margin-top:14px;padding:18px 20px}.identification-shell .map-area-note p{margin:6px 0 0}@media (max-width:520px){.identification-shell .map-area-card__bar{align-items:flex-start;flex-direction:column}.identification-shell .map-area-card iframe{min-height:330px}}
+/* BlackWaterLeaf – Einheitliches Matt-Ton-Referenzsystem
+ * Abgeleitet aus den verbindlichen Musterseiten:
+ * KI-Suche (/assistant), Entdecken (/explore) und Pflanzen (/world/botany).
+ * Ruhige matte Waldgrün-Flächen, Georgia-Serif-Überschriften, gedämpfte
+ * Bereichsfarben ohne Neon, Glow oder Großbuchstaben-Stilbruch.
+ */
+
+:root,
+.dark {
+  --reference-botany: #c2d98f;
+  --reference-aquarium: #8cc5cc;
+  --reference-terrarium: #d2c58a;
+  --reference-ai: #c5a6d9;
+
+  --bwl-matte-bg: #06130c;
+  --bwl-matte-card: #102319;
+  --bwl-matte-card-deep: #0b1a12;
+  --bwl-matte-card-hover: #142b1e;
+  --bwl-matte-line: rgba(160, 192, 164, 0.22);
+  --bwl-matte-line-strong: rgba(176, 206, 174, 0.3);
+  --bwl-matte-ink: #edf4e9;
+  --bwl-matte-heading: #f2f5ea;
+  --bwl-matte-muted: #a9bca9;
+}
+
+/* 1. Ruhiger Grundton ohne Neon-Flecken */
+html,
+body {
+  background: var(--bwl-matte-bg);
+  color: var(--bwl-matte-ink);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid #b9d28a;
+  outline-offset: 3px;
+}
+
+/* 2. Einheitliche matte Kartenflächen (kein Glas-Glanzstreifen, kein Glow) */
+.glass-panel,
+.bracket-panel,
+.state-panel {
+  border: 1px solid var(--bwl-matte-line);
+  border-radius: 16px;
+  background: var(--bwl-matte-card);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.glass-panel::after,
+.bracket-panel::before,
+.bracket-panel::after,
+.corner {
+  display: none;
+}
+
+/* 3. Ruhige, matte Buttons ohne Neon-Verlauf und ohne grünen Schatten */
+.primary-action,
+.identification-shell .primary-action {
+  min-height: 44px;
+  padding: 0 18px;
+  color: #0c1f12;
+  border: 1px solid #cddfa3;
+  border-radius: 11px;
+  background: #bed58d;
+  box-shadow: none;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 140ms ease;
+}
+
+.primary-action:hover,
+.identification-shell .primary-action:hover {
+  background: #cbe09d;
+  border-color: #d7e8b2;
+  filter: none;
+}
+
+.secondary-action,
+.identification-shell .secondary-action {
+  min-height: 44px;
+  padding: 0 16px;
+  color: #e5efe1;
+  border: 1px solid rgba(160, 192, 164, 0.28);
+  border-radius: 11px;
+  background: #142a1e;
+  box-shadow: none;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 140ms ease;
+}
+
+.secondary-action:hover,
+.identification-shell .secondary-action:hover {
+  background: #193425;
+  border-color: rgba(186, 214, 134, 0.42);
+}
+
+.danger-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px;
+  color: #f0c0bc !important;
+  border: 1px solid rgba(214, 128, 120, 0.38) !important;
+  border-radius: 11px;
+  background: #2b1818;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.danger-action:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.hero-text-link,
+.section-link {
+  color: #cddfa6;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.hero-text-link:hover,
+.section-link:hover {
+  color: #e5f1c7;
+}
+
+/* 4. Einheitliche Editorial-Typografie (Georgia-Serif statt Bebas Neue) */
+.eyebrow,
+.reference-hero__eyebrow,
+.reference-actions__heading span {
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: none;
+  color: var(--reference-accent, var(--reference-botany));
+}
+
+.reference-hero h1,
+.home-reference-title,
+.glitch-title,
+.section-heading h2,
+.section-heading h3,
+.reference-action__copy strong,
+.reference-empty-state h2,
+.profile-auth-overlay h2,
+.community-public-note h2,
+.world-copy strong,
+.home-portal-card h2,
+.home-founder__copy h2,
+.home-intro-film__copy h2,
+.home-promise-card h3,
+.empty-moment h3,
+.moment-copy h3,
+.partner-home-card h3,
+.truth-panel h2,
+.state-panel h2,
+.knowledge-card h2,
+.observation-card h2,
+.marketplace-entry h2,
+.marketplace-card h3,
+.marketplace-cart h2,
+.marketplace-product-copy h2,
+.profile-identity h2,
+.profile-hub-section-heading h2,
+.account-section > summary span,
+.form-heading h2,
+.consent-panel h2,
+.reference-setting-card strong,
+.reference-composer-preview strong,
+.smart-device-entry h2,
+.smart-device-dialog-head h2,
+.account-danger-zone h2,
+.habitat-kind span,
+.habitat-editor .form-heading h2,
+.admin-console__header h1,
+.admin-panel h2,
+.admin-metric strong,
+.partner-products h3,
+.legal-document h1,
+.species-knowledge-header h1,
+.species-knowledge-empty h2,
+.species-knowledge-entry h2 {
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-weight: 400 !important;
+  text-transform: none !important;
+  text-shadow: none !important;
+  color: var(--bwl-matte-heading);
+}
+
+.glitch-title::before,
+.glitch-title::after {
+  display: none;
+}
+
+.section-heading h2 {
+  font-size: clamp(1.55rem, 4.2vw, 2.15rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+
+.section-heading h3 {
+  margin: 6px 0 0;
+  font-size: clamp(1.25rem, 3.2vw, 1.65rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+/* 5. Einheitliche ReferenceHero-, ActionGrid- und EmptyState-Bausteine für alle Bereiche */
+.reference-hero {
+  min-height: clamp(220px, 42vw, 310px);
+  border: 1px solid color-mix(in srgb, var(--reference-accent) 26%, rgba(176, 206, 174, 0.24));
+  border-radius: 18px;
+  background-color: #102116;
+  box-shadow: none;
+}
+
+.reference-hero::after {
+  display: none;
+}
+
+.reference-hero__shade {
+  background:
+    linear-gradient(0deg, rgba(5, 21, 11, 0.8), transparent 72%),
+    linear-gradient(90deg, rgba(8, 25, 12, 0.44), transparent 76%);
+}
+
+.reference-hero__copy {
+  gap: 7px;
+  padding: 22px;
+}
+
+.reference-hero__icon {
+  width: 36px;
+  height: 36px;
+  border: 1px solid color-mix(in srgb, var(--reference-accent) 44%, rgba(176, 206, 174, 0.25));
+  background: rgba(8, 24, 15, 0.72);
+  box-shadow: none;
+}
+
+.reference-hero h1 {
+  font-size: clamp(2.05rem, 6.4vw, 3.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+.reference-hero p {
+  color: #cdd9c8;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.reference-hero__badge {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  bottom: auto;
+  z-index: 2;
+  border: 1px solid color-mix(in srgb, var(--reference-accent) 34%, rgba(176, 206, 174, 0.22));
+  background: rgba(8, 24, 15, 0.78);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.reference-actions__heading {
+  margin: 4px 2px 10px;
+}
+
+.reference-actions__heading i {
+  background: rgba(160, 192, 164, 0.22);
+}
+
+.reference-action-grid {
+  gap: 12px;
+}
+
+.reference-action {
+  min-height: 148px;
+  padding: 15px;
+  border: 1px solid rgba(160, 192, 164, 0.24);
+  border-radius: 14px;
+  background: #102219;
+  box-shadow: none;
+}
+
+.reference-action:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--reference-accent) 46%, rgba(176, 206, 174, 0.32));
+  box-shadow: none;
+}
+
+.reference-action > img {
+  filter: brightness(0.62) saturate(0.84);
+}
+
+.reference-action:hover > img {
+  transform: scale(1.03);
+  filter: brightness(0.7) saturate(0.92);
+}
+
+.reference-action__shade {
+  background:
+    linear-gradient(0deg, rgba(5, 21, 11, 0.9), rgba(5, 21, 11, 0.14) 75%),
+    linear-gradient(90deg, rgba(5, 21, 11, 0.36), transparent 75%);
+}
+
+.reference-action__icon {
+  border: 1px solid color-mix(in srgb, var(--reference-accent) 42%, rgba(176, 206, 174, 0.24));
+  background: rgba(8, 24, 15, 0.76);
+  box-shadow: none;
+}
+
+.reference-action__copy strong {
+  font-size: 1.24rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.reference-action__copy small {
+  color: #c2d0bc;
+  font-size: 0.72rem;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.reference-action__status {
+  border: 1px solid rgba(210, 197, 138, 0.36);
+  background: rgba(34, 30, 16, 0.84);
+  color: #dfd29a;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.reference-empty-state,
+.profile-auth-overlay {
+  min-height: 0;
+  gap: 11px;
+  padding: 26px 22px;
+  border: 1px solid var(--bwl-matte-line);
+  border-radius: 16px;
+  background: var(--bwl-matte-card);
+  box-shadow: none;
+}
+
+.reference-empty-state::before,
+.reference-empty-state::after {
+  display: none;
+}
+
+.reference-empty-state__orbit,
+.profile-auth-overlay__orbit {
+  width: 56px;
+  height: 56px;
+  border: 1px solid color-mix(in srgb, var(--reference-accent, var(--reference-botany)) 42%, rgba(176, 206, 174, 0.26));
+  background: var(--bwl-matte-card-deep);
+  color: var(--reference-accent, var(--reference-botany));
+  box-shadow: none;
+}
+
+.reference-empty-state__code {
+  display: none;
+}
+
+.reference-empty-state h2,
+.profile-auth-overlay h2 {
+  max-width: 34ch;
+  font-size: clamp(1.45rem, 4vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.reference-empty-state p,
+.profile-auth-overlay > p:not(.eyebrow) {
+  max-width: 54ch;
+  color: var(--bwl-matte-muted);
+  font-size: 0.86rem;
+  line-height: 1.58;
+}
+
+.profile-auth-overlay__actions {
+  width: min(100%, 420px);
+  gap: 10px;
+}
+
+.profile-auth-overlay__actions .primary-action,
+.profile-auth-overlay__actions .secondary-action {
+  font-size: 0.82rem;
+}
+
+.reference-empty-state--error,
+.reference-not-found .reference-empty-state--error {
+  border-color: rgba(210, 197, 138, 0.34);
+  background: var(--bwl-matte-card);
+}
+
+.reference-empty-state--error .reference-empty-state__orbit,
+.reference-not-found .reference-empty-state--error .reference-empty-state__orbit {
+  color: var(--reference-terrarium);
+  border-color: rgba(210, 197, 138, 0.42);
+  background: var(--bwl-matte-card-deep);
+  box-shadow: none;
+}
+
+.reference-capture {
+  border: 1px solid var(--bwl-matte-line);
+  border-radius: 16px;
+  background: var(--bwl-matte-card-deep);
+  box-shadow: none;
+}
+
+.reference-capture__placeholder {
+  color: var(--reference-accent, var(--reference-botany));
+}
+
+.reference-capture__placeholder span {
+  color: var(--bwl-matte-muted);
+  font-size: 0.82rem;
+}
+
+.reference-capture__button {
+  border: 1px solid rgba(186, 214, 134, 0.34);
+  border-radius: 11px;
+  background: rgba(16, 35, 25, 0.92);
+  box-shadow: none;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  backdrop-filter: none;
+}
+
+.reference-composer-preview {
+  border: 1px solid var(--bwl-matte-line);
+  border-radius: 16px;
+  background: var(--bwl-matte-card);
+  box-shadow: none;
+}
+
+.reference-composer-preview strong {
+  font-size: 1.25rem;
+}
+
+.reference-composer-preview small {
+  color: var(--bwl-matte-muted);
+  font-size: 0.8rem;
+}
+
+.reference-composer-preview a {
+  border: 1px solid rgba(186, 214, 134, 0.32);
+  border-radius: 10px;
+  background: #142a1e;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.reference-recovery-grid a {
+  border: 1px solid var(--bwl-matte-line);
+  border-radius: 14px;
+  background: var(--bwl-matte-card);
+  box-shadow: none;
+}
+
+.reference-recovery-grid a:hover {
+  border-color: var(--bwl-matte-line-strong);
+  background: var(--bwl-matte-card-hover);
+}
+
+.reference-recovery-grid strong {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.05rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.reference-recovery-grid small {
+  color: var(--bwl-matte-muted);
+  font-size: 0.76rem;
+}
+
+/* 6. Startseite (/) – vollständig im matten Referenz-Stil */
+.home-hero {
+  min-height: clamp(270px, 46vw, 390px);
+  border: 1px solid var(--bwl-matte-line-strong);
+  border-radius: 18px;
+  background-color: #102116;
+  box-shadow: none;
+}
+
+.hero-scene::before,
+.realm-hero::before {
+  background:
+    linear-gradient(0deg, rgba(5, 21, 11, 0.84), transparent 72%),
+    linear-gradient(90deg, rgba(8, 25, 12, 0.52), transparent 76%);
+}
+
+.hero-light {
+  display: none;
+}
+
+.home-reference-title {
+  margin: 10px 0 12px;
+  font-size: clamp(2.15rem, 6.8vw, 3.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+.hero-copy > p:not(.eyebrow) {
+  color: #cdd9c8;
+  font-size: 0.94rem;
+  line-height: 1.58;
+}
+
+.hero-note {
+  border: 1px solid var(--bwl-matte-line-strong);
+  border-radius: 12px;
+  background: rgba(11, 26, 18, 0.86);
+  color: var(--bwl-matte-ink);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.hero-note > svg {
+  color: var(--reference-botany);
+}
+
+.hero-note small {
+  color: var(--bwl-matte-muted);
+}
+
+.home-portal-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.home-portal-card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 18px 18px 20px;
+  border: 1px solid var(--bwl-matte-line);
+  border-radius: 14px;
+  background: var(--bwl-matte-card);
+  color: var(--bwl-matte-ink);
+  text-decoration: none;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+
+.home-portal-card:hover {
+  transform: translateY(-2px);
+  background: var(--bwl-matte-card-hover);
+  border-color: var(--bwl-matte-line-strong);
+}
+
+.home-portal-card:nth-child(1) {
+  --reference-accent: var(--reference-botany);
+}
+
+.home-portal-card:nth-child(2) {
+  --reference-accent: var(--reference-aquarium);
+}
+
+.home-portal-card:nth-child(3) {
+  --reference-accent: var(--reference-terrarium);
+}
+
+.home-portal-card h2 {
+  margin: 0;
+  font-size: 1.28rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.home-portal-card p {
+  margin: 0;
+  color: var(--bwl-matte-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.home-portal-card > svg {
+  margin-top: 6px;
+  color: var(--reference-accent);
+}
+
+.home-founder__mark {
+  background: var(--bwl-matte-card-deep);
+  color: var(--reference-botany);
+  border: 1px solid rgba(194, 217, 143, 0.34);
+}
+
+.home-founder__copy h2 {
+  font-size: clamp(1.5rem, 3.8vw, 2rem);
+  line-height: 1.15;
+}
+
+.home-founder__story summary {
+  color: var(--reference-botany);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.home-founder__story summary::before {
+  border-color: rgba(194, 217, 143, 0.4);
+}
+
+.home-intro-film {
+  border-color: var(--bwl-matte-line);
+  background: var(--bwl-matte-card);
+}
+
+.home-intro-film__copy h2 {
+  font-size: clamp(1.55rem, 4.2vw, 2.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.home-intro-film__copy p {
+  color: var(--bwl-matte-muted);
+  font-size: 0.88rem;
+}
+
+.home-intro-film__media {
+  border: 1px solid var(--bwl-matte-line);
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+.home-intro-film__video {
+  filter: saturate(0.92) contrast(1);
+}
+
+.home-intro-film__badge {
+  border: 1px solid var(--bwl-matte-line-strong);
+  background: rgba(10, 24, 16, 0.86);
+  color: var(--reference-botany);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  backdrop-filter: none;
+}
+
+.home-promise-card {
+  border: 1px solid var(--bwl-matte-line);
+  border-radius: 14px;
+  background: var(--bwl-matte-card);
+  box-shadow: none;
+}
+
+.home-promise-card h3 {
+  margin: 0 0 6px;
+  font-size: 1.28rem;
+  line-height: 1.15;
+}
+
+.home-promise-card p {
+  color: var(--bwl-matte-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+/* Bereichskarten auf der Startseite im Stil von /explore */
+.world-card {
+  --world-accent: var(--reference-botany);
+  border: 1px solid rgba(160, 192, 164, 0.24);
+  border-radius: 14px;
+  background: #102219;
+  box-shadow: none;
+}
+
+.world-aquarium {
+  --world-accent: var(--reference-aquarium);
+}
+
+.world-terrarium {
+  --world-accent: var(--reference-terrarium);
+}
+
+.world-assistant {
+  --world-accent: var(--reference-ai);
+}
+
+.world-card::before,
+.world-aquarium::after,
+.world-noise {
+  display: none;
+}
+
+.world-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--world-accent) 46%, rgba(176, 206, 174, 0.3));
+  box-shadow: none;
+}
+
+.world-image {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: none;
+  filter: brightness(0.68) saturate(0.86);
+}
+
+.world-assistant .world-image {
+  filter: brightness(0.68) saturate(0.86);
+}
+
+.world-glow {
+  background:
+    linear-gradient(0deg, rgba(5, 21, 11, 0.9), rgba(5, 21, 11, 0.12) 75%),
+    linear-gradient(90deg, rgba(5, 21, 11, 0.36), transparent 75%);
+}
+
+.world-copy {
+  padding: 14px;
+}
+
+.world-copy strong {
+  font-size: clamp(1.1rem, 3vw, 1.35rem) !important;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.world-copy small {
+  color: #c2d0bc;
+  font-size: 0.72rem;
+}
+
+.world-arrow {
+  border: 1px solid color-mix(in srgb, var(--world-accent) 40%, rgba(176, 206, 174, 0.2));
+  background: rgba(8, 22, 14, 0.76);
+  color: var(--world-accent);
+}
+
+/* Ruhiger, matter LeafCore (ohne Neon-Orb und Glow-Ring) */
+.home-capture-zone {
+  border-top: 1px solid var(--bwl-matte-line);
+  border-bottom: 1px solid var(--bwl-matte-line);
+  background: transparent;
+}
+
+.home-capture-zone > p {
+  color: var(--reference-botany);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.leaf-trigger,
+.home-capture-zone .leaf-trigger {
+  color: var(--reference-botany);
+  border: 1px solid rgba(194, 217, 143, 0.5);
+  background: radial-gradient(circle at 38% 30%, #243f2c, #0f2318 76%);
+  box-shadow: 0 0 0 6px rgba(16, 35, 25, 0.75);
+}
+
+.leaf-trigger-glow,
+.home-capture-zone .leaf-trigger-glow {
+  border: 1px solid rgba(194, 217, 143, 0.2);
+  animation: none;
+}
+
+.leaf-plus,
+.home-capture-zone .leaf-plus {
+  background: var(--reference-botany);
+  color: #0c1f12;
+}
+
+.radial-action-icon {
+  color: var(--reference-botany);
+  border: 1px solid rgba(194, 217, 143, 0.36);
+  background: #102319;
+  box-shadow: none;
+}
+
+/* Community-Abschnitt & Partnerkarte auf der Startseite */
+.connection-pill {
+  color: var(--reference-botany);
+  border: 1px solid rgba(194, 217, 143, 0.32);
+  background: rgba(16, 35, 25, 0.8);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.connection-pill i {
+  box-shadow: none;
+}
+
+.empty-moment,
+.featured-moment {
+  border: 1px solid var(--bwl-matte-line);
+  border-radius: 16px;
+  background-color: var(--bwl-matte-card);
+  box-shadow: none;
+}
+
+.empty-moment h3,
+.moment-copy h3 {
+  font-size: clamp(1.35rem, 3.6vw, 1.8rem);
+  line-height: 1.15;
+}
+
+.home-community-card:hover,
+.home-community-card:focus-visible {
+  border-color: var(--bwl-matte-line-strong);
+}
+
+.partner-home-section {
+  border-color: rgba(210, 197, 138, 0.26);
+  background: var(--bwl-matte-card);
+}
+
+.partner-marketplace-link {
+  color: var(--reference-botany);
+  border: 1px solid rgba(194, 217, 143, 0.32);
+  background: #142a1e;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.partner-home-card {
+  border: 1px solid rgba(210, 197, 138, 0.24);
+  border-radius: 14px;
+  background: var(--bwl-matte-card-deep);
+}
+
+.partner-home-card::after {
+  display: none;
+}
+
+.partner-home-card > span {
+  padding: 4px 8px;
+  border: 1px solid rgba(210, 197, 138, 0.32);
+  border-radius: 999px;
+  background: #232215;
+  color: #dfd29a;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.partner-home-card h3 {
+  font-size: 1.45rem;
+  line-height: 1.15;
+}
+
+.partner-home-card p {
+  color: var(--bwl-matte-muted);
+}
+
+.partner-home-card a {
+  color: #d8cb94;
+}
+
+.partner-product-teasers {
+  border-top: 1px solid rgba(160, 192, 164, 0.18);
+}
+
+.partner-product-teasers > small {
+  color: var(--bwl-matte-muted);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.partner-product-teasers a {
+  border: 1px solid rgba(160, 192, 164, 0.2);
+  border-radius: 10px;
+  background: #102319;
+  color: var(--bwl-matte-ink);
+}
+
+.partner-product-teasers a:hover {
+  background: var(--bwl-matte-card-hover);
+  border-color: rgba(210, 197, 138, 0.34);
+}
+
+.partner-product-teasers strong {
+  color: #d8cb94;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.truth-panel {
+  border-color: var(--bwl-matte-line);
+  background: var(--bwl-matte-card);
+  color: var(--reference-botany);
+}
+
+.truth-panel h2 {
+  font-size: clamp(1.4rem, 3.6vw, 1.9rem);
+  line-height: 1.15;
+}
+
+.truth-panel p {
+  color: var(--bwl-matte-muted);
+}
+
+/* 7. Feed (/community) & Datenbank (/knowledge, /knowledge/species/*) */
+.community-public-note {
+  border-color: var(--bwl-matte-line);
+  background: var(--bwl-matte-card);
+}
+
+.community-public-note h2 {
+  font-size: clamp(1.35rem, 3.5vw, 1.85rem);
+  line-height: 1.15;
+}
+
+.community-public-note p {
+  color: var(--bwl-matte-muted);
+  font-size: 0.88rem;
+}
+
+.post-author > span {
+  color: var(--reference-botany);
+  background: var(--bwl-matte-card-deep);
+  border-color: rgba(194, 217, 143, 0.3);
+}
+
+.knowledge-empty-note {
+  margin: 0;
+  padding: 20px 22px;
+  border: 1px solid var(--bwl-matte-line);
+  border-radius: 14px;
+  background: var(--bwl-matte-card);
+  color: var(--bwl-matte-muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.knowledge-card h2,
+.observation-card h2 {
+  font-size: 1.45rem;
+  line-height: 1.18;
+}
+
+.evidence-chip {
+  color: var(--reference-botany);
+  border: 1px solid rgba(194, 217, 143, 0.3);
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.species-knowledge-page {
+  gap: 16px;
+}
+
+.species-knowledge-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: max-content;
+  color: var(--reference-botany);
+  font-size: 0.84rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.species-knowledge-header h1 {
+  margin: 8px 0 10px;
+  font-style: italic;
+  font-size: clamp(1.9rem, 5vw, 2.7rem);
+  line-height: 1.1;
+}
+
+.species-knowledge-header p,
+.species-knowledge-status {
+  margin: 0;
+  color: var(--bwl-matte-muted);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.species-knowledge-empty,
+.species-knowledge-error,
+.species-knowledge-entry {
+  padding: 20px 22px;
+  border: 1px solid var(--bwl-matte-line);
+  border-radius: 14px;
+  background: var(--bwl-matte-card);
+}
+
+.species-knowledge-empty h2,
+.species-knowledge-entry h2 {
+  margin: 0 0 8px;
+  font-size: 1.35rem;
+}
+
+.species-knowledge-empty p,
+.species-knowledge-entry p {
+  margin: 0 0 12px;
+  color: var(--bwl-matte-muted);
+  line-height: 1.6;
+}
+
+.species-knowledge-empty a,
+.species-knowledge-sources a {
+  color: var(--reference-botany);
+  text-decoration: underline;
+}
+
+/* 8. Marktplatz (/marketplace & Detailseite) – gedämpfter Petrol-Ton ohne Neon */
+.marketplace-entry,
+.marketplace-trust,
+.marketplace-legal,
+.marketplace-loading,
+.marketplace-product-panel {
+  border-color: rgba(140, 197, 204, 0.24);
+  background: var(--bwl-matte-card);
+  box-shadow: none;
+}
+
+.marketplace-entry__icon {
+  color: var(--reference-aquarium);
+  border-color: rgba(140, 197, 204, 0.36);
+  background: var(--bwl-matte-card-deep);
+  box-shadow: none;
+}
+
+.marketplace-entry h2 {
+  font-size: clamp(1.35rem, 3.6vw, 1.8rem);
+  line-height: 1.15;
+}
+
+.marketplace-entry p,
+.marketplace-trust p,
+.marketplace-legal p {
+  color: var(--bwl-matte-muted);
+}
+
+.marketplace-entry .secondary-action {
+  color: #d8ecee;
+  border-color: rgba(140, 197, 204, 0.32);
+  background: #122829;
+  font-size: 0.8rem;
+}
+
+.marketplace-trust > svg,
+.marketplace-legal > svg,
+.marketplace-legal a,
+.marketplace-back,
+.marketplace-count {
+  color: var(--reference-aquarium);
+}
+
+.marketplace-search {
+  color: var(--reference-aquarium);
+  border: 1px solid rgba(140, 197, 204, 0.28);
+  border-radius: 11px;
+  background: var(--bwl-matte-card-deep);
+  box-shadow: none;
+}
+
+.marketplace-cart-trigger {
+  color: #081e21 !important;
+  border: 1px solid #a2d4da;
+  border-radius: 11px;
+  background: #8cc5cc;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.marketplace-cart-trigger svg,
+.marketplace-cart-trigger span {
+  color: #081e21;
+}
+
+.marketplace-cart-trigger b {
+  background: #0c353b;
+  color: #eaf6f7;
+}
+
+.marketplace-filters button {
+  border: 1px solid rgba(160, 192, 164, 0.22);
+  background: var(--bwl-matte-card-deep);
+  color: var(--bwl-matte-muted);
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+.marketplace-filters button.active {
+  color: #081e21;
+  border-color: #a2d4da;
+  background: #8cc5cc;
+}
+
+.marketplace-card {
+  border: 1px solid rgba(140, 197, 204, 0.24);
+  border-radius: 14px;
+  background: var(--bwl-matte-card);
+  box-shadow: none;
+}
+
+.marketplace-card::before {
+  display: none;
+}
+
+.marketplace-card:hover,
+.marketplace-card:focus-within {
+  transform: translateY(-2px);
+  border-color: rgba(140, 197, 204, 0.42);
+}
+
+.marketplace-card__image {
+  background: var(--bwl-matte-card-deep);
+}
+
+.marketplace-card__disclosure {
+  color: var(--reference-terrarium);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.marketplace-category {
+  color: var(--reference-aquarium);
+  border: 1px solid rgba(140, 197, 204, 0.28);
+  border-radius: 999px;
+  padding: 4px 8px;
+  background: rgba(140, 197, 204, 0.08);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: none;
+}
+
+.marketplace-card h3 {
+  font-size: 1.18rem;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+}
+
+.marketplace-card__description {
+  color: var(--bwl-matte-muted);
+  font-size: 0.78rem;
+}
+
+.marketplace-card__offer {
+  border: 1px solid rgba(140, 197, 204, 0.2);
+  background: var(--bwl-matte-card-deep);
+}
+
+.marketplace-card__price {
+  color: var(--reference-aquarium);
+}
+
+.marketplace-card__price span {
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.marketplace-card__price strong {
+  color: var(--bwl-matte-heading);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.marketplace-detail-link {
+  color: var(--reference-botany);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.marketplace-favorite-toggle {
+  border: 1px solid rgba(160, 192, 164, 0.3);
+  background: rgba(11, 26, 18, 0.84);
+  color: #dce7da;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.marketplace-favorite-toggle:hover,
+.marketplace-favorite-toggle:focus-visible,
+.marketplace-favorite-toggle.is-favorite {
+  color: #dfd29a;
+  border-color: rgba(210, 197, 138, 0.56);
+  background: #232215;
+  box-shadow: none;
+}
+
+.marketplace-save-hint,
+.marketplace-saved-status {
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border-color: rgba(160, 192, 164, 0.22);
+  background: var(--bwl-matte-card-deep);
+  color: var(--bwl-matte-muted);
+}
+
+.marketplace-saved-status {
+  color: #dfd29a;
+  border-color: rgba(210, 197, 138, 0.38);
+  background: #232215;
+}
+
+.marketplace-cart {
+  border-left: 1px solid rgba(140, 197, 204, 0.28);
+  background: #0b1a12;
+  box-shadow: -18px 0 40px rgba(0, 0, 0, 0.45);
+}
+
+.marketplace-cart h2 {
+  font-size: 1.65rem;
+}
+
+.marketplace-product-gallery,
+.marketplace-product-image {
+  background: var(--bwl-matte-card-deep);
+}
+
+.marketplace-product-copy h2 {
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  line-height: 1.1;
+}
+
+.marketplace-detail-price {
+  color: var(--reference-aquarium);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.marketplace-variants {
+  border-color: rgba(140, 197, 204, 0.22);
+  background: var(--bwl-matte-card-deep);
+}
+
+.marketplace-variants strong {
+  color: var(--reference-aquarium);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 11px;
+  text-transform: none;
+}
+
+.marketplace-detail-actions a,
+.marketplace-detail-actions button {
+  font-size: 0.82rem;
+}
+
+.marketplace-detail-notice {
+  color: var(--bwl-matte-ink);
+  border-left: 2px solid var(--reference-botany);
+  background: rgba(194, 217, 143, 0.1);
+}
+
+.marketplace-loading__pulse {
+  border-color: var(--reference-aquarium);
+  background: var(--reference-aquarium);
+  box-shadow: none;
+}
+
+/* 9. Anmeldung (/login, /register), Profil (/profile) & Admin (/admin) */
+.account-access-page,
+.account-access-page.reference-page {
+  background: var(--bwl-matte-bg);
+}
+
+.account-back {
+  color: var(--bwl-matte-muted);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.account-back:hover {
+  color: var(--reference-botany);
+}
+
+.account-access-mark {
+  color: var(--reference-botany);
+  border: 1px solid rgba(194, 217, 143, 0.36);
+  background: var(--bwl-matte-card-deep);
+  box-shadow: none;
+}
+
+.account-google-fallback {
+  border: 1px solid rgba(140, 197, 204, 0.26);
+  border-radius: 12px;
+  background: var(--bwl-matte-card-deep);
+}
+
+.account-google-signin {
+  color: #e4f2f4 !important;
+  border-color: rgba(140, 197, 204, 0.36);
+  background: #142c2d;
+  font-size: 0.84rem;
+}
+
+.account-google-signin:hover,
+.account-google-signin:focus-visible {
+  background: #19383a;
+  border-color: rgba(140, 197, 204, 0.56);
+}
+
+.account-google-note {
+  margin: 12px 0 0;
+  color: var(--bwl-matte-muted);
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.account-google-note a {
+  color: var(--reference-botany);
+  text-decoration: underline;
+}
+
+.account-input,
+.field input,
+.field textarea,
+.field select {
+  border: 1px solid rgba(160, 192, 164, 0.24);
+  border-radius: 10px;
+  background: var(--bwl-matte-card-deep);
+  color: var(--bwl-matte-ink);
+}
+
+.account-input:focus-within {
+  border-color: rgba(194, 217, 143, 0.55);
+  box-shadow: none;
+}
+
+.account-input input {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.field > span,
+.file-field > span {
+  color: var(--bwl-matte-muted);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.file-field {
+  border: 1px dashed rgba(160, 192, 164, 0.36);
+  border-radius: 10px;
+  background: var(--bwl-matte-card-deep);
+  color: var(--reference-botany);
+}
+
+.account-route-links a {
+  color: var(--reference-botany);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.account-privacy {
+  border-color: var(--bwl-matte-line);
+  background: var(--bwl-matte-card-deep);
+  color: var(--bwl-matte-muted);
+}
+
+.account-privacy svg {
+  color: var(--reference-botany);
+}
+
+.profile-avatar {
+  border-color: rgba(194, 217, 143, 0.34);
+  background: var(--bwl-matte-card-deep);
+  color: var(--reference-botany);
+}
+
+.verified-grid div,
+.consent-toggle,
+.metric-row {
+  border-color: var(--bwl-matte-line);
+  background: var(--bwl-matte-card-deep);
+}
+
+.verified-grid strong,
+.metric-row strong {
+  color: var(--reference-botany);
+}
+
+.consent-toggle input {
+  accent-color: #bed58d;
+}
+
+.segmented-control button {
+  border-color: var(--bwl-matte-line);
+  background: var(--bwl-matte-card-deep);
+  color: var(--bwl-matte-muted);
+}
+
+.segmented-control button.active,
+.reference-setting-card .segmented-control button.active {
+  color: #0c1f12;
+  border-color: #cddfa3;
+  background: #bed58d;
+}
+
+.reference-setting-card {
+  border: 1px solid var(--bwl-matte-line);
+  border-radius: 14px;
+  background: var(--bwl-matte-card);
+  box-shadow: none;
+}
+
+.profile-hub-habitats {
+  border: 1px solid var(--bwl-matte-line);
+  border-radius: 16px;
+  background: var(--bwl-matte-card);
+  box-shadow: none;
+}
+
+.profile-hub-habitat-card {
+  border: 1px solid var(--bwl-matte-line);
+  border-radius: 14px;
+  background: var(--bwl-matte-card-deep);
+}
+
+.profile-hub-habitat-card:hover,
+.profile-hub-habitat-card:focus-visible {
+  border-color: var(--bwl-matte-line-strong);
+  background: var(--bwl-matte-card-hover);
+}
+
+.profile-hub-habitat-card--cyan {
+  border-color: rgba(140, 197, 204, 0.3);
+}
+
+.profile-hub-habitat-card--gold {
+  border-color: rgba(210, 197, 138, 0.3);
+}
+
+.profile-hub-habitat-icon {
+  color: var(--reference-botany);
+  background: rgba(194, 217, 143, 0.08);
+}
+
+.profile-hub-habitat-card--cyan .profile-hub-habitat-icon {
+  color: var(--reference-aquarium);
+}
+
+.profile-hub-habitat-card--gold .profile-hub-habitat-icon {
+  color: var(--reference-terrarium);
+}
+
+.profile-hub-habitat-arrow {
+  color: var(--reference-botany);
+}
+
+.smart-device-trigger {
+  color: #e5efe1;
+  border: 1px solid rgba(194, 217, 143, 0.36);
+  background: #142a1e;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: none;
+}
+
+.account-danger-zone {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+  padding: 20px;
+  border-color: rgba(214, 128, 120, 0.28);
+}
+
+.account-danger-zone h2 {
+  margin: 6px 0 6px;
+  font-size: 1.45rem;
+}
+
+.account-danger-zone p {
+  margin: 0;
+  color: var(--bwl-matte-muted);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.admin-console__header,
+.admin-panel,
+.admin-metric {
+  border: 1px solid var(--bwl-matte-line);
+  border-radius: 16px;
+  background: var(--bwl-matte-card);
+  box-shadow: none;
+}
+
+.admin-console__header h1 {
+  font-size: clamp(1.85rem, 4.5vw, 2.5rem);
+}
+
+.admin-panel h2 {
+  font-size: 1.5rem;
+}
+
+.admin-metric strong {
+  font-size: 1.9rem;
+}
+
+.admin-row {
+  border-color: var(--bwl-matte-line);
+  background: var(--bwl-matte-card-deep);
+}
+
+/* 10. Rechtliche Seiten (/impressum, /datenschutz) */
+.legal-document h2 {
+  color: var(--reference-botany);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.legal-document a {
+  color: var(--reference-botany);
+}
+
+.legal-draft {
+  border: 1px dashed rgba(210, 197, 138, 0.48);
+  background: rgba(210, 197, 138, 0.08);
+  color: #e6dbb0;
+}
+
+/* 11. Karte (/map) – bestehende matte Regeln */
+.identification-shell .map-area-page {
+  padding-bottom: 32px;
+}
+
+.identification-shell .map-area-header {
+  padding: 14px 0 20px;
+}
+
+.identification-shell .map-area-header .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--reference-botany);
+}
+
+.identification-shell .map-area-header h1 {
+  margin: 12px 0 8px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: clamp(2.15rem, 7vw, 3.4rem);
+  letter-spacing: -0.03em;
+}
+
+.identification-shell .map-area-header p {
+  max-width: 58ch;
+  color: var(--id-muted);
+  line-height: 1.6;
+}
+
+.identification-shell .map-area-empty,
+.identification-shell .map-area-card,
+.identification-shell .map-area-note {
+  border: 1px solid var(--id-line);
+  border-radius: 16px;
+  background: var(--bwl-matte-card);
+  box-shadow: none;
+}
+
+.identification-shell .map-area-empty {
+  display: grid;
+  gap: 12px;
+  padding: 24px 20px;
+}
+
+.identification-shell .map-area-empty__icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 1px solid rgba(194, 217, 143, 0.38);
+  border-radius: 50%;
+  color: var(--reference-botany);
+}
+
+.identification-shell .map-area-empty h2,
+.identification-shell .map-area-note strong {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-weight: 400 !important;
+}
+
+.identification-shell .map-area-empty p,
+.identification-shell .map-area-note p,
+.identification-shell .map-area-privacy,
+.identification-shell .map-area-status {
+  color: var(--id-muted);
+  line-height: 1.55;
+}
+
+.identification-shell .map-area-card {
+  overflow: hidden;
+}
+
+.identification-shell .map-area-card__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--id-line);
+  color: var(--id-ink);
+}
+
+.identification-shell .map-area-card__bar span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.identification-shell .map-area-card iframe {
+  display: block;
+  width: 100%;
+  min-height: 380px;
+  border: 0;
+  filter: saturate(0.72) sepia(0.12);
+}
+
+.identification-shell .map-area-privacy,
+.identification-shell .map-area-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  padding: 12px 16px;
+  font-size: 0.85rem;
+}
+
+.identification-shell .map-area-note {
+  margin-top: 14px;
+  padding: 18px 20px;
+}
+
+.identification-shell .map-area-note p {
+  margin: 6px 0 0;
+}
+
+/* 12. Responsive Anpassungen */
+@media (max-width: 720px) {
+  .home-portal-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .reference-hero {
+    min-height: 210px;
+    border-radius: 14px;
+  }
+
+  .reference-hero h1 {
+    font-size: 29px;
+  }
+
+  .reference-action-grid {
+    gap: 9px;
+  }
+
+  .reference-action {
+    min-height: 132px;
+    padding: 13px;
+  }
+
+  .profile-auth-overlay__actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .identification-shell .map-area-card__bar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .identification-shell .map-area-card iframe {
+    min-height: 330px;
+  }
+}

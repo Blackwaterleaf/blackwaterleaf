@@ -43,7 +43,7 @@ function PhotoCapture() {
   return (
     <section className="reference-capture" aria-label="Foto auswählen oder aufnehmen">
       {preview ? <img src={preview} alt="Lokale Vorschau des ausgewählten Fotos" /> : <div className="reference-capture__placeholder"><Camera size={38} /><span>Dein Bildausschnitt bleibt zunächst nur in diesem Browser.</span></div>}
-      <label className="reference-capture__button"><Upload size={17} /> FOTO AUSWÄHLEN ODER AUFNEHMEN<input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={event => {
+      <label className="reference-capture__button"><Upload size={17} /> Foto auswählen oder aufnehmen<input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={event => {
         const file = event.target.files?.[0];
         if (!file) return;
         setPreview(current => { if (current) URL.revokeObjectURL(current); return URL.createObjectURL(file); });
@@ -60,7 +60,7 @@ export default function FlowDestination() {
   return (
     <div className={`reference-page reference-page--${spec.tone}`}>
       <ReferenceHero {...spec} />
-      {flow === "live" ? <ReferenceEmptyState tone="aquarium" code="LIVE-VERBINDUNG" title="NOCH NICHT VERBUNDEN" body="Smartgeräte, Kamera und automatische Benachrichtigungen werden erst nach einer echten, widerrufbaren Verbindung aktiviert." /> : null}
+      {flow === "live" ? <ReferenceEmptyState tone="aquarium" code="Live-Verbindung" title="Noch nicht verbunden" body="Smartgeräte, Kamera und automatische Benachrichtigungen werden erst nach einer echten, widerrufbaren Verbindung aktiviert." /> : null}
       {flow === "foto" ? <PhotoCapture /> : null}
       {flow === "beitrag" ? <section className="reference-composer-preview"><span><Leaf size={19} /></span><div><strong>Dein Moment</strong><small>Der nächste Schritt öffnet den echten Feed-Editor.</small></div><Link href="/community?compose=1"><Send size={16} /> Zum Feed-Editor</Link></section> : null}
       <ReferenceActionGrid tone={spec.tone} actions={spec.actions} />
