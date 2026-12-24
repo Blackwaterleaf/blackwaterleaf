@@ -2,6 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { mediaAssets, users } from "../../drizzle/schema";
+import { COOKIE_NAME } from "../../shared/const";
 import {
   BLACKWATERLEAF_CONTRACT_VERSION,
   consentPurposeSchema,
@@ -11,11 +12,13 @@ import {
 } from "../../shared/blackwaterleaf-contract-v1";
 import { protectedProcedure, publicProcedure, router } from "../_core/trpc";
 import { getDb } from "../db";
-import { storageGetSignedUrl, storagePut } from "../storage";
+import { storageDelete, storageGetSignedUrl, storagePut } from "../storage";
 import { validateImageUpload } from "../uploadValidation";
 import { canReadProfile } from "../accessPolicy";
 import { hasCurrentConsent, listCurrentConsents, recordCurrentConsent } from "../consents";
 import { assertValidMediaContext } from "../mediaIntegrity";
+import { anonymizeAccountRow, hasAccountRecords, purgeAccountData } from "../accountDeletion";
+import { getSessionCookieOptions } from "../_core/cookies";
 
 const socialUrl = z.string().url().max(255).nullable().optional();
 async function requireDatabase() {
@@ -121,27 +124,28 @@ export const profileRouter = router({
       return serializeProfile(updated[0], true);
     }),
 
+  /**
+   * Deletes the account completely: profile, posts, comments, likes, images,
+   * messages, notifications, habits, sensors, consents and login data.
+   * Ends every session on every device (the account no longer exists, and the
+   * session check rejects non-active accounts) and clears the current cookie.
+   */
   closeAccount: protectedProcedure
     .input(z.object({ confirmation: z.literal("LÖSCHEN") }))
     .mutation(async ({ ctx }) => {
       const db = await requireDatabase();
-      await db.update(users).set({
-        name: "Gelöschtes Konto",
-        username: null,
-        email: null,
-        bio: null,
-        location: null,
-        socialInstagram: null,
-        socialTiktok: null,
-        socialYoutube: null,
-        socialFacebook: null,
-        socialWebsite: null,
-        avatarUrl: null,
-        avatarStorageKey: null,
-        profileVisibility: "private",
-        status: "banned",
-      }).where(eq(users.id, ctx.user.id));
-      return { success: true } as const;
+      const userId = ctx.user.id;
+      if (ctx.user.role === "admin") {
+        throw new TRPCError({ code: "FORBIDDEN", message: "admin_account_transfer_required" });
+      }
+      // Team members and partner contacts keep an empty, anonymized account row
+      // because their moderation/audit/partner records must stay intact.
+      const keepAccountRow = await hasAccountRecords(db, userId);
+      const result = await purgeAccountData(db, userId, keepAccountRow);
+      if (keepAccountRow) await anonymizeAccountRow(db, userId);
+      for (const key of result.storageKeys) await storageDelete(key);
+      ctx.res.clearCookie(COOKIE_NAME, { ...getSessionCookieOptions(ctx.req), maxAge: -1 });
+      return { success: true, mode: result.mode } as const;
     }),
 
   setConsent: protectedProcedure

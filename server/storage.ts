@@ -3,8 +3,9 @@
 // Downloads return /manus-storage/{key} paths served via 307 redirect.
 
 import { ENV } from "./_core/env";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { deleteCachedVariants } from "./imageOptimizer";
 
 function getLocalStorageRoot() {
   return process.env.BWL_STORAGE_ROOT?.trim() || "";
@@ -121,4 +122,27 @@ export async function storageGetSignedUrl(relKey: string): Promise<string> {
 
   const { url } = (await resp.json()) as { url: string };
   return url;
+}
+
+/**
+ * Deletes a stored file (e.g. images of a deleted account). Only supported
+ * for the local storage root; with the remote backend the file cannot be
+ * removed here and is only logged. Cached image variants are always removed.
+ */
+export async function storageDelete(relKey: string): Promise<boolean> {
+  const key = normalizeKey(relKey);
+  const localRoot = getLocalStorageRoot();
+  await deleteCachedVariants(localRoot || undefined, key);
+  if (!localRoot) {
+    console.warn(`[Storage] delete skipped for remote backend: ${key}`);
+    return false;
+  }
+  try {
+    const target = localStoragePath(localRoot, key);
+    await rm(target, { force: true });
+    return true;
+  } catch (error) {
+    console.error(`[Storage] delete failed: ${key}`, error);
+    return false;
+  }
 }
