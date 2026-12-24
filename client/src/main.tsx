@@ -8,6 +8,7 @@ import { publishSessionExpired } from "./_core/authSession";
 import { I18nProvider } from "./i18n";
 import "./index.css";
 import "./profile-quick-menu.css";
+import "./styles/reference-global.css";
 
 const queryClient = new QueryClient();
 

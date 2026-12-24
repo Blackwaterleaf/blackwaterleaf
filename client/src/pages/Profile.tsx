@@ -166,7 +166,7 @@ export default function Profile() {
               <label className="secondary-action file-action"><Camera size={16} />{locale === "de" ? "Profilbild" : "Profile image"}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={event => void changeAvatar(event.target.files?.[0])} /></label>
               <button type="button" className="secondary-action" onClick={() => auth.logout()}><LogOut size={16} />{t("profile.logout")}</button>
             </div>
-            {profile.data.role === "admin" ? <a className="primary-action admin-entry" href="/admin"><ShieldCheck size={16} />{locale === "de" ? "ADMIN-DASHBOARD" : "ADMIN DASHBOARD"}</a> : null}
+            {profile.data.role === "admin" ? <a className="primary-action admin-entry" href="/admin"><ShieldCheck size={16} />{locale === "de" ? "Admin-Dashboard" : "Admin dashboard"}</a> : null}
           </section>
 
           {settingsOnly ? <details id="profile-edit" className="account-section glass-panel">
@@ -184,7 +184,7 @@ export default function Profile() {
                 <label className="field"><span>{locale === "de" ? "Profilsichtbarkeit" : "Profile visibility"}</span><select value={form.profileVisibility} onChange={event => setForm(current => ({ ...current, profileVisibility: event.target.value as ProfileForm["profileVisibility"] }))}><option value="private">private</option><option value="unlisted">unlisted</option><option value="public">public</option></select></label>
               </div>
               <label className="field"><span>Bio</span><textarea rows={4} maxLength={2000} value={form.bio} onChange={event => setForm(current => ({ ...current, bio: event.target.value }))} /></label>
-              <button type="submit" className="primary-action" disabled={update.isPending}><Save size={16} />{update.isPending ? t("common.loading") : locale === "de" ? "PROFIL SPEICHERN" : "SAVE PROFILE"}</button>
+              <button type="submit" className="primary-action" disabled={update.isPending}><Save size={16} />{update.isPending ? t("common.loading") : locale === "de" ? "Profil speichern" : "Save profile"}</button>
             </form>
           </details> : null}
 
@@ -201,11 +201,11 @@ export default function Profile() {
 
           {settingsOnly ? <div id="profile-tools">
             <HabitatProfiles />
-            <section className="smart-device-entry glass-panel"><div><span className="eyebrow">DEINE TECHNIK</span><h2>Smart-Werte verbinden</h2><p>Wähle ein Gerät und lege fest, welche Wasserwerte später automatisch in dein Aquarium fließen dürfen.</p></div><SmartDeviceDialog /></section>
+            <section className="smart-device-entry glass-panel"><div><span className="eyebrow">Deine Technik</span><h2>Smart-Werte verbinden</h2><p>Wähle ein Gerät und lege fest, welche Wasserwerte später automatisch in dein Aquarium fließen dürfen.</p></div><SmartDeviceDialog /></section>
             <section className="account-danger-zone glass-panel" aria-labelledby="account-close-title">
-              <div><span className="eyebrow">KONTO</span><h2 id="account-close-title">Konto schließen</h2><p>Deine persönlichen Profildaten werden anonymisiert und der Zugang wird deaktiviert. Dieser Schritt kann nicht rückgängig gemacht werden.</p></div>
+              <div><span className="eyebrow">Konto</span><h2 id="account-close-title">Konto schließen</h2><p>Deine persönlichen Profildaten werden anonymisiert und der Zugang wird deaktiviert. Dieser Schritt kann nicht rückgängig gemacht werden.</p></div>
               <label className="field"><span>Zur Bestätigung LÖSCHEN eingeben</span><input value={deleteConfirmation} onChange={event => setDeleteConfirmation(event.target.value)} autoComplete="off" /></label>
-              <button type="button" className="danger-action" disabled={deleteConfirmation !== "LÖSCHEN" || closeAccount.isPending} onClick={() => void deleteAccount()}><AlertTriangle size={16} />{closeAccount.isPending ? "WIRD GESCHLOSSEN …" : "KONTO SCHLIESSEN"}</button>
+              <button type="button" className="danger-action" disabled={deleteConfirmation !== "LÖSCHEN" || closeAccount.isPending} onClick={() => void deleteAccount()}><AlertTriangle size={16} />{closeAccount.isPending ? "Wird geschlossen …" : "Konto schließen"}</button>
             </section>
           </div> : <HabitatHubCards />}
 
@@ -224,12 +224,12 @@ function ProfileAuthOverlay({ locale }: { locale: AppLocale }) {
   return (
     <section className="profile-auth-overlay glass-panel" data-state="server-auth-required" role="status">
       <span className="profile-auth-overlay__orbit" aria-hidden="true"><LockKeyhole size={29} /></span>
-      <p className="eyebrow">{locale === "de" ? "ANMELDUNG ERFORDERLICH" : "SIGN-IN REQUIRED"}</p>
-      <h2>{locale === "de" ? "IDENTITÄT BLEIBT VERIFIZIERT" : "IDENTITY STAYS VERIFIED"}</h2>
+      <p className="eyebrow">{locale === "de" ? "Anmeldung erforderlich" : "Sign-in required"}</p>
+      <h2>{locale === "de" ? "Dein Bereich bleibt geschützt." : "Your space stays protected."}</h2>
       <p>{locale === "de" ? "Deine Aquarien, Pflanzen, Terrarien, Einstellungen und Werte werden erst nach einer sicheren Anmeldung geladen." : "Your aquariums, plants, terrariums, settings, and readings load only after a secure sign-in."}</p>
       <div className="profile-auth-overlay__actions">
-        <Link className="primary-action" href="/login"><ShieldCheck size={16} />{locale === "de" ? "SICHER ANMELDEN" : "SIGN IN SECURELY"}</Link>
-        <Link className="secondary-action" href="/register"><UserPlus size={16} />{locale === "de" ? "KONTO ERSTELLEN" : "CREATE ACCOUNT"}</Link>
+        <Link className="primary-action" href="/login"><ShieldCheck size={16} />{locale === "de" ? "Sicher anmelden" : "Sign in securely"}</Link>
+        <Link className="secondary-action" href="/register"><UserPlus size={16} />{locale === "de" ? "Konto erstellen" : "Create account"}</Link>
       </div>
     </section>
   );

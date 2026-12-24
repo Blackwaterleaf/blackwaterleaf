@@ -25,8 +25,8 @@ describe("BlackWaterLeaf i18n", () => {
   });
 
   it("provides equivalent German and English core meanings", () => {
-    expect(translate("de", "assistant.rule")).toContain("KEINE KI-ANTWORT");
-    expect(translate("en", "assistant.rule")).toContain("NO AI RESPONSE");
+    expect(translate("de", "assistant.rule")).toContain("Keine KI-Antwort");
+    expect(translate("en", "assistant.rule")).toContain("No AI response");
     expect(translate("de", "community.emptyBody")).toContain("keine Personen");
     expect(translate("en", "community.emptyBody")).toContain("No people");
   });

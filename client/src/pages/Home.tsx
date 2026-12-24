@@ -88,7 +88,7 @@ export default function Home() {
 
       <section className="home-intro-film glass-panel" aria-labelledby="home-intro-title">
         <div className="home-intro-film__copy">
-          <span className="eyebrow">{locale === "de" ? "BLACKWATERLEAF IN 8 SEKUNDEN" : "BLACKWATERLEAF IN 8 SECONDS"}</span>
+          <span className="eyebrow">{locale === "de" ? "BlackWaterLeaf in 8 Sekunden" : "BlackWaterLeaf in 8 seconds"}</span>
           <h2 id="home-intro-title">{locale === "de" ? "Natur wird lebendig, sobald du genauer hinsiehst." : "Nature comes alive when you look closer."}</h2>
           <p>{locale === "de" ? "BlackWaterLeaf verbindet Botanik, Aquaristik und Terraristik mit Wissen, Beobachtung und einer Community, die echte Naturmomente teilt." : "BlackWaterLeaf connects botany, aquatics and terrariums with knowledge, observation and a community sharing real nature moments."}</p>
           <div className="home-intro-film__actions">
@@ -98,7 +98,7 @@ export default function Home() {
         </div>
         <div className="home-intro-film__media">
           {!introVideoPlaying && !introVideoError ? <video className="home-intro-film__video" src="/blackwaterleaf-intro.mp4" poster={WORLD_ASSETS.botany} muted loop playsInline controls preload="none" onPlay={() => setIntroVideoPlaying(true)} onError={() => setIntroVideoError(true)} aria-label={locale === "de" ? "BlackWaterLeaf Einführungsvideo" : "BlackWaterLeaf introduction video"} /> : <img className="home-intro-film__video" src={WORLD_ASSETS.botany} alt={locale === "de" ? "BlackWaterLeaf Naturansicht" : "BlackWaterLeaf nature view"} />}
-          <span className="home-intro-film__badge"><Sparkles size={13} />{locale === "de" ? "EINBLICKE · WISSEN · COMMUNITY" : "INSIGHT · KNOWLEDGE · COMMUNITY"}</span>
+          <span className="home-intro-film__badge"><Sparkles size={13} />{locale === "de" ? "Einblicke · Wissen · Community" : "Insight · Knowledge · Community"}</span>
         </div>
       </section>
 
@@ -124,7 +124,7 @@ export default function Home() {
       </section>
 
       <section className="home-moment">
-        <div className="section-heading"><div><span className="eyebrow">{t("home.feed.eyebrow")}</span><h2>{t("home.feed.title")}</h2></div><span className="connection-pill"><i />{platform.data?.community === "available" ? "BEREIT" : t("common.notConnected")}</span></div>
+        <div className="section-heading"><div><span className="eyebrow">{t("home.feed.eyebrow")}</span><h2>{t("home.feed.title")}</h2></div><span className="connection-pill"><i />{platform.data?.community === "available" ? "Bereit" : t("common.notConnected")}</span></div>
         {community.isLoading ? (
           <StatePanel code="FEED/CONNECT" state="loading" title={t("common.loading")} body={t("home.truth.body")} />
         ) : community.isError ? (
@@ -149,7 +149,7 @@ export default function Home() {
       </section>
 
       <section className="partner-home-section glass-panel">
-        <div className="section-heading"><div><span className="eyebrow">{locale === "de" ? "Empfehlungen" : "Recommendations"}</span><h2>{copy.partner}</h2></div><Link className="partner-marketplace-link" href="/marketplace">{locale === "de" ? "MARKTPLATZ" : "MARKETPLACE"}<ArrowRight size={14} /></Link></div>
+        <div className="section-heading"><div><span className="eyebrow">{locale === "de" ? "Empfehlungen" : "Recommendations"}</span><h2>{copy.partner}</h2></div><Link className="partner-marketplace-link" href="/marketplace">{locale === "de" ? "Marktplatz" : "Marketplace"}<ArrowRight size={14} /></Link></div>
         {partners.isLoading ? <p className="partner-empty">{locale === "de" ? "Partnerplatzierungen werden geprüft." : "Partner placements are being verified."}</p> : partners.isError ? <p className="partner-empty">{locale === "de" ? "Partnerplatzierungen sind derzeit nicht verfügbar." : "Partner placements are currently unavailable."}</p> : partners.data?.length ? <div className="partner-home-grid">{partners.data.slice(0, 2).map(partner => { const card = publicPartnerCardPresentation(partner, locale); const previewProducts = card.products.kind === "products" ? card.products.products.slice(0, HOME_PARTNER_PRODUCT_LIMIT) : []; const totalProducts = card.products.kind === "products" ? card.products.products.length : 0; return <article className="partner-home-card" key={partner.placementId}><span>{card.disclosureLabel}</span><h3>{card.displayName}</h3><p>{card.partyLabel}</p>{card.destinationUrl ? <a href={card.destinationUrl} target="_blank" rel="sponsored nofollow noopener">{locale === "de" ? "Partnerseite öffnen" : "Open partner page"}<ArrowRight size={14} /></a> : null}{card.products.kind === "products" ? <div className="partner-product-teasers"><small>{locale === "de" ? `Auswahl (${previewProducts.length} von ${totalProducts}) · Werbung` : `Selection (${previewProducts.length} of ${totalProducts}) · advertisement`}</small>{previewProducts.map(product => <a key={product.id} className="partner-product-teaser" href={product.destinationUrl} target="_blank" rel="sponsored nofollow noopener">{product.imageUrl ? <img src={product.imageUrl} alt="" loading="lazy" decoding="async" /> : null}<span>{product.title}</span>{product.priceLabel ? <strong>{product.priceLabel}</strong> : null}<ArrowRight size={13} /></a>)}{totalProducts > HOME_PARTNER_PRODUCT_LIMIT ? <Link className="partner-marketplace-link" href="/marketplace">{locale === "de" ? `Alle ${totalProducts} Produkte im Marktplatz ansehen` : `View all ${totalProducts} products in marketplace`}<ArrowRight size={14} /></Link> : null}</div> : <p className="partner-product-empty">{card.products.message}</p>}</article>; })}</div> : <p className="partner-empty">{locale === "de" ? "Noch keine aktiv freigegebene Partnerplatzierung." : "No actively approved partner placement yet."}</p>}
       </section>
 

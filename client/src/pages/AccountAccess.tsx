@@ -16,11 +16,11 @@ function modeForPath(path: string): AccessMode {
 }
 
 const copy: Record<AccessMode, { eyebrow: string; title: string; body: string }> = {
-  login: { eyebrow: "KONTO / ANMELDEN", title: "WILLKOMMEN ZURÜCK", body: "Melde dich mit deiner BlackWaterLeaf-E-Mail-Adresse an." },
-  register: { eyebrow: "KONTO / ERSTELLEN", title: "DEIN BEREICH", body: "Ein Konto bündelt deine privaten Aquarien, Pflanzen und Terrarien sicher an einem Ort." },
-  forgot: { eyebrow: "KONTO / ZURÜCKSETZEN", title: "ZUGANG WIEDERHERSTELLEN", body: "Wir senden dir einen zeitlich begrenzten Link zum Zurücksetzen deines Passworts." },
-  verify: { eyebrow: "KONTO / BESTÄTIGEN", title: "E-MAIL BESTÄTIGEN", body: "Bestätige deine E-Mail-Adresse, um dein Konto freizuschalten." },
-  reset: { eyebrow: "KONTO / NEUES PASSWORT", title: "ZUGANG SICHERN", body: "Lege ein neues, sicheres Passwort für dein BlackWaterLeaf-Konto fest." },
+  login: { eyebrow: "Konto · Anmelden", title: "Willkommen zurück.", body: "Melde dich mit deiner BlackWaterLeaf-E-Mail-Adresse an." },
+  register: { eyebrow: "Konto · Erstellen", title: "Dein Bereich.", body: "Ein Konto bündelt deine privaten Aquarien, Pflanzen und Terrarien sicher an einem Ort." },
+  forgot: { eyebrow: "Konto · Zurücksetzen", title: "Zugang wiederherstellen.", body: "Wir senden dir einen zeitlich begrenzten Link zum Zurücksetzen deines Passworts." },
+  verify: { eyebrow: "Konto · Bestätigen", title: "E-Mail bestätigen.", body: "Bestätige deine E-Mail-Adresse, um dein Konto freizuschalten." },
+  reset: { eyebrow: "Konto · Neues Passwort", title: "Zugang sichern.", body: "Lege ein neues, sicheres Passwort für dein BlackWaterLeaf-Konto fest." },
 };
 
 export default function AccountAccess() {
@@ -116,27 +116,27 @@ export default function AccountAccess() {
 
   return (
     <main className="account-access-page reference-page reference-page--botany">
-      <ReferenceHero tone="botany" image={REFERENCE_ASSETS.botany} eyebrow={headline.eyebrow} title={headline.title} subtitle={headline.body} icon={AccessIcon} badge="SICHERER ZUGANG" />
+      <ReferenceHero tone="botany" image={REFERENCE_ASSETS.botany} eyebrow={headline.eyebrow} title={headline.title} subtitle={headline.body} icon={AccessIcon} badge="Sicherer Zugang" />
       <section className="account-access-card glass-panel">
-        <Link href="/" className="account-back"><ArrowLeft size={16} /> ZURÜCK ZU BLACKWATERLEAF</Link>
+        <Link href="/" className="account-back"><ArrowLeft size={16} /> Zurück zu BlackWaterLeaf</Link>
         <div className="account-access-mark"><Leaf size={24} /></div>
-        <p className="eyebrow">[{headline.eyebrow}]</p>
+        <p className="eyebrow">{headline.eyebrow}</p>
         <h1 className="glitch-title" data-text={headline.title}>{headline.title}</h1>
         <p className="account-access-intro">{headline.body}</p>
 
-        {mode === "login" || mode === "register" ? <div className="account-google-fallback" role="status"><button className="secondary-action account-google-signin" type="button" onClick={() => window.location.assign("/api/oauth/google/start")}><ShieldCheck size={17} />MIT GOOGLE ANMELDEN</button><small>Bereits bestehende Konten werden über deine E-Mail-Adresse erkannt.</small></div> : null}
+        {mode === "login" || mode === "register" ? <div className="account-google-fallback" role="status"><button className="secondary-action account-google-signin" type="button" onClick={() => window.location.assign("/api/oauth/google/start")}><ShieldCheck size={17} />Mit Google anmelden</button><small>Bereits bestehende Konten werden über deine E-Mail-Adresse erkannt.</small></div> : null}
         <p className="account-google-note">Hinweis: Du meldest dich direkt bei BlackWaterLeaf an, mit Google oder mit E-Mail und Passwort. Bei der Anmeldung mit Google übermittelt Google deine E-Mail-Adresse und deinen Namen an BlackWaterLeaf. Details in der <Link href="/datenschutz">Datenschutzerklärung</Link>.</p>
         {notice ? <p className="account-success" role="status"><CheckCircle2 size={17} />{notice}</p> : null}
         {error ? <p className="account-error" role="alert">{error}</p> : null}
 
         <form className="account-form" onSubmit={submit}>
-          {mode === "register" ? <label className="field"><span>ANZEIGENAME <em>OPTIONAL</em></span><input value={displayName} maxLength={160} autoComplete="name" onChange={event => setDisplayName(event.target.value)} /></label> : null}
-          {emailNeeded ? <label className="field"><span>E-MAIL-ADRESSE</span><div className="account-input"><Mail size={17} /><input value={email} type="email" autoComplete={mode === "login" ? "username" : "email"} required onChange={event => setEmail(event.target.value)} /></div></label> : null}
-          {passwordNeeded ? <label className="field"><span>PASSWORT {mode !== "login" ? <em>MIN. 12 ZEICHEN</em> : null}</span><div className="account-input"><LockKeyhole size={17} /><input value={password} type="password" minLength={mode === "login" ? undefined : 12} maxLength={256} autoComplete={mode === "login" ? "current-password" : "new-password"} required onChange={event => setPassword(event.target.value)} /></div></label> : null}
+          {mode === "register" ? <label className="field"><span>Anzeigename <em>optional</em></span><input value={displayName} maxLength={160} autoComplete="name" onChange={event => setDisplayName(event.target.value)} /></label> : null}
+          {emailNeeded ? <label className="field"><span>E-Mail-Adresse</span><div className="account-input"><Mail size={17} /><input value={email} type="email" autoComplete={mode === "login" ? "username" : "email"} required onChange={event => setEmail(event.target.value)} /></div></label> : null}
+          {passwordNeeded ? <label className="field"><span>Passwort {mode !== "login" ? <em>min. 12 Zeichen</em> : null}</span><div className="account-input"><LockKeyhole size={17} /><input value={password} type="password" minLength={mode === "login" ? undefined : 12} maxLength={256} autoComplete={mode === "login" ? "current-password" : "new-password"} required onChange={event => setPassword(event.target.value)} /></div></label> : null}
           {mode === "verify" && !token ? <p className="account-error">Der Bestätigungslink enthält keinen gültigen Sicherheitscode.</p> : null}
           <button className="primary-action account-submit" type="submit" disabled={isWorking || mailDisabled || ((mode === "verify" || mode === "reset") && !token)}>
             {mode === "login" ? <KeyRound size={17} /> : mode === "register" ? <UserPlus size={17} /> : <ShieldCheck size={17} />}
-            {isWorking ? "WIRD VERARBEITET …" : mode === "login" ? "ANMELDEN" : mode === "register" ? "KONTO ERSTELLEN" : mode === "forgot" ? "RESET-LINK SENDEN" : mode === "verify" ? "E-MAIL BESTÄTIGEN" : "PASSWORT SPEICHERN"}
+            {isWorking ? "Wird verarbeitet …" : mode === "login" ? "Anmelden" : mode === "register" ? "Konto erstellen" : mode === "forgot" ? "Reset-Link senden" : mode === "verify" ? "E-Mail bestätigen" : "Passwort speichern"}
           </button>
         </form>
 

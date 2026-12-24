@@ -28,7 +28,7 @@ function LegalLayout({ title, locale, children }: { title: string; locale: strin
   return (
     <main className="legal-page">
       <article className="legal-document">
-        <Link href="/" className="account-back">← ZURÜCK ZU BLACKWATERLEAF</Link>
+        <Link href="/" className="account-back">← Zurück zu BlackWaterLeaf</Link>
         <DraftBanner locale={locale} />
         <h1>{title}</h1>
         {children}

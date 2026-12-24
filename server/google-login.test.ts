@@ -142,8 +142,8 @@ describe("Manus login removed", () => {
     expect(index).toContain("status(410)");
     expect(helper).not.toContain("VITE_OAUTH_PORTAL_URL");
     expect(helper).toContain('window.location.assign("/login")');
-    expect(accountAccess).toContain("MIT GOOGLE ANMELDEN");
+    expect(accountAccess).toContain("Mit Google anmelden");
     expect(accountAccess).toContain("/api/oauth/google/start");
-    expect(accountAccess).not.toContain("MIT MANUS ANMELDEN");
+    expect(accountAccess).not.toMatch(/mit manus anmelden/i);
   });
 });
