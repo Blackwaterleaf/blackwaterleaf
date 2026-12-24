@@ -14,16 +14,18 @@ export type PublicPartnerCard = {
   destinationUrl: string | null;
   disclosureLabel: string;
   products: PublicPartnerProduct[];
+  /** Total public products of the partner; the server sends only a preview. */
+  productCount?: number;
 };
 
-export function partnerProductPresentation(products: PublicPartnerProduct[], locale: AppLocale) {
+export function partnerProductPresentation(products: PublicPartnerProduct[], locale: AppLocale, totalCount?: number) {
   if (products.length === 0) {
     return {
       kind: "empty" as const,
       message: locale === "de" ? "Noch keine freigegebenen Produkte." : "No approved products yet.",
     };
   }
-  return { kind: "products" as const, products };
+  return { kind: "products" as const, products, total: Math.max(products.length, totalCount ?? products.length) };
 }
 
 export function publicPartnerCardPresentation(partner: PublicPartnerCard, locale: AppLocale) {
@@ -34,6 +36,6 @@ export function publicPartnerCardPresentation(partner: PublicPartnerCard, locale
     partyLabel: partner.partyType === "company"
       ? (locale === "de" ? "Unternehmenspartner" : "Business partner")
       : (locale === "de" ? "Persönliche Empfehlung" : "Personal recommendation"),
-    products: partnerProductPresentation(partner.products, locale),
+    products: partnerProductPresentation(partner.products, locale, partner.productCount),
   };
 }

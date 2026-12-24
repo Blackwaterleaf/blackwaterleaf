@@ -1,5 +1,6 @@
 import { ReferenceHero } from "@/components/ReferenceOverlay";
 import { StatePanel } from "@/components/StatePanel";
+import { DETAIL_IMAGE_WIDTHS, SmartImage, THUMBNAIL_WIDTHS } from "@/components/SmartImage";
 import { addMarketplaceProduct, readMarketplaceCart, writeMarketplaceCart } from "@/lib/marketplaceCart";
 import { marketplaceCategoryLabel, marketplaceDisclosure, type MarketplaceCartLine } from "@/lib/marketplacePresentation";
 import { trpc } from "@/lib/trpc";
@@ -107,13 +108,13 @@ export default function MarketplaceProduct() {
           <section className="marketplace-product-panel glass-panel">
             <div className="marketplace-product-gallery">
               <div className="marketplace-product-image">
-                {activeImage ? <img src={activeImage.imageUrl} alt={activeImage.altText ?? item.imageAltText ?? item.title} /> : <span><PackageOpen size={40} />Kein Produktbild verfügbar</span>}
+                {activeImage ? <SmartImage src={activeImage.imageUrl} alt={activeImage.altText ?? item.imageAltText ?? item.title} widths={DETAIL_IMAGE_WIDTHS} sizes="(min-width: 900px) 560px, 100vw" priority /> : <span><PackageOpen size={40} />Kein Produktbild verfügbar</span>}
               </div>
               {gallery.length > 1 ? (
                 <div className="marketplace-gallery-thumbnails" aria-label="Produktbilder">
                   {gallery.map((image, index) => (
                     <button key={image.id} type="button" className={index === selectedImage ? "active" : ""} onClick={() => setSelectedImage(index)} aria-label={`Produktbild ${index + 1} anzeigen`}>
-                      <img src={image.imageUrl} alt="" />
+                      <SmartImage src={image.imageUrl} alt="" widths={THUMBNAIL_WIDTHS} sizes="96px" />
                     </button>
                   ))}
                 </div>
