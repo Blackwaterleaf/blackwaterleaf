@@ -23,44 +23,6 @@ const IdentificationShell = lazy(() =>
 
 const SEO_ORIGIN = "https://blackwaterleaf.com";
 
-// Bottom tab bar: Knowledge is a first-class destination (Runde 3, V10).
-const navigation = [
-  { href: "/", label: "tabs.home" as const, icon: Home },
-  { href: "/explore", label: "tabs.explore" as const, icon: Compass },
-  { href: "/knowledge", label: "tabs.knowledge" as const, icon: BookOpenText },
-  { href: "/community", label: "tabs.community" as const, icon: UsersRound },
-  { href: "/profile", label: "tabs.profile" as const, icon: UserRound },
-];
-
-// Desktop header keeps the marketplace as a labelled text link.
-const desktopNavigation = [
-  { href: "/explore", label: "tabs.explore" as const },
-  { href: "/knowledge", label: "tabs.knowledge" as const },
-  { href: "/community", label: "tabs.community" as const },
-  { href: "/marketplace", label: "tabs.marketplace" as const },
-];
-
-function isReferenceNavigationActive(location: string, href: string) {
-  if (href === "/") {
-    const topLevel = location.split("/")[1] ?? "";
-    return (
-      location === "/" ||
-      location.startsWith("/world/") ||
-      location === "/assistant" ||
-      location.startsWith("/flow/live") ||
-      location.startsWith("/flow/foto") ||
-      !["explore", "marketplace", "community", "profile"].includes(topLevel)
-    );
-  }
-  if (href === "/explore") return location.startsWith("/explore");
-  if (href === "/knowledge") return location.startsWith("/knowledge");
-  if (href === "/marketplace") return location.startsWith("/marketplace");
-  if (href === "/community")
-    return (
-      location.startsWith("/community") || location.startsWith("/flow/beitrag")
-    );
-  return location.startsWith(href);
-}
 
 export function AppShell({ children }: PropsWithChildren) {
   const [location] = useLocation();
@@ -146,20 +108,13 @@ export function AppShell({ children }: PropsWithChildren) {
     }
   }, [locale, location]);
 
-  if (
-    location === "/" ||
-    location === "/assistant" ||
-    location.startsWith("/assistant/identify") ||
-    location === "/explore" ||
-    location === "/map" ||
-    location.startsWith("/world/") ||
-    location.startsWith("/flow/") ||
-    location === "/knowledge" ||
-    location.startsWith("/knowledge/species/")
-    || location.startsWith("/community")
-    || location.startsWith("/profile")
-    || location.startsWith("/marketplace")
-  ) {
+  const isAuthPage =
+    location === "/login" ||
+    location === "/register" ||
+    location === "/forgot-password" ||
+    location === "/verify-email" ||
+    location === "/reset-password";
+  if (!isAuthPage) {
     return <IdentificationShell>{children}</IdentificationShell>;
   }
 
@@ -178,20 +133,6 @@ export function AppShell({ children }: PropsWithChildren) {
           </span>
           <span className="brand-name">BLACKWATERLEAF</span>
         </Link>
-        <nav className="desktop-navigation" aria-label="Hauptnavigation">
-          {desktopNavigation.map(item => {
-            const active = isReferenceNavigationActive(location, item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={active ? "active" : ""}
-              >
-                {t(item.label)}
-              </Link>
-            );
-          })}
-        </nav>
         <div className="top-actions">
           <Link
             href="/explore"
@@ -241,16 +182,16 @@ export function AppShell({ children }: PropsWithChildren) {
                 Profilbild bearbeiten
               </Link>
               <Link href="/world/botany" className="profile-quick-menu__item">
-                01 · Botanik
+                Botanik
               </Link>
               <Link href="/world/aquarium" className="profile-quick-menu__item">
-                02 · Aquaristik
+                Aquaristik
               </Link>
               <Link
                 href="/world/terrarium"
                 className="profile-quick-menu__item"
               >
-                03 · Terraristik
+                Terraristik
               </Link>
               <Link
                 href="/profile/settings#profile-tools"
@@ -277,22 +218,6 @@ export function AppShell({ children }: PropsWithChildren) {
         <Link href="/impressum">Impressum</Link>
         <Link href="/datenschutz">Datenschutz</Link>
       </footer>
-      <nav className="bottom-navigation" aria-label="Hauptnavigation">
-        {navigation.map(item => {
-          const Icon = item.icon;
-          const active = isReferenceNavigationActive(location, item.href);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`nav-link ${active ? "active" : ""}`}
-            >
-              <Icon size={19} strokeWidth={active ? 2.2 : 1.6} />
-              <span>{t(item.label)}</span>
-            </Link>
-          );
-        })}
-      </nav>
     </div>
   );
 }

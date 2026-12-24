@@ -20,9 +20,11 @@ export const platformRouter = router({
 
     const api = database === "available" ? "available" : "temporarily_unavailable";
     const mediaStorage =
-      process.env.BUILT_IN_FORGE_API_URL && process.env.BUILT_IN_FORGE_API_KEY
+      process.env.BWL_STORAGE_ROOT?.trim()
         ? "available"
-        : "not_connected";
+        : process.env.BUILT_IN_FORGE_API_URL && process.env.BUILT_IN_FORGE_API_KEY
+          ? "available"
+          : "not_connected";
     const assistant = await getAssistantReadiness();
 
     return {

@@ -37,14 +37,14 @@ describe("reference-overlay routes", () => {
       expect(flows).toContain(token);
   });
 
-  it("uses the binding five-target mobile navigation with the marketplace", () => {
-    expect(shell).toContain('href: "/"');
-    expect(shell).toContain('href: "/explore"');
-    expect(shell).toContain('href: "/marketplace"');
-    expect(shell).toContain('href: "/community"');
-    expect(shell).toContain('href: "/profile"');
-    expect(shell).not.toContain('href: "/assistant"');
-    expect(styles).toContain("grid-template-columns: repeat(5, 1fr)");
+  it("uses the binding seven-target mobile navigation shared with the reference shell", () => {
+    const shellSource = readFileSync(resolve(root, "client/src/components/IdentificationShell.tsx"), "utf8");
+    const nav = shellSource.slice(shellSource.indexOf('className="identification-navigation"'));
+    for (const href of ["/explore", "/map", "/flow/foto", "/assistant", "/knowledge", "/community", "/profile"]) {
+      expect(nav).toContain(`href="${href}"`);
+    }
+    expect(nav).not.toContain('href="/"');
+    expect(shell).toContain('href="/marketplace"');
   });
 
   it("provides one reusable design language for the hero, choice cards and truthful empty states", () => {

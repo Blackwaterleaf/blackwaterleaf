@@ -39,11 +39,13 @@ describe("BlackWaterLeaf reference layout", () => {
     expect(home).not.toContain("LiveSensorStrip");
   });
 
-  it("keeps desktop navigation clear while retaining the mobile icon bar", () => {
-    expect(shell).toContain('className="desktop-navigation"');
-    expect(shell).toContain('className="bottom-navigation"');
-    expect(style).toContain(".desktop-navigation { display:flex; }");
-    expect(style).toContain(".bottom-navigation { display:none; }");
+  it("renders exactly one shared navigation via the identification shell", () => {
+    expect(shell).not.toContain('className="desktop-navigation"');
+    expect(shell).not.toContain('className="bottom-navigation"');
+    expect(shell).toContain("if (!isAuthPage) {");
+    expect(shell).toContain("return <IdentificationShell>{children}</IdentificationShell>;");
+    const shellSource = readFileSync(resolve(root, "client/src/components/IdentificationShell.tsx"), "utf8");
+    expect(shellSource.match(/className="identification-navigation"/g)).toHaveLength(1);
   });
 
   it("preserves reduced-motion behavior for living overlays", () => {

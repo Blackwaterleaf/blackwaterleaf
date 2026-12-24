@@ -1417,3 +1417,19 @@
     height: 44px;
   }
 }
+
+/* Rechtliche Links vor der festen Menueleiste */
+.identification-legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 1rem;
+  padding: 0 1rem calc(96px + 0.5rem);
+  font-size: 0.78rem;
+  color: var(--identification-muted, #8a9a8f);
+}
+.identification-legal a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
