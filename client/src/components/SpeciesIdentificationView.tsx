@@ -229,7 +229,7 @@ export function SpeciesIdentificationView(props: IdentificationViewProps) {
             <h1>Natur erkennen.</h1>
             <p>Pflanzen und Tiere. Mit einem neuen Blick.</p>
             {!props.aiAvailable && (
-              <span className="identification-banner__status">KI kommt noch</span>
+              <span className="identification-banner__status">KI gerade nicht verfügbar</span>
             )}
           </div>
         </motion.div>
