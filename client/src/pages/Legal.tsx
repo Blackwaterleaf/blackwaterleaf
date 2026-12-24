@@ -121,6 +121,9 @@ export function Datenschutz() {
       <p>
         Für die Wetteranzeige fragt die Website deinen Standort ab, nur nach deiner ausdrücklichen Freigabe im Browser. Die Koordinaten werden zur Abfrage der Wetterdaten an Open-Meteo (open-meteo.com, Schweiz) übermittelt und auf unserem Server nicht gespeichert. Ohne Freigabe wird kein Standort übertragen. Rechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO; die Freigabe kannst du jederzeit im Browser widerrufen.
       </p>
+      <p>
+        Die Karte lädt erst, wenn du auf „Meinen Standort anzeigen“ klickst. Sie wird von der OpenStreetMap Foundation (Cowley Road, Cambridge, Vereinigtes Königreich) bereitgestellt; dabei übermittelt dein Browser deine IP-Adresse und die angezeigten Kartenkoordinaten an openstreetmap.org. BlackWaterLeaf speichert deinen Standort nicht. Rechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO (deine Freigabe durch den Klick).
+      </p>
 
       <h2>7. Inhalte, Beobachtungen und Bilder</h2>
       <p>

@@ -263,6 +263,9 @@ async function getPublicProductGallery(db: Database, productId: number) {
   })));
 }
 
+/** Must match HOME_PARTNER_PRODUCT_LIMIT in client/src/pages/Home.tsx. */
+export const HOME_PREVIEW_PRODUCT_LIMIT = 6;
+
 export const partnersRouter = router({
   homepage: publicProcedure.query(async () => {
     const db = await requireDatabase();
@@ -303,9 +306,8 @@ export const partnersRouter = router({
       endsAt: row.endsAt,
       now,
     })).map(row => row.id));
-    return Promise.all(rows.filter(row => publiclyVisiblePartnerIds.has(row.id)).map(async row => ({
-      ...row,
-      products: await Promise.all(activeProducts.filter(product => product.partnerId === row.id && isPublicPartnerProduct({
+    return Promise.all(rows.filter(row => publiclyVisiblePartnerIds.has(row.id)).map(async row => {
+      const publicProducts = activeProducts.filter(product => product.partnerId === row.id && isPublicPartnerProduct({
         productStatus: "active",
         partnerStatus: "approved",
         authorizationState: latestAuthorizations.get(row.id)?.state ?? "missing",
@@ -313,7 +315,12 @@ export const partnersRouter = router({
         startsAt: row.startsAt,
         endsAt: row.endsAt,
         now,
-      })).map(async product => ({
+      }));
+      return {
+      ...row,
+      // The start page shows only a preview; the full catalogue lives in /marketplace.
+      productCount: publicProducts.length,
+      products: await Promise.all(publicProducts.slice(0, HOME_PREVIEW_PRODUCT_LIMIT).map(async product => ({
         id: product.id,
         partnerId: product.partnerId,
         title: product.title,
@@ -322,7 +329,8 @@ export const partnersRouter = router({
         priceLabel: product.priceLabel,
         imageUrl: product.imageStorageKey ? await storageGetSignedUrl(product.imageStorageKey) : null,
       }))),
-    })));
+      };
+    }));
   }),
 
   marketplace: publicProcedure.query(async () => {
