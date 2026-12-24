@@ -49,7 +49,8 @@ describe("XP and AI staged release guards", () => {
     expect(index).toContain('const releaseId = process.env.RELEASE_ID || "development";');
     expect(index).toContain('res.status(200).json({ status: "ok", releaseId })');
     expect(compose).toContain("context: ../..");
-    expect(compose).toContain("RELEASE_ID: ${RELEASE_ID:-development}");
+    expect(compose).toContain("RELEASE_ID: ${RELEASE_ID:?");
+    expect(compose).toContain("${BWL_DB_PASSWORD:?");
     expect(dockerfile).toContain("data?.releaseId === process.env.RELEASE_ID");
     expect(workflow).toContain('payload?.status === "ok"');
     expect(workflow).toContain('payload?.releaseId === expected');

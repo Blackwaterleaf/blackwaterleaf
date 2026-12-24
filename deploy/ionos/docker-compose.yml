@@ -22,9 +22,11 @@ services:
     env_file: /etc/blackwaterleaf/production.conf
     environment:
       NODE_ENV: production
-      RELEASE_ID: ${RELEASE_ID:-development}
+      RELEASE_ID: ${RELEASE_ID:?RELEASE_ID is required; start via deploy/ionos/compose.sh}
       PORT: 3000
-      DATABASE_URL: mysql://blackwaterleaf:${BWL_DB_PASSWORD}@db:3306/blackwaterleaf
+      # Fail closed: without --env-file (or deploy/ionos/compose.sh) compose aborts
+      # instead of starting the app with an empty database password.
+      DATABASE_URL: mysql://blackwaterleaf:${BWL_DB_PASSWORD:?BWL_DB_PASSWORD is required; start via deploy/ionos/compose.sh --env-file /etc/blackwaterleaf/production.conf}@db:3306/blackwaterleaf
       BWL_STORAGE_ROOT: /var/lib/blackwaterleaf/media
       BWL_SELF_HOSTED_AUTH_ONLY: "true"
     dns: [1.1.1.1, 8.8.8.8]

@@ -25,10 +25,11 @@ import {
 } from "../gamification";
 import { validateImageUpload } from "../uploadValidation";
 import { invokeLLM, type Message } from "../_core/llm";
+import { ENV } from "../_core/env";
 import { protectedProcedure, router } from "../_core/trpc";
 import { hasCurrentConsent } from "../consents";
 
-const ASSISTANT_MODEL = "gpt-5-mini";
+const ASSISTANT_MODEL = ENV.studioModel || "gpt-5-mini";
 const MAX_DAILY_ASSISTANT_CALLS = DAILY_ASSISTANT_CALL_LIMIT;
 /** The UI and API both promise no more than 8 MiB of decoded image data per request. */
 export const MAX_SPECIES_IDENTIFICATION_TOTAL_BYTES = 8 * 1024 * 1024;

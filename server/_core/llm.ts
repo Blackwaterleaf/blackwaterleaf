@@ -1,4 +1,4 @@
-import { ENV } from "./env";
+import { getConfiguredLlmProvider } from "./env";
 
 export type Role = "system" | "user" | "assistant" | "tool" | "function";
 
@@ -212,14 +212,18 @@ const normalizeToolChoice = (
   return toolChoice;
 };
 
-const resolveApiUrl = () =>
-  ENV.forgeApiUrl && ENV.forgeApiUrl.trim().length > 0
-    ? `${ENV.forgeApiUrl.replace(/\/$/, "")}/v1/chat/completions`
-    : "https://forge.manus.im/v1/chat/completions";
+const providerApiUrl = (suffix: "chat/completions" | "models") => {
+  const configured = getConfiguredLlmProvider();
+  const base = configured?.apiUrl || "https://forge.manus.im";
+  const normalized = base.replace(/\/$/, "");
+  return normalized.endsWith(`/v1/${suffix}`)
+    ? normalized
+    : `${normalized}/v1/${suffix}`;
+};
 
 const assertApiKey = () => {
-  if (!ENV.forgeApiKey) {
-    throw new Error("OPENAI_API_KEY is not configured");
+  if (!getConfiguredLlmProvider()) {
+    throw new Error("No configured LLM provider is available");
   }
 };
 
@@ -341,6 +345,8 @@ const fetchWithBackoff = async (
 
 export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
   assertApiKey();
+  const provider = getConfiguredLlmProvider();
+  if (!provider) throw new Error("No configured LLM provider is available");
 
   const {
     messages,
@@ -401,11 +407,11 @@ export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
     payload.response_format = normalizedResponseFormat;
   }
 
-  const response = await fetchWithBackoff(resolveApiUrl(), {
+  const response = await fetchWithBackoff(providerApiUrl("chat/completions"), {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      authorization: `Bearer ${ENV.forgeApiKey}`,
+      authorization: `Bearer ${provider.apiKey}`,
     },
     body: JSON.stringify(payload),
   });
@@ -434,13 +440,11 @@ export type ModelsResponse = {
 
 export async function listLLMModels(): Promise<ModelsResponse> {
   assertApiKey();
+  const provider = getConfiguredLlmProvider();
+  if (!provider) throw new Error("No configured LLM provider is available");
 
-  const url = ENV.forgeApiUrl && ENV.forgeApiUrl.trim().length > 0
-    ? `${ENV.forgeApiUrl.replace(/\/$/, "")}/v1/models`
-    : "https://forge.manus.im/v1/models";
-
-  const response = await fetchWithBackoff(url, {
-    headers: { authorization: `Bearer ${ENV.forgeApiKey}` },
+  const response = await fetchWithBackoff(providerApiUrl("models"), {
+    headers: { authorization: `Bearer ${provider.apiKey}` },
   });
 
   if (!response.ok) {

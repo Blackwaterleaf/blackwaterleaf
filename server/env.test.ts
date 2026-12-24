@@ -1,7 +1,39 @@
 import { describe, expect, it } from "vitest";
-import { assertProductionRuntimeConfiguration } from "./_core/env";
+import {
+  assertProductionRuntimeConfiguration,
+  ENV,
+  getConfiguredLlmProvider,
+} from "./_core/env";
 
 describe("production runtime configuration", () => {
+  it("prefers the explicitly configured Studio provider", () => {
+    const provider = getConfiguredLlmProvider({
+      ...ENV,
+      studioApiUrl: "https://studio.example.test",
+      studioApiKey: "studio-key",
+      studioModel: "mistral-large",
+      forgeApiUrl: "https://forge.example.test",
+      forgeApiKey: "forge-key",
+    });
+    expect(provider).toEqual({
+      provider: "studio",
+      apiUrl: "https://studio.example.test",
+      apiKey: "studio-key",
+      model: "mistral-large",
+    });
+  });
+
+  it("keeps Forge as an explicit compatibility fallback", () => {
+    const provider = getConfiguredLlmProvider({
+      ...ENV,
+      studioApiUrl: "",
+      studioApiKey: "",
+      forgeApiUrl: "https://forge.example.test",
+      forgeApiKey: "forge-key",
+    });
+    expect(provider?.provider).toBe("forge");
+  });
+
   it("does not require production secrets during development", () => {
     expect(() => assertProductionRuntimeConfiguration({ NODE_ENV: "development" })).not.toThrow();
   });

@@ -115,6 +115,7 @@ export function serveStatic(app: Express) {
 export const KNOWN_SPA_PATTERNS: RegExp[] = [
   /^\/$/,
   /^\/explore\/?$/,
+  /^\/map\/?$/,
   /^\/community\/?$/,
   /^\/assistant(\/identify)?\/?$/,
   /^\/profile(\/settings)?\/?$/,

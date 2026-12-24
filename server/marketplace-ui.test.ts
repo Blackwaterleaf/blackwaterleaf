@@ -80,10 +80,8 @@ describe("marketplace UI truth contract", () => {
     expect(styles).toContain(".marketplace-entry");
   });
 
-  it("exposes the marketplace through bottom navigation and presents prices in one compact offer row", () => {
-    expect(shell).toContain('href: "/marketplace"');
-    expect(shell).toContain('label: "tabs.marketplace"');
-    expect(styles).toContain("grid-template-columns: repeat(5, 1fr)");
+  it("exposes the marketplace through the shared header and presents prices in one compact offer row", () => {
+    expect(shell).toContain('href="/marketplace"');
     expect(marketplace).toContain("marketplace-card__offer");
     expect(marketplace).toContain("marketplace-card__price");
     expect(styles).toContain(".marketplace-card__offer");
