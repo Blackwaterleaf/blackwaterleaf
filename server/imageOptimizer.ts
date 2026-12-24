@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 
@@ -156,4 +156,21 @@ export async function getOrRenderVariant(
   writeMemoryVariant(variant, rendered);
   if (localRoot) await writeDiskVariant(localRoot, variant, rendered);
   return rendered;
+}
+
+/**
+ * Removes every cached variant of an original key (all widths and formats)
+ * from the disk and memory cache. Used when the original image is deleted,
+ * so no resized copy of deleted content stays available.
+ */
+export async function deleteCachedVariants(localRoot: string | undefined, key: string): Promise<void> {
+  const directory = localRoot ? path.join(path.resolve(localRoot), VARIANT_CACHE_DIR) : null;
+  for (const width of OPTIMIZABLE_WIDTHS) {
+    for (const format of OPTIMIZABLE_FORMATS) {
+      const variant = { key, width, format };
+      const name = cacheFileName(variant);
+      memoryCache.delete(name);
+      if (directory) await rm(path.join(directory, name), { force: true }).catch(() => undefined);
+    }
+  }
 }

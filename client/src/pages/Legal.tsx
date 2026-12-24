@@ -104,7 +104,7 @@ export function Datenschutz() {
         Bestätigungs- und Reset-E-Mails werden über den E-Mail-Dienst Resend (Plus Five Five, Inc., USA) versendet. Resend verarbeitet dafür deine E-Mail-Adresse und den Inhalt der E-Mail als Auftragsverarbeiter. Die Verarbeitung findet in den USA statt; abgesichert ist sie durch den Datenverarbeitungszusatz von Resend mit den EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO). Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO.
       </p>
       <p>
-        Du kannst dein Konto jederzeit unter Profil → „Konto schließen“ löschen lassen.
+        Du kannst dein Konto jederzeit unter Profil → „Konto endgültig löschen“ löschen. Dabei werden Profil, Beiträge, Kommentare, Bilder, Nachrichten und Anlagen gelöscht und alle Sitzungen auf allen Geräten beendet.
       </p>
 
       <h2>4. Cookies und lokale Speicherung</h2>
@@ -147,7 +147,7 @@ Wenn du „Mit Google anmelden“ wählst, meldest du dich über dein Google-Kon
 
       <h2>11. Speicherdauer</h2>
       <p>
-        Kontodaten werden gespeichert, solange das Konto besteht, und nach „Konto schließen“ gelöscht, soweit keine gesetzlichen Aufbewahrungspflichten entgegenstehen. [Löschfristen für Logfiles und Sicherungskopien bestätigen.]
+        Kontodaten werden gespeichert, solange das Konto besteht, und bei der Kontolöschung vollständig entfernt, soweit keine gesetzlichen Aufbewahrungspflichten entgegenstehen. Einträge im manipulationssicheren Sicherheits- und Moderationsprotokoll (z. B. Sperren, Prüfentscheidungen) bleiben ohne Name, E-Mail und Profilangaben erhalten, weil sie der Nachweispflicht dienen (Art. 17 Abs. 3 lit. b und e DSGVO). [Löschfristen für Logfiles und Sicherungskopien bestätigen.]
       </p>
 
       <h2>12. Deine Rechte</h2>

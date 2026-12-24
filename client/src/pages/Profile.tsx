@@ -203,9 +203,9 @@ export default function Profile() {
             <HabitatProfiles />
             <section className="smart-device-entry glass-panel"><div><span className="eyebrow">Deine Technik</span><h2>Smart-Werte verbinden</h2><p>Wähle ein Gerät und lege fest, welche Wasserwerte später automatisch in dein Aquarium fließen dürfen.</p></div><SmartDeviceDialog /></section>
             <section className="account-danger-zone glass-panel" aria-labelledby="account-close-title">
-              <div><span className="eyebrow">Konto</span><h2 id="account-close-title">Konto schließen</h2><p>Deine persönlichen Profildaten werden anonymisiert und der Zugang wird deaktiviert. Dieser Schritt kann nicht rückgängig gemacht werden.</p></div>
+              <div><span className="eyebrow">Konto</span><h2 id="account-close-title">Konto endgültig löschen</h2><p>Dein Konto wird vollständig gelöscht: Profil, Beiträge, Kommentare, Bilder, Nachrichten, Anlagen und Einstellungen. Du wirst auf allen Geräten abgemeldet. Dieser Schritt kann nicht rückgängig gemacht werden.</p></div>
               <label className="field"><span>Zur Bestätigung LÖSCHEN eingeben</span><input value={deleteConfirmation} onChange={event => setDeleteConfirmation(event.target.value)} autoComplete="off" /></label>
-              <button type="button" className="danger-action" disabled={deleteConfirmation !== "LÖSCHEN" || closeAccount.isPending} onClick={() => void deleteAccount()}><AlertTriangle size={16} />{closeAccount.isPending ? "Wird geschlossen …" : "Konto schließen"}</button>
+              <button type="button" className="danger-action" disabled={deleteConfirmation !== "LÖSCHEN" || closeAccount.isPending} onClick={() => void deleteAccount()}><AlertTriangle size={16} />{closeAccount.isPending ? "Wird gelöscht …" : "Konto endgültig löschen"}</button>
             </section>
           </div> : <HabitatHubCards />}
 

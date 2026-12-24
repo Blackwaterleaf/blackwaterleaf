@@ -80,7 +80,9 @@ class SDKServer {
     return new SignJWT({
       openId: payload.openId,
       appId: payload.appId,
-      name: payload.name,
+      // verifySession requires a non-empty name; accounts without a display name
+      // (Google without name, anonymised profiles) still need a valid session.
+      name: payload.name?.trim() || "Mitglied",
       provider: payload.provider ?? "manus",
     })
       .setProtectedHeader({ alg: "HS256", typ: "JWT" })
@@ -145,6 +147,12 @@ class SDKServer {
     const user = await db.getUserByOpenId(session.openId);
     if (!user) {
       throw ForbiddenError("Session user not found");
+    }
+
+    // Deleted, suspended and banned accounts end on every device immediately,
+    // regardless of when the session token was issued.
+    if (user.status !== "active") {
+      throw ForbiddenError("Account is not active");
     }
 
     if (session.provider === "local") {
