@@ -1,8 +1,48 @@
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
+import { createConnection } from "mysql2/promise";
 import { InsertUser, localCredentials, users } from "../drizzle/schema";
 
 let _db: ReturnType<typeof drizzle> | null = null;
+let readinessCache: { at: number; ok: boolean } | null = null;
+
+/**
+ * Real database reachability for /readyz. Kept separate from the drizzle pool
+ * because a process-only health check cannot detect missing credentials.
+ */
+export async function checkDatabase(timeoutMs = 3000): Promise<boolean> {
+  const now = Date.now();
+  if (readinessCache && now - readinessCache.at < (readinessCache.ok ? 10_000 : 3_000)) {
+    return readinessCache.ok;
+  }
+  const url = process.env.DATABASE_URL;
+  let ok = false;
+  if (url) {
+    let connection: Awaited<ReturnType<typeof createConnection>> | undefined;
+    let timer: NodeJS.Timeout | undefined;
+    try {
+      connection = await Promise.race([
+        createConnection({ uri: url, connectTimeout: timeoutMs }),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new Error("database readiness timeout")), timeoutMs + 500);
+        }),
+      ]);
+      const [rows] = await connection.query("SELECT 1 AS ok");
+      ok = Array.isArray(rows) && (rows[0] as { ok?: number })?.ok === 1;
+    } catch (error) {
+      console.warn(
+        "[Database] readiness check failed:",
+        error instanceof Error ? `${(error as { code?: string }).code ?? "error"} ${error.message.slice(0, 160)}` : "unknown"
+      );
+      ok = false;
+    } finally {
+      if (timer) clearTimeout(timer);
+      await connection?.end().catch(() => undefined);
+    }
+  }
+  readinessCache = { at: Date.now(), ok };
+  return ok;
+}
 
 // Lazily create the drizzle instance so local tooling can run without a DB.
 export async function getDb() {

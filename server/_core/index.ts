@@ -5,6 +5,7 @@ import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerGoogleAuthRoutes } from "../googleAuth";
 import { registerStorageProxy } from "./storageProxy";
 import { assertProductionRuntimeConfiguration } from "./env";
+import { checkDatabase } from "../db";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
@@ -30,9 +31,14 @@ async function startServer() {
   app.get("/healthz", (_req, res) =>
     res.status(200).json({ status: "ok", releaseId })
   );
-  app.get("/readyz", (_req, res) =>
-    res.status(200).json({ status: "ok", releaseId })
-  );
+  app.get("/readyz", async (_req, res) => {
+    const databaseReady = await checkDatabase();
+    res.status(databaseReady ? 200 : 503).json({
+      status: databaseReady ? "ok" : "degraded",
+      database: databaseReady ? "available" : "unavailable",
+      releaseId,
+    });
+  });
   app.use(securityHeaders);
   // 12 MB request limit allows an 8 MB image plus base64 overhead while
   // preventing the previous unrestricted 50 MB API payload surface.

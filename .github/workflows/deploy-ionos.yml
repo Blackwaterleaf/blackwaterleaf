@@ -304,7 +304,13 @@ jobs:
             proxy_check=$?
             check_http_endpoint PUBLIC https://www.blackwaterleaf.com/healthz
             public_check=$?
-            if [ "$compose_status" -eq 0 ] && [ "$app_check" -eq 0 ] && [ "$proxy_check" -eq 0 ] && [ "$public_check" -eq 0 ]; then exit 0; fi
+            if [ "$compose_status" -eq 0 ] && [ "$app_check" -eq 0 ] && [ "$proxy_check" -eq 0 ] && [ "$public_check" -eq 0 ]; then
+              ready_raw=$(curl -sS --max-time 5 -w $'\n__HTTP_STATUS__=%{http_code}' "http://127.0.0.1:8080/readyz" 2>&1)
+              printf 'READYZ_RESPONSE=%s\n' "$ready_raw"
+              if [[ "$ready_raw" == *$'\n__HTTP_STATUS__=200'* ]]; then exit 0; fi
+              echo 'READYZ FAILED: the app cannot reach the database. The release is kept, no rollback (the previous release fails the same way). Check /etc/blackwaterleaf/production.conf (BWL_DB_PASSWORD) and ionos-db-1. Manual restarts must use /usr/local/bin/bwl-compose.' >&2
+              exit 1
+            fi
             sleep 2
           done
           echo 'Healthcheck failed; rolling back' >&2
