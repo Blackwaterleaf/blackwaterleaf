@@ -5,6 +5,9 @@ import helmet from "helmet";
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 const IS_DEVELOPMENT = process.env.NODE_ENV !== "production";
 
+/** Third-party frame hosts that pages may embed. Only the OpenStreetMap map view is allowed. */
+export const ALLOWED_FRAME_SOURCES = ["https://www.openstreetmap.org"] as const;
+
 export function isSessionPayloadBoundToApp(
   payload: Record<string, unknown>,
   expectedAppId: string,
@@ -73,6 +76,7 @@ export const securityHeaders = helmet({
       connectSrc: ["'self'", "https:", ...(IS_DEVELOPMENT ? ["ws:", "wss:"] : [])],
       fontSrc: ["'self'", "https:", "data:"],
       formAction: ["'self'"],
+      frameSrc: ["'self'", ...ALLOWED_FRAME_SOURCES],
       frameAncestors: ["'none'"],
       imgSrc: ["'self'", "https:", "data:", "blob:"],
       objectSrc: ["'none'"],

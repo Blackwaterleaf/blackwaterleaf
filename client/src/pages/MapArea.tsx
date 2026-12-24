@@ -64,7 +64,7 @@ export default function MapArea() {
             <button className="secondary-action" type="button" onClick={requestLocation} disabled={status === "requesting"}>Aktualisieren</button>
           </div>
           <iframe title="OpenStreetMap mit deinem aktuellen Standort" src={embeddedMap ?? undefined} loading="lazy" />
-          <p className="map-area-privacy"><ShieldCheck size={15} /> Die Koordinaten werden nur für diese Kartenansicht im Browser verwendet und nicht an BlackWaterLeaf übertragen.</p>
+          <p className="map-area-privacy"><ShieldCheck size={15} /> Die Karte wird erst nach deinem Klick von OpenStreetMap geladen. Dabei übermittelt dein Browser deine IP-Adresse an die OpenStreetMap Foundation. Die Koordinaten werden nur für diese Kartenansicht im Browser verwendet und nicht an BlackWaterLeaf übertragen.</p>
           {statusText ? <p className="map-area-status" role="status">{statusText}</p> : null}
         </section>
       )}
