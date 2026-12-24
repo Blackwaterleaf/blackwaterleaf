@@ -11,6 +11,7 @@ const platformSource = readFileSync(resolve(root, "server/routers/platform.ts"),
 const idCssSource = readFileSync(resolve(root, "client/src/styles/identification.css"), "utf8");
 const worldCardSource = readFileSync(resolve(root, "client/src/components/WorldCard.tsx"), "utf8");
 const statePanelSource = readFileSync(resolve(root, "client/src/components/StatePanel.tsx"), "utf8");
+const homeSource = readFileSync(resolve(root, "client/src/pages/Home.tsx"), "utf8");
 
 function staticRoutes(): string[] {
   const matches = [...appSource.matchAll(/path=\{"([^"]+)"\}/g)].map(m => m[1]);
@@ -81,5 +82,11 @@ describe("production navigation and routes", () => {
   it("removes bracketed numbers and bracketed status codes from cards and state panels", () => {
     expect(worldCardSource).not.toContain("[{number}]");
     expect(statePanelSource).not.toContain("[{code}]");
+  });
+
+  it("keeps the home page partner product preview compact and links to the full marketplace", () => {
+    expect(homeSource).toContain("HOME_PARTNER_PRODUCT_LIMIT = 6");
+    expect(homeSource).toContain(".slice(0, HOME_PARTNER_PRODUCT_LIMIT)");
+    expect(homeSource).toContain("Produkte im Marktplatz ansehen");
   });
 });
