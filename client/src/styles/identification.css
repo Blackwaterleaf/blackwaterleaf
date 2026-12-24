@@ -33,9 +33,12 @@
 .identification-shell textarea {
   font: inherit;
 }
-.identification-shell button,
-.identification-shell a {
+.identification-shell button:not(.primary-action),
+.identification-shell a:not(.primary-action) {
   color: inherit;
+}
+.identification-shell .primary-action {
+  color: #08200f;
 }
 .identification-shell button:focus-visible,
 .identification-shell a:focus-visible,

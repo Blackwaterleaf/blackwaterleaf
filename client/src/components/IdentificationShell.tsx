@@ -16,11 +16,12 @@ import { Link, useLocation } from "wouter";
 import "@/styles/identification.css";
 import "@/styles/identification-motion.css";
 import "@/styles/reference-global.css";
-import { getActiveNavKey } from "@/lib/activeNavKey";
+import { getActiveNavKey, getHeaderSubtitle } from "@/lib/activeNavKey";
 
 export function IdentificationShell({ children }: PropsWithChildren) {
   const [location] = useLocation();
   const active = getActiveNavKey(location);
+  const subtitle = getHeaderSubtitle(location);
   const aiPage = active === "ai";
   const explorePage = active === "explore";
   const mapPage = active === "map";
@@ -41,9 +42,7 @@ export function IdentificationShell({ children }: PropsWithChildren) {
           </span>
           <span>
             <strong>Blackwaterleaf</strong>
-            <small>
-              KI-Assistent / Artenbestimmung{database ? " · Datenbank" : ""}
-            </small>
+            <small>{subtitle}</small>
           </span>
         </Link>
         <nav
