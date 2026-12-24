@@ -28,10 +28,15 @@ const { sdk } = await import("./_core/sdk");
 type Row = Record<string, unknown>;
 
 /** Minimal drizzle-like double that records the table names of every statement. */
-function fakeDb(options: { selects?: Record<string, Row[]> } = {}) {
+function fakeDb(options: { selects?: Record<string, Row[]>; tables?: string[] | Error } = {}) {
   const log: string[] = [];
   const selects = options.selects ?? {};
   const db = {
+    async execute() {
+      if (options.tables instanceof Error) throw options.tables;
+      if (!options.tables) return [[]];
+      return [options.tables.map(name => ({ name }))];
+    },
     select() {
       return {
         from(table: Table) {
@@ -116,6 +121,35 @@ describe("account deletion: purgeAccountData", () => {
     for (const protectedTable of ["moderation_logs", "audit_ledger_entries", "audit_ledger_heads", "partner_profiles", "partner_products", "partner_placements", "partner_authorizations"]) {
       expect(log).not.toContain(`delete:${protectedTable}`);
     }
+  });
+});
+
+describe("account deletion: production schema drift", () => {
+  it("skips tables that do not exist in the database instead of aborting the whole deletion", async () => {
+    const { db, log } = fakeDb({ tables: ["users", "community_posts", "media_assets", "local_credentials"] });
+    const result = await purgeAccountData(db, 5, false);
+    expect(result.mode).toBe("deleted");
+    expect(log).toContain("delete:community_posts");
+    expect(log).toContain("delete:local_credentials");
+    expect(log.at(-2)).toBe("delete:users");
+    expect(log).not.toContain("delete:species_identification_feedback");
+    expect(log).not.toContain("delete:smart_device_measurements");
+  });
+
+  it("falls back to the full table list when the table list cannot be read", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { db, log } = fakeDb({ tables: new Error("information_schema unavailable") });
+    await purgeAccountData(db, 5, false);
+    expect(log).toContain("delete:species_identification_feedback");
+    expect(log).toContain("delete:users");
+    warn.mockRestore();
+  });
+
+  it("ignores record tables that do not exist yet", async () => {
+    const existingOnlyUsers = fakeDb({ tables: ["users"], selects: { moderation_logs: [{ id: 1 }] } });
+    expect(await hasAccountRecords(existingOnlyUsers.db, 1)).toBe(false);
+    const withPartner = fakeDb({ tables: ["users", "partner_profiles"], selects: { partner_profiles: [{ id: 2 }] } });
+    expect(await hasAccountRecords(withPartner.db, 1)).toBe(true);
   });
 });
 
