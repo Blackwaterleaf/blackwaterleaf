@@ -1,4 +1,4 @@
-import { eq, inArray, or, type SQL } from "drizzle-orm";
+import { eq, inArray, or, sql, type SQL } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import {
   assistantUsage,
@@ -59,8 +59,43 @@ const RECORD_TABLES = [
   { table: partnerAuthorizations, column: partnerAuthorizations.confirmedByUserId },
 ] as const;
 
+/**
+ * Names of the tables that actually exist in the connected database. Production
+ * databases can lag behind the Drizzle schema (a migration was never applied);
+ * deleting from a missing table would abort the whole transaction. Returns null
+ * if the lookup itself fails, so callers fall back to the full schema list.
+ */
+export async function listExistingTables(db: AccountDatabase): Promise<Set<string> | null> {
+  try {
+    const result = (await db.execute(
+      sql`SELECT TABLE_NAME AS name FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()`,
+    )) as unknown;
+    const rows: Array<Record<string, unknown>> = Array.isArray(result) ? (result[0] as Array<Record<string, unknown>>) ?? [] : [];
+    const names = rows.map(row => String(row.name ?? row.TABLE_NAME ?? "")).filter(Boolean);
+    if (names.length === 0) return null;
+    return new Set(names.map(name => name.toLowerCase()));
+  } catch (error) {
+    console.warn("[AccountDeletion] could not list tables", String((error as Error)?.message ?? error));
+    return null;
+  }
+}
+
+/** Physical table name as registered by Drizzle (mysqlTable's first argument). */
+function drizzleTableName(table: unknown): string | null {
+  const name = (table as { [key: symbol]: unknown })[Symbol.for("drizzle:Name")];
+  return typeof name === "string" ? name : null;
+}
+
+function tableExists(existing: Set<string> | null, table: unknown): boolean {
+  if (!existing) return true;
+  const name = drizzleTableName(table);
+  return name === null || existing.has(name.toLowerCase());
+}
+
 export async function hasAccountRecords(db: AccountDatabase, userId: number): Promise<boolean> {
+  const existing = await listExistingTables(db);
   for (const { table, column } of RECORD_TABLES) {
+    if (!tableExists(existing, table)) continue;
     const rows = await db.select({ id: table.id }).from(table).where(eq(column, userId)).limit(1);
     if (rows.length > 0) return true;
   }
@@ -107,42 +142,50 @@ export async function purgeAccountData(
     ...(account?.avatarStorageKey ? [account.avatarStorageKey] : []),
   ].filter((key): key is string => Boolean(key));
 
+  const existing = await listExistingTables(db);
+  const skipped: string[] = [];
   await db.transaction(async tx => {
-    await tx.delete(speciesIdentificationFeedback).where(
-      orUndefined(eq(speciesIdentificationFeedback.userId, userId), inList(speciesIdentificationFeedback.usageId, ownUsageIds))!,
-    );
-    await tx.delete(assistantUsage).where(eq(assistantUsage.userId, userId));
+    const del = async (table: Parameters<typeof tx.delete>[0], where: SQL | undefined) => {
+      if (!where) return;
+      const name = drizzleTableName(table);
+      if (existing && name && !existing.has(name.toLowerCase())) {
+        skipped.push(name);
+        return;
+      }
+      await tx.delete(table as never).where(where as never);
+    };
+    await del(speciesIdentificationFeedback, orUndefined(eq(speciesIdentificationFeedback.userId, userId), inList(speciesIdentificationFeedback.usageId, ownUsageIds))!);
+    await del(assistantUsage, eq(assistantUsage.userId, userId));
 
-    await tx.delete(directMessages).where(
-      orUndefined(eq(directMessages.senderId, userId), inList(directMessages.conversationId, ownConversationIds))!,
-    );
-    await tx.delete(directConversations).where(inList(directConversations.id, ownConversationIds)!);
-    await tx.delete(notifications).where(or(eq(notifications.recipientId, userId), eq(notifications.actorId, userId)));
-    await tx.delete(notificationPreferences).where(eq(notificationPreferences.userId, userId));
-    await tx.delete(userBlocks).where(or(eq(userBlocks.blockerId, userId), eq(userBlocks.blockedId, userId)));
+    await del(directMessages, orUndefined(eq(directMessages.senderId, userId), inList(directMessages.conversationId, ownConversationIds))!);
+    await del(directConversations, inList(directConversations.id, ownConversationIds)!);
+    await del(notifications, or(eq(notifications.recipientId, userId), eq(notifications.actorId, userId)));
+    await del(notificationPreferences, eq(notificationPreferences.userId, userId));
+    await del(userBlocks, or(eq(userBlocks.blockerId, userId), eq(userBlocks.blockedId, userId)));
 
-    await tx.delete(postLikes).where(orUndefined(eq(postLikes.userId, userId), inList(postLikes.postId, ownPostIds))!);
-    await tx.delete(postComments).where(orUndefined(eq(postComments.userId, userId), inList(postComments.postId, ownPostIds))!);
-    await tx.delete(mediaAssets).where(orUndefined(eq(mediaAssets.userId, userId), inList(mediaAssets.postId, ownPostIds))!);
-    await tx.delete(communityPosts).where(eq(communityPosts.userId, userId));
-    await tx.delete(observations).where(eq(observations.userId, userId));
+    await del(postLikes, orUndefined(eq(postLikes.userId, userId), inList(postLikes.postId, ownPostIds))!);
+    await del(postComments, orUndefined(eq(postComments.userId, userId), inList(postComments.postId, ownPostIds))!);
+    await del(mediaAssets, orUndefined(eq(mediaAssets.userId, userId), inList(mediaAssets.postId, ownPostIds))!);
+    await del(communityPosts, eq(communityPosts.userId, userId));
+    await del(observations, eq(observations.userId, userId));
 
-    await tx.delete(xpEvents).where(eq(xpEvents.userId, userId));
-    await tx.delete(smartDeviceMeasurements).where(eq(smartDeviceMeasurements.userId, userId));
-    await tx.delete(smartDeviceConnections).where(eq(smartDeviceConnections.userId, userId));
-    await tx.delete(privateHabitats).where(eq(privateHabitats.userId, userId));
+    await del(xpEvents, eq(xpEvents.userId, userId));
+    await del(smartDeviceMeasurements, eq(smartDeviceMeasurements.userId, userId));
+    await del(smartDeviceConnections, eq(smartDeviceConnections.userId, userId));
+    await del(privateHabitats, eq(privateHabitats.userId, userId));
 
-    await tx.delete(userConsents).where(eq(userConsents.userId, userId));
-    await tx.delete(userConsentCurrent).where(eq(userConsentCurrent.userId, userId));
-    await tx.delete(userConsentEvents).where(eq(userConsentEvents.userId, userId));
-    await tx.delete(localAuthTokens).where(eq(localAuthTokens.userId, userId));
-    await tx.delete(localCredentials).where(eq(localCredentials.userId, userId));
+    await del(userConsents, eq(userConsents.userId, userId));
+    await del(userConsentCurrent, eq(userConsentCurrent.userId, userId));
+    await del(userConsentEvents, eq(userConsentEvents.userId, userId));
+    await del(localAuthTokens, eq(localAuthTokens.userId, userId));
+    await del(localCredentials, eq(localCredentials.userId, userId));
 
     if (!keepAccountRow) {
-      await tx.delete(users).where(eq(users.id, userId));
+      await del(users, eq(users.id, userId));
     }
   });
 
+  if (skipped.length > 0) console.warn("[AccountDeletion] tables missing in database, skipped", skipped);
   return { mode: keepAccountRow ? "anonymized" : "deleted", storageKeys };
 }
 

@@ -140,9 +140,18 @@ export const profileRouter = router({
       }
       // Team members and partner contacts keep an empty, anonymized account row
       // because their moderation/audit/partner records must stay intact.
-      const keepAccountRow = await hasAccountRecords(db, userId);
-      const result = await purgeAccountData(db, userId, keepAccountRow);
-      if (keepAccountRow) await anonymizeAccountRow(db, userId);
+      let keepAccountRow: boolean;
+      let result: Awaited<ReturnType<typeof purgeAccountData>>;
+      try {
+        keepAccountRow = await hasAccountRecords(db, userId);
+        result = await purgeAccountData(db, userId, keepAccountRow);
+        if (keepAccountRow) await anonymizeAccountRow(db, userId);
+      } catch (error) {
+        // Drizzle hides the database message behind "Failed query"; log the cause (no personal data).
+        const cause = (error as { cause?: unknown })?.cause;
+        console.error("[AccountDeletion] purge failed", String((cause as Error)?.message ?? cause ?? error).slice(0, 300));
+        throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "account_deletion_failed" });
+      }
       for (const key of result.storageKeys) await storageDelete(key);
       ctx.res.clearCookie(COOKIE_NAME, { ...getSessionCookieOptions(ctx.req), maxAge: -1 });
       return { success: true, mode: result.mode } as const;
