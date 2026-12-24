@@ -19,24 +19,28 @@ const REALMS = {
 
 function newClientId() { return globalThis.crypto?.randomUUID?.() ?? `bwl-${Date.now()}-${Math.random().toString(36).slice(2)}`; }
 
-function actionsFor(realm: keyof typeof REALMS): ReferenceAction[] {
+const AI_DOWN_STATUS = "KI gerade nicht verfügbar";
+
+function actionsFor(realm: keyof typeof REALMS, aiDown = false): ReferenceAction[] {
+  const aiStatus = (action: ReferenceAction): ReferenceAction =>
+    aiDown && action.href === "/assistant" ? { ...action, unavailable: true, status: AI_DOWN_STATUS } : action;
   if (realm === "botany") return [
     { title: "Meine Pflanzen", note: "Private Sammlung öffnen", icon: LibraryBig, image: WORLD_ASSETS.botany, href: "/profile#habitats" },
     { title: "Pflanze hinzufügen", note: "Anlage privat anlegen", icon: Plus, image: REFERENCE_ASSETS.botany, href: "/profile#habitats" },
-    { title: "Pflanze bestimmen", note: "Bildbestimmung wird vorbereitet", icon: Leaf, image: REFERENCE_ASSETS.ai, unavailable: true },
+    aiStatus({ title: "Pflanze bestimmen", note: "Pflanzen oder Tiere per Foto bestimmen", icon: Leaf, image: REFERENCE_ASSETS.ai, href: "/assistant" }),
     { title: "Pflegewissen", note: "Quellenwissen öffnen", icon: BookOpen, image: WORLD_ASSETS.terrarium, href: "/knowledge" },
   ];
   if (realm === "aquarium") return [
     { title: "Meine Aquarien", note: "Becken privat verwalten", icon: Fish, image: WORLD_ASSETS.aquarium, href: "/profile#habitats" },
     { title: "Aquarium hinzufügen", note: "Neues Becken anlegen", icon: Plus, image: REFERENCE_ASSETS.aquarium, href: "/profile#habitats" },
     { title: "Wasserwerte", note: "Private Messwerte öffnen", icon: LibraryBig, image: REFERENCE_ASSETS.aquarium, href: "/profile#habitats" },
-    { title: "KI zur Aquaristik", note: "Allgemeine Frage stellen", icon: Bot, image: REFERENCE_ASSETS.ai, href: "/assistant" },
+    aiStatus({ title: "KI zur Aquaristik", note: "Foto bestimmen oder Frage stellen", icon: Bot, image: REFERENCE_ASSETS.ai, href: "/assistant" }),
   ];
   return [
     { title: "Terrarium fotografieren", note: "Foto sicher auswählen", icon: Camera, image: WORLD_ASSETS.terrarium, href: "/flow/foto?realm=terrarium" },
     { title: "Terrarium entdecken", note: "Naturwelten öffnen", icon: Sprout, image: REFERENCE_ASSETS.terrarium, href: "/explore" },
     { title: "Wissen", note: "Quellenwissen öffnen", icon: BookOpen, image: WORLD_ASSETS.botany, href: "/knowledge" },
-    { title: "KI fragen", note: "Allgemeine Frage stellen", icon: Bot, image: REFERENCE_ASSETS.ai, href: "/assistant" },
+    aiStatus({ title: "KI fragen", note: "Foto bestimmen oder Frage stellen", icon: Bot, image: REFERENCE_ASSETS.ai, href: "/assistant" }),
   ];
 }
 
@@ -49,6 +53,8 @@ export default function Realm() {
   const utils = trpc.useUtils();
   const observations = trpc.observations.mine.useQuery({ realm: realm.api }, { enabled: auth.isAuthenticated, retry: false });
   const consents = trpc.profile.consents.useQuery(undefined, { enabled: auth.isAuthenticated, retry: false });
+  const platform = trpc.platform.availability.useQuery(undefined, { staleTime: 60_000 });
+  const aiDown = platform.data ? platform.data.aiAssistant !== "available" : false;
   const createObservation = trpc.observations.create.useMutation();
   const updateObservation = trpc.observations.update.useMutation();
   const uploadImage = trpc.observations.uploadImage.useMutation();
@@ -84,7 +90,7 @@ export default function Realm() {
   return (
     <div className={`reference-page reference-page--${realm.tone}`}>
       <ReferenceHero tone={realm.tone} image={realm.image} eyebrow={realm.eyebrow} title={realm.title} subtitle={realm.subtitle} icon={realm.icon} />
-      <ReferenceActionGrid tone={realm.tone} actions={actionsFor(realmKey)} heading={locale === "de" ? realmKey === "botany" ? "Meine Botanik" : realmKey === "aquarium" ? "Mein Aquarium" : "Mein Terrarium" : realmKey === "botany" ? "My botany" : realmKey === "aquarium" ? "My aquarium" : "My terrarium"} />
+      <ReferenceActionGrid tone={realm.tone} actions={actionsFor(realmKey, aiDown)} heading={locale === "de" ? realmKey === "botany" ? "Meine Botanik" : realmKey === "aquarium" ? "Mein Aquarium" : "Mein Terrarium" : realmKey === "botany" ? "My botany" : realmKey === "aquarium" ? "My aquarium" : "My terrarium"} />
       {!auth.isAuthenticated ? <ReferenceEmptyState tone={realm.tone} code="AUTH / REQUIRED" title={t("realm.signedOut")} body={t("home.truth.body")} action={<button type="button" className="primary-action" onClick={startLogin}><ShieldCheck size={16} />{t("common.signIn")}</button>} /> : (
         <form id="capture" className="observation-form glass-panel reference-after-actions" onSubmit={submitObservation}>
           <div className="form-heading"><div><span className="eyebrow">{locale === "de" ? "Private Sammlung" : "Private collection"}</span><h2>{locale === "de" ? "Beobachtung erfassen" : "Capture observation"}</h2></div></div>

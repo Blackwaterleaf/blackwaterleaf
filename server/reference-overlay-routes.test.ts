@@ -82,4 +82,39 @@ describe("reference-overlay routes", () => {
       false
     );
   });
+
+  it("routes every AI card to the real identification page instead of a hardcoded placeholder", () => {
+    expect(page("FlowDestination.tsx")).toContain('href: "/assistant"');
+    expect(page("Realm.tsx")).toContain('href: "/assistant"');
+    expect(page("FlowDestination.tsx")).not.toContain(
+      'Bildbestimmung wird vorbereitet'
+    );
+    expect(page("Realm.tsx")).not.toContain(
+      'Bildbestimmung wird vorbereitet'
+    );
+    for (const source of [overlay, speciesView, page("FlowDestination.tsx"), page("Realm.tsx")]) {
+      expect(source).not.toContain("KI kommt noch");
+    }
+    expect(overlay).toContain('action.status ?? "Demnächst"');
+    expect(page("FlowDestination.tsx")).toContain('aiAssistant !== "available"');
+  });
+
+  it("ships an idempotent guarded migration for the assistant quota and feedback tables", () => {
+    const script = readFileSync(
+      resolve(root, "scripts/db/apply-0016-species-identification.sh"),
+      "utf8"
+    );
+    for (const token of [
+      "operation",
+      "requestStatus",
+      "quotaDay",
+      "quotaSlot",
+      "species_identification_feedback",
+      "assistant_usage_user_day_slot_unique",
+      "2174a1f0163b8c8d537d18d415f159be79f7a77fc1aa2aa874671356ddb72c89",
+    ])
+      expect(script).toContain(token);
+    expect(script).toContain("has_column");
+    expect(script).toContain("has_table");
+  });
 });
