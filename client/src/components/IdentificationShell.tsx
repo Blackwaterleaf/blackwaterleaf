@@ -13,9 +13,6 @@ import {
   UsersRound,
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
-import "@/styles/identification.css";
-import "@/styles/identification-motion.css";
-import "@/styles/reference-global.css";
 import { getActiveNavKey, getHeaderSubtitle } from "@/lib/activeNavKey";
 
 export function IdentificationShell({ children }: PropsWithChildren) {
