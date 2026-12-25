@@ -15,6 +15,7 @@ import { useI18n } from "@/i18n";
 import { readImageAsBase64 } from "@/lib/files";
 import { REFERENCE_ASSETS, WORLD_ASSETS } from "@/lib/worlds";
 import { trpc } from "@/lib/trpc";
+import NotFound from "@/pages/NotFound";
 import {
   BookOpen,
   Bot,
@@ -200,9 +201,9 @@ function actionsFor(realm: RealmKey, aiDown = false): ReferenceAction[] {
 
 export default function Realm() {
   const params = useParams<{ realm: string }>();
-  const realmKey = (
-    params.realm in REALMS ? params.realm : "botany"
-  ) as RealmKey;
+  const invalidRealm = !params.realm || !(params.realm in REALMS);
+  if (invalidRealm) return <NotFound />;
+  const realmKey = params.realm as RealmKey;
   return <RealmContent key={realmKey} realmKey={realmKey} />;
 }
 
