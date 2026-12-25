@@ -76,7 +76,7 @@ if [ -z "$EMAIL" ] || [ -z "$PASSWORD" ]; then
 else
   say "3) LOGIN (QA-Konto)"
   BODY_JSON=$(EMAIL="$EMAIL" PASSWORD="$PASSWORD" python3 -c 'import json,os;print(json.dumps({"json":{"email":os.environ["EMAIL"],"password":os.environ["PASSWORD"]}}))')
-  L=$(trpc_post localAuth.login "$BODY_JSON"); split_http "$L"
+  L=$(trpc_post auth.login "$BODY_JSON"); split_http "$L"
   unset BODY_JSON
   [ "$CODE" = "200" ] && ok "Login [$CODE]" || bad "Login [$CODE] $(echo "$BODY" | clip)"
 
@@ -93,6 +93,8 @@ else
 import sys,json
 try:
     d=json.load(sys.stdin)
+    if "error" in d:
+        print("Fehler: %s" % d["error"]["json"]["message"]); raise SystemExit
     r=d["result"]["data"]["json"]
     t=r.get("answer") or r.get("content") or r.get("text") or ""
     print("chars=%d | %s" % (len(t), t[:200].replace("\n"," ")))
@@ -118,6 +120,8 @@ print(base64.b64encode(png).decode())')
 import sys,json
 try:
     d=json.load(sys.stdin)
+    if "error" in d:
+        print("Fehler: %s" % d["error"]["json"]["message"]); raise SystemExit
     r=d["result"]["data"]["json"]
     t=r.get("answer") or r.get("content") or r.get("text") or ""
     print("chars=%d | %s" % (len(t), t[:200].replace("\n"," ")))
