@@ -4,9 +4,10 @@ import { startLogin } from "@/const";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { readImageAsBase64 } from "@/lib/files";
 import { trpc } from "@/lib/trpc";
-import { Activity, BadgeCheck, EyeOff, ImagePlus, LayoutDashboard, Megaphone, Plus, Shield, ShieldAlert, UsersRound } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { ImagePlus, LayoutDashboard, Megaphone, Plus, Shield, ShieldAlert, UsersRound } from "lucide-react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { useLocation } from "wouter";
+import "@/styles/admin-focused.css";
 
 const menuItems: DashboardMenuItem[] = [
   { icon: LayoutDashboard, label: "Übersicht", path: "/admin" },
@@ -29,11 +30,12 @@ export default function AdminDashboard() {
   if (!isStaff) return <StatePanel code="ADMIN/FORBIDDEN" state="locked" title="Keine Teamberechtigung" body="Diese Route ist serverseitig für aktive Moderations- und Adminrollen geschützt." />;
 
   const section = location.split("/")[2] ?? "overview";
+  const sectionTitle = section === "moderation" ? "Moderation" : section === "accounts" ? "Konten" : section === "partners" ? "Partner" : "Verwaltung";
   return (
-    <DashboardLayout menuItems={auth.user?.role === "admin" ? menuItems : menuItems.slice(0, 2)} title="BlackWaterLeaf Admin">
+    <DashboardLayout menuItems={auth.user?.role === "admin" ? menuItems : menuItems.slice(0, 2)} title={sectionTitle}>
       <div className="admin-console">
         <header className="admin-console__header">
-          <div><p className="eyebrow">Server-verifiziert · {roleLabel(auth.user!.role)}</p><h1>Kontrollzentrum</h1><p>Nur echte, serverseitig freigegebene Inhalte und Konten werden angezeigt.</p></div>
+          <div><p className="eyebrow">BlackWaterLeaf</p><h1>{sectionTitle}</h1></div>
           <button className="secondary-action" type="button" onClick={() => setLocation("/profile")}><Shield size={16} />Zum Profil</button>
         </header>
         {section === "moderation" ? <ModerationPanel /> : section === "accounts" ? <AccountsPanel /> : section === "partners" ? <PartnersPanel /> : <OverviewPanel onOpenModeration={() => setLocation("/admin/moderation")} onOpenAccounts={() => setLocation("/admin/accounts")} onOpenPartners={() => setLocation("/admin/partners")} />}
@@ -43,57 +45,48 @@ export default function AdminDashboard() {
 }
 
 function OverviewPanel({ onOpenModeration, onOpenAccounts, onOpenPartners }: { onOpenModeration: () => void; onOpenAccounts: () => void; onOpenPartners: () => void }) {
-  const overview = trpc.admin.overview.useQuery();
-  const audit = trpc.admin.auditTrail.useQuery();
-  if (overview.isLoading || audit.isLoading) return <StatePanel code="ADMIN/SYNC" state="loading" title="Echte Statusdaten werden geladen" body="Es werden keine Kennzahlen simuliert." />;
-  if (overview.isError || audit.isError || !overview.data || !audit.data) return <StatePanel code="ADMIN/ERROR" state="error" title="Kontrollzentrum nicht verfügbar" body="Die serverseitigen Statusdaten konnten nicht verifiziert werden." />;
-  return <>
-    <section className="admin-metrics">
-      <Metric icon={<UsersRound />} label="Konten" value={overview.data.accounts} />
-      <Metric icon={<BadgeCheck />} label="Aktiv" value={overview.data.activeAccounts} />
-      <Metric icon={<Activity />} label="Öffentliche Beiträge" value={overview.data.publicPosts} />
-      <Metric icon={<EyeOff />} label="Ausgeblendet" value={overview.data.hiddenPosts} />
-    </section>
-    <section className="admin-grid">
-      <section className="admin-panel"><p className="eyebrow">Moderation</p><h2>Öffentliche Inhalte</h2><p>Nur veröffentlichte, öffentliche Community-Beiträge sind für Moderation sichtbar. Private Entwürfe werden nicht angezeigt.</p><button className="primary-action" type="button" onClick={onOpenModeration}>Moderation öffnen</button></section>
-      <section className="admin-panel"><p className="eyebrow">Konten</p><h2>Rollen & Status</h2><p>Aktive Admins können reale Kontorollen und Kontostatus ändern. Jede Änderung wird revisionssicher protokolliert.</p><button className="primary-action" type="button" onClick={onOpenAccounts}>Konten öffnen</button></section>
-      <section className="admin-panel"><p className="eyebrow">Partner</p><h2>Werbeplätze</h2><p>Nur reale, autorisierte und ausdrücklich aktivierte Partner erscheinen sichtbar als Werbung auf der Startseite.</p><button className="primary-action" type="button" onClick={onOpenPartners}>Partner öffnen</button></section>
-    </section>
-    <section className="admin-panel"><p className="eyebrow">Protokoll</p><h2>Letzte nachvollziehbare Aktionen</h2>{audit.data.length === 0 ? <p>Es liegen noch keine signierten Verwaltungsaktionen vor.</p> : <ul className="audit-list">{audit.data.map(entry => <li key={entry.id}><span>{entry.action}</span><small>{entry.targetType} #{entry.targetId} · {new Date(entry.createdAt).toLocaleString("de-DE")}</small></li>)}</ul>}</section>
-  </>;
+  const auth = useAuth();
+  return <section className="admin-grid">
+    <section className="admin-panel"><h2>Moderation</h2><button className="primary-action" type="button" onClick={onOpenModeration}>Moderation öffnen</button></section>
+    {auth.user?.role === "admin" ? <>
+      <section className="admin-panel"><h2>Konten</h2><button className="primary-action" type="button" onClick={onOpenAccounts}>Konten öffnen</button></section>
+      <section className="admin-panel"><h2>Partner</h2><button className="primary-action" type="button" onClick={onOpenPartners}>Partner öffnen</button></section>
+    </> : null}
+  </section>;
 }
 
 function ModerationPanel() {
   const utils = trpc.useUtils();
-  const posts = trpc.admin.publicPosts.useQuery();
+  const posts = trpc.admin.publicPosts.useQuery(undefined, { refetchOnWindowFocus: false });
   const moderate = trpc.admin.setPublicPostStatus.useMutation({ onSuccess: () => void utils.admin.publicPosts.invalidate() });
   if (posts.isLoading) return <StatePanel code="MODERATION/LOAD" state="loading" title="Öffentliche Inhalte werden geladen" body="Private oder nicht veröffentlichte Inhalte bleiben unsichtbar." />;
   if (posts.isError || !posts.data) return <StatePanel code="MODERATION/ERROR" state="error" title="Moderation nicht verfügbar" body="Die serverseitige Inhaltsabfrage ist fehlgeschlagen." />;
   if (posts.data.length === 0) return <StatePanel code="MODERATION/EMPTY" title="Keine öffentlichen Beiträge" body="Es gibt aktuell keine real veröffentlichten Community-Beiträge zur Moderation." />;
-  return <section className="admin-panel"><p className="eyebrow">Öffentliche Inhalte</p><h2>Moderationswarteschlange</h2><div className="admin-list">{posts.data.map(post => <article key={post.id} className="admin-row"><div><strong>#{post.id} · {post.realm ?? "ohne Bereich"}</strong><p>{post.content}</p><small>{new Date(post.createdAt).toLocaleString("de-DE")}</small></div><div className="admin-row__actions"><button className="secondary-action" disabled={moderate.isPending} onClick={() => { if (window.confirm("Diesen öffentlichen Beitrag ausblenden?")) void moderate.mutateAsync({ id: post.id, status: "hidden" }); }}>Ausblenden</button><button className="secondary-action danger-action" disabled={moderate.isPending} onClick={() => { if (window.confirm("Diesen öffentlichen Beitrag entfernen?")) void moderate.mutateAsync({ id: post.id, status: "removed" }); }}>Entfernen</button></div></article>)}</div></section>;
+  return <section className="admin-panel"><p className="eyebrow">Öffentliche Inhalte</p><h2>Moderationswarteschlange</h2><PagedAdminList items={posts.data} render={post => <article key={post.id} className="admin-row"><div><strong>{post.realm ?? "Community-Beitrag"}</strong><p>{post.content}</p></div><div className="admin-row__actions"><button className="secondary-action" disabled={moderate.isPending} onClick={() => { if (window.confirm("Diesen öffentlichen Beitrag ausblenden?")) void moderate.mutateAsync({ id: post.id, status: "hidden" }); }}>Ausblenden</button><button className="secondary-action danger-action" disabled={moderate.isPending} onClick={() => { if (window.confirm("Diesen öffentlichen Beitrag entfernen?")) void moderate.mutateAsync({ id: post.id, status: "removed" }); }}>Entfernen</button></div></article>}/></section>;
 }
 
 function AccountsPanel() {
   const auth = useAuth();
   const utils = trpc.useUtils();
-  const accounts = trpc.admin.accounts.useQuery(undefined, { enabled: auth.user?.role === "admin" });
+  const accounts = trpc.admin.accounts.useQuery(undefined, { enabled: auth.user?.role === "admin", refetchOnWindowFocus: false });
   const setStatus = trpc.admin.setAccountStatus.useMutation({ onSuccess: () => void utils.admin.accounts.invalidate() });
   const setRole = trpc.admin.setAccountRole.useMutation({ onSuccess: () => void utils.admin.accounts.invalidate() });
   if (auth.user?.role !== "admin") return <StatePanel code="ACCOUNTS/ADMIN_ONLY" state="locked" title="Adminrolle erforderlich" body="Moderatoren erhalten keinen Zugriff auf Rollen, E-Mail-Adressen oder Kontostatus anderer Personen." />;
   if (accounts.isLoading) return <StatePanel code="ACCOUNTS/LOAD" state="loading" title="Konten werden geladen" body="Die serverseitig freigegebene Kontoliste wird geladen." />;
   if (accounts.isError || !accounts.data) return <StatePanel code="ACCOUNTS/ERROR" state="error" title="Konten nicht verfügbar" body="Die geschützte Kontenabfrage ist fehlgeschlagen." />;
-  return <section className="admin-panel"><p className="eyebrow">Nur für Admins</p><h2>Reale Konten</h2><div className="admin-list">{accounts.data.map(account => <article key={account.id} className="admin-row"><div><strong>{account.name ?? account.username ?? `Konto #${account.id}`}</strong><p>{account.email ?? "Keine E-Mail verfügbar"}</p><small>{roleLabel(account.role)} · {account.status.toUpperCase()} · zuletzt {new Date(account.lastSignedIn).toLocaleString("de-DE")}</small></div><div className="admin-row__actions"><select aria-label={`Rolle für Konto ${account.id}`} value={account.role} disabled={account.id === auth.user?.id || setRole.isPending} onChange={event => { if (window.confirm("Die Kontorolle wirklich ändern?")) void setRole.mutateAsync({ id: account.id, role: event.target.value as "user" | "moderator" | "admin" }); }}><option value="user">Nutzer</option><option value="moderator">Moderator</option><option value="admin">Admin</option></select><select aria-label={`Status für Konto ${account.id}`} value={account.status} disabled={account.id === auth.user?.id || setStatus.isPending} onChange={event => { if (window.confirm("Den Kontostatus wirklich ändern?")) void setStatus.mutateAsync({ id: account.id, status: event.target.value as "active" | "suspended" | "banned" }); }}><option value="active">Aktiv</option><option value="suspended">Pausiert</option><option value="banned">Gesperrt</option></select></div></article>)}</div></section>;
+  return <section className="admin-panel"><p className="eyebrow">Nur für Admins</p><h2>Reale Konten</h2><PagedAdminList items={accounts.data} render={account => <article key={account.id} className="admin-row"><div><strong>{account.name ?? account.username ?? `Konto #${account.id}`}</strong><p>{account.email ?? "Keine E-Mail verfügbar"}</p><small>{roleLabel(account.role)} · {account.status.toUpperCase()}</small></div><div className="admin-row__actions"><select aria-label={`Rolle für Konto ${account.id}`} value={account.role} disabled={account.id === auth.user?.id || setRole.isPending} onChange={event => { if (window.confirm("Die Kontorolle wirklich ändern?")) void setRole.mutateAsync({ id: account.id, role: event.target.value as "user" | "moderator" | "admin" }); }}><option value="user">Nutzer</option><option value="moderator">Moderator</option><option value="admin">Admin</option></select><select aria-label={`Status für Konto ${account.id}`} value={account.status} disabled={account.id === auth.user?.id || setStatus.isPending} onChange={event => { if (window.confirm("Den Kontostatus wirklich ändern?")) void setStatus.mutateAsync({ id: account.id, status: event.target.value as "active" | "suspended" | "banned" }); }}><option value="active">Aktiv</option><option value="suspended">Pausiert</option><option value="banned">Gesperrt</option></select></div></article>}/></section>;
 }
 
 function PartnersPanel() {
   const auth = useAuth();
   const utils = trpc.useUtils();
-  const partners = trpc.partners.list.useQuery(undefined, { enabled: auth.user?.role === "admin" });
+  const partners = trpc.partners.list.useQuery(undefined, { enabled: auth.user?.role === "admin", refetchOnWindowFocus: false });
   const create = trpc.partners.create.useMutation({ onSuccess: () => void utils.partners.list.invalidate() });
   const setPartnerStatus = trpc.partners.setPartnerStatus.useMutation({ onSuccess: () => { void utils.partners.list.invalidate(); void utils.partners.homepage.invalidate(); } });
   const setPlacement = trpc.partners.setHomepagePlacement.useMutation({ onSuccess: () => { void utils.partners.list.invalidate(); void utils.partners.homepage.invalidate(); } });
   const setAuthorization = trpc.partners.setAuthorization.useMutation({ onSuccess: () => { void utils.partners.list.invalidate(); void utils.partners.homepage.invalidate(); } });
   const [form, setForm] = useState({ displayName: "", partyType: "company" as "person" | "company", destinationUrl: "", disclosureLabel: "Werbung", authorizationConfirmed: false });
+  const [openPartnerId, setOpenPartnerId] = useState<number | null>(null);
   const [windows, setWindows] = useState<Record<number, { startsAt: string; endsAt: string }>>({});
   const [status, setStatus] = useState<string | null>(null);
 
@@ -125,17 +118,17 @@ function PartnersPanel() {
       <button className="primary-action" type="submit" disabled={create.isPending || !form.authorizationConfirmed}><Plus size={16} />Entwurf anlegen</button>
       {status ? <p className="form-status" role="status">{status}</p> : null}
     </form>
-    <section className="admin-panel"><p className="eyebrow">Freigabe & Sichtbarkeit</p><h2>Reale Partnerprofile</h2>{partners.data.length === 0 ? <p>Es existieren noch keine real angelegten Partnerprofile. Auf der Startseite wird deshalb keine Werbung dargestellt.</p> : <div className="admin-list">{partners.data.map(partner => {
+    <section className="admin-panel"><p className="eyebrow">Freigabe & Sichtbarkeit</p><h2>Reale Partnerprofile</h2>{partners.data.length === 0 ? <p>Es existieren noch keine real angelegten Partnerprofile. Auf der Startseite wird deshalb keine Werbung dargestellt.</p> : <PagedAdminList items={partners.data} render={partner => {
       const windowState = windows[partner.id] ?? { startsAt: toDateTimeInput(partner.startsAt), endsAt: toDateTimeInput(partner.endsAt) };
       const authorizationLabel = partner.authorizationState === "granted" ? "BESTÄTIGT" : partner.authorizationState === "revoked" ? "WIDERRUFEN" : "FEHLT";
-      return <article className="admin-row partner-admin-row" key={partner.id}><div><strong>{partner.displayName}</strong><p>{partner.partyType === "company" ? "Firma" : "Privatperson"} · Kennzeichnung: {partner.disclosureLabel}</p><small>Profil: {partner.partnerStatus.toUpperCase()} · Startseite: {(partner.placementStatus ?? "draft").toUpperCase()} · Freigabe: {authorizationLabel}</small></div><div className="partner-row-actions"><div className="admin-row__actions"><select aria-label={`Partnerstatus ${partner.displayName}`} value={partner.partnerStatus} disabled={setPartnerStatus.isPending} onChange={event => { if (window.confirm("Partnerstatus wirklich ändern?")) void setPartnerStatus.mutateAsync({ partnerId: partner.id, status: event.target.value as "draft" | "approved" | "paused" | "removed" }); }}><option value="draft">Entwurf</option><option value="approved">Genehmigt</option><option value="paused">Pausiert</option><option value="removed">Entfernt</option></select><select aria-label={`Startseitenplatzierung ${partner.displayName}`} value={partner.placementStatus ?? "draft"} disabled={setPlacement.isPending} onChange={event => { if (window.confirm("Startseitenplatzierung wirklich ändern?")) void setPlacement.mutateAsync({ partnerId: partner.id, status: event.target.value as "draft" | "active" | "paused" | "expired" | "removed" }); }}><option value="draft">Startseite: Entwurf</option><option value="active">Startseite: Aktiv</option><option value="paused">Startseite: Pausiert</option><option value="expired">Startseite: Abgelaufen</option><option value="removed">Startseite: Entfernt</option></select></div><div className="partner-window"><label><span>Start (optional)</span><input type="datetime-local" value={windowState.startsAt} onChange={event => setWindows(current => ({ ...current, [partner.id]: { ...windowState, startsAt: event.target.value } }))} /></label><label><span>Ende (optional)</span><input type="datetime-local" value={windowState.endsAt} onChange={event => setWindows(current => ({ ...current, [partner.id]: { ...windowState, endsAt: event.target.value } }))} /></label></div><div className="partner-actions"><button className="secondary-action" type="button" disabled={setPlacement.isPending} onClick={() => { if (window.confirm("Gültigkeitszeitraum wirklich speichern?")) void setPlacement.mutateAsync({ partnerId: partner.id, status: partner.placementStatus ?? "draft", startsAt: toIsoOrNull(windowState.startsAt), endsAt: toIsoOrNull(windowState.endsAt) }); }}>ZEITEN SPEICHERN</button><button className="secondary-action" type="button" disabled={setAuthorization.isPending} onClick={() => { const nextState = partner.authorizationState === "granted" ? "revoked" : "granted"; if (window.confirm(nextState === "granted" ? "Freigabe wirklich erteilen?" : "Freigabe wirklich widerrufen?")) void setAuthorization.mutateAsync({ partnerId: partner.id, state: nextState }); }}>{partner.authorizationState === "granted" ? "FREIGABE WIDERRUFEN" : "FREIGABE ERTEILEN"}</button></div><PartnerProducts partnerId={partner.id} partnerName={partner.displayName} /></div></article>;
-    })}</div>}</section>
+      return <article className="admin-row partner-admin-row" key={partner.id}><div><strong>{partner.displayName}</strong><p>{partner.partyType === "company" ? "Firma" : "Privatperson"} · Kennzeichnung: {partner.disclosureLabel}</p><small>Profil: {partner.partnerStatus.toUpperCase()} · Startseite: {(partner.placementStatus ?? "draft").toUpperCase()} · Freigabe: {authorizationLabel}</small></div><div className="partner-row-actions"><div className="admin-row__actions"><select aria-label={`Partnerstatus ${partner.displayName}`} value={partner.partnerStatus} disabled={setPartnerStatus.isPending} onChange={event => { if (window.confirm("Partnerstatus wirklich ändern?")) void setPartnerStatus.mutateAsync({ partnerId: partner.id, status: event.target.value as "draft" | "approved" | "paused" | "removed" }); }}><option value="draft">Entwurf</option><option value="approved">Genehmigt</option><option value="paused">Pausiert</option><option value="removed">Entfernt</option></select><select aria-label={`Startseitenplatzierung ${partner.displayName}`} value={partner.placementStatus ?? "draft"} disabled={setPlacement.isPending} onChange={event => { if (window.confirm("Startseitenplatzierung wirklich ändern?")) void setPlacement.mutateAsync({ partnerId: partner.id, status: event.target.value as "draft" | "active" | "paused" | "expired" | "removed" }); }}><option value="draft">Startseite: Entwurf</option><option value="active">Startseite: Aktiv</option><option value="paused">Startseite: Pausiert</option><option value="expired">Startseite: Abgelaufen</option><option value="removed">Startseite: Entfernt</option></select></div><div className="partner-window"><label><span>Start (optional)</span><input type="datetime-local" value={windowState.startsAt} onChange={event => setWindows(current => ({ ...current, [partner.id]: { ...windowState, startsAt: event.target.value } }))} /></label><label><span>Ende (optional)</span><input type="datetime-local" value={windowState.endsAt} onChange={event => setWindows(current => ({ ...current, [partner.id]: { ...windowState, endsAt: event.target.value } }))} /></label></div><div className="partner-actions"><button className="secondary-action" type="button" disabled={setPlacement.isPending} onClick={() => { if (window.confirm("Gültigkeitszeitraum wirklich speichern?")) void setPlacement.mutateAsync({ partnerId: partner.id, status: partner.placementStatus ?? "draft", startsAt: toIsoOrNull(windowState.startsAt), endsAt: toIsoOrNull(windowState.endsAt) }); }}>ZEITEN SPEICHERN</button><button className="secondary-action" type="button" disabled={setAuthorization.isPending} onClick={() => { const nextState = partner.authorizationState === "granted" ? "revoked" : "granted"; if (window.confirm(nextState === "granted" ? "Freigabe wirklich erteilen?" : "Freigabe wirklich widerrufen?")) void setAuthorization.mutateAsync({ partnerId: partner.id, state: nextState }); }}>{partner.authorizationState === "granted" ? "FREIGABE WIDERRUFEN" : "FREIGABE ERTEILEN"}</button></div><button type="button" className="secondary-action" aria-expanded={openPartnerId === partner.id} onClick={() => setOpenPartnerId(current => current === partner.id ? null : partner.id)}>{openPartnerId === partner.id ? "Produkte schließen" : "Produkte verwalten"}</button>{openPartnerId === partner.id ? <PartnerProducts partnerId={partner.id} partnerName={partner.displayName} /> : null}</div></article>;
+    }}/>}</section>
   </div>;
 }
 
 function PartnerProducts({ partnerId, partnerName }: { partnerId: number; partnerName: string }) {
   const utils = trpc.useUtils();
-  const products = trpc.partners.products.useQuery({ partnerId });
+  const products = trpc.partners.products.useQuery({ partnerId }, { refetchOnWindowFocus: false });
   const create = trpc.partners.createProduct.useMutation({ onSuccess: () => void utils.partners.products.invalidate({ partnerId }) });
   const setStatus = trpc.partners.setProductStatus.useMutation({ onSuccess: () => { void utils.partners.products.invalidate({ partnerId }); void utils.partners.homepage.invalidate(); } });
   const uploadImage = trpc.partners.uploadProductImage.useMutation({ onSuccess: () => { void utils.partners.products.invalidate({ partnerId }); void utils.partners.homepage.invalidate(); } });
@@ -190,7 +183,7 @@ function PartnerProducts({ partnerId, partnerName }: { partnerId: number; partne
       <button className="secondary-action" type="submit" disabled={create.isPending}><Plus size={15} />{create.isPending ? "Speichert …" : "Produktentwurf anlegen"}</button>
     </form>
     {notice ? <p className="form-status" role="status">{notice}</p> : null}
-    {products.isLoading ? <p>Produktentwürfe werden geladen.</p> : products.isError ? <p className="form-status">Produktdaten sind derzeit nicht verfügbar.</p> : products.data?.length ? <div className="partner-product-list">{products.data.map(product => <article key={product.id}>{product.imageUrl ? <img className="partner-product-thumb" src={product.imageUrl} alt="" /> : <span className="partner-product-thumb partner-product-thumb--empty"><ImagePlus size={17} /></span>}<div><strong>{product.title}</strong>{product.priceLabel ? <span>{product.priceLabel}</span> : null}<small>{product.status.toUpperCase()} · <a href={product.destinationUrl} target="_blank" rel="sponsored nofollow noopener">Ziel prüfen</a></small></div><div className="partner-product-controls"><label className="file-field partner-image-picker"><ImagePlus size={14} /><span>{uploadImage.isPending ? "WIRD GEPRÜFT …" : product.imageUrl ? "BILD ERSETZEN" : "BILD HINZUFÜGEN"}</span><input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadImage.isPending} onChange={event => { void selectImage(product.id, event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} /></label><select aria-label={`Produktstatus ${product.title}`} value={product.status} disabled={setStatus.isPending} onChange={event => { if (window.confirm("Produktstatus wirklich ändern?")) void updateProductStatus(product.id, event.target.value as "draft" | "active" | "paused" | "removed"); }}><option value="draft">Entwurf</option><option value="active">Aktiv</option><option value="paused">Pausiert</option><option value="removed">Entfernt</option></select></div></article>)}</div> : <p>Für diesen Partner sind noch keine Produkte erfasst.</p>}
+    {products.isLoading ? <p>Produktentwürfe werden geladen.</p> : products.isError ? <p className="form-status">Produktdaten sind derzeit nicht verfügbar.</p> : products.data?.length ? <PagedAdminList className="partner-product-list" items={products.data} render={product => <article key={product.id}>{product.imageUrl ? <img className="partner-product-thumb" src={product.imageUrl} alt="" /> : <span className="partner-product-thumb partner-product-thumb--empty"><ImagePlus size={17} /></span>}<div><strong>{product.title}</strong>{product.priceLabel ? <span>{product.priceLabel}</span> : null}<small>{product.status.toUpperCase()} · <a href={product.destinationUrl} target="_blank" rel="sponsored nofollow noopener">Ziel prüfen</a></small></div><div className="partner-product-controls"><label className="file-field partner-image-picker"><ImagePlus size={14} /><span>{uploadImage.isPending ? "WIRD GEPRÜFT …" : product.imageUrl ? "BILD ERSETZEN" : "BILD HINZUFÜGEN"}</span><input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadImage.isPending} onChange={event => { void selectImage(product.id, event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} /></label><select aria-label={`Produktstatus ${product.title}`} value={product.status} disabled={setStatus.isPending} onChange={event => { if (window.confirm("Produktstatus wirklich ändern?")) void updateProductStatus(product.id, event.target.value as "draft" | "active" | "paused" | "removed"); }}><option value="draft">Entwurf</option><option value="active">Aktiv</option><option value="paused">Pausiert</option><option value="removed">Entfernt</option></select></div></article>}/> : <p>Für diesen Partner sind noch keine Produkte erfasst.</p>}
   </section>;
 }
 
@@ -202,6 +195,12 @@ function toIsoOrNull(value: string) {
   return value ? new Date(value).toISOString() : null;
 }
 
-function Metric({ icon, label, value }: { icon: React.ReactNode; label: string; value: number }) {
-  return <div className="admin-metric"><span>{icon}</span><small>{label}</small><strong>{value}</strong></div>;
+function PagedAdminList<T>({ items, render, className = "admin-list" }: { items: T[]; render: (item: T) => ReactNode; className?: string }) {
+  const [page, setPage] = useState(0);
+  const pageSize = 5;
+  const currentPage = Math.min(page, Math.max(0, Math.ceil(items.length / pageSize) - 1));
+  return <div className={className}>
+    {items.slice(currentPage * pageSize, (currentPage + 1) * pageSize).map(render)}
+    {items.length > pageSize ? <nav className="account-actions" aria-label="Liste durchblättern"><button type="button" className="secondary-action" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Zurück</button><button type="button" className="secondary-action" disabled={(currentPage + 1) * pageSize >= items.length} onClick={() => setPage(currentPage + 1)}>Weiter</button></nav> : null}
+  </div>;
 }

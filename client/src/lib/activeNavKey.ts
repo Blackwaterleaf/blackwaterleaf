@@ -25,8 +25,9 @@ export function getHeaderSubtitle(location: string): string {
   if (location === "/map" || location.startsWith("/map/")) return "Naturorte & Karte";
   if (location.startsWith("/flow/")) return "Beobachtung erfassen";
   if (location === "/knowledge" || location.startsWith("/knowledge/")) return "Naturwissen & Quellen";
-  if (location.startsWith("/community")) return "Community & Momente";
-  if (location.startsWith("/profile")) return "Konto & Sammlung";
+  if (location.startsWith("/community")) return "Feed";
+  if (location.startsWith("/profile/settings")) return "Einstellungen";
+  if (location.startsWith("/profile")) return "Profil";
   if (location.startsWith("/marketplace")) return "Partnerangebote";
   if (location.startsWith("/world/botany")) return "Botanik · Pflanzen & Pflege";
   if (location.startsWith("/world/aquarium")) return "Aquaristik · Fische & Becken";

@@ -28,7 +28,8 @@ describe("marketplace UI truth contract", () => {
     expect(app).toMatch(
       /path=\{"\/marketplace\/product\/:id"\}\s+component=\{MarketplaceProduct\}/
     );
-    expect(marketplace).toContain("trpc.partners.marketplace.useQuery");
+    expect(marketplace).toContain("trpc.partners.marketplacePage.useQuery");
+    expect(marketplace).not.toContain("trpc.partners.marketplace.useQuery");
     expect(detail).toContain("trpc.partners.marketplaceProduct.useQuery");
   });
 
@@ -67,9 +68,10 @@ describe("marketplace UI truth contract", () => {
     expect(styles).toContain("@media (prefers-reduced-motion: reduce)");
   });
 
-  it("keeps the reference entry composition and detail states inside the aqua overlay", () => {
+  it("keeps a compact catalogue and detail states inside the aqua overlay", () => {
     expect(marketplace).toContain("reference-page--aquarium");
-    expect(marketplace).toContain("marketplace-entry");
+    expect(marketplace).toContain("marketplace-toolbar");
+    expect(marketplace).not.toContain('className="marketplace-entry');
     for (const token of [
       "MARKET/ROUTE",
       "MARKET/DETAIL_LOAD",

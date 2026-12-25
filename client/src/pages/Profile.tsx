@@ -1,11 +1,9 @@
 import { useAuth } from "@/_core/hooks/useAuth";
-import { HabitatHubCards, HabitatProfiles } from "@/components/HabitatProfiles";
-import { SmartDeviceDialog } from "@/components/SmartDeviceDialog";
 import { StatePanel } from "@/components/StatePanel";
 import { useI18n, type AppLocale, type UnitSystem } from "@/i18n";
 import { readImageAsBase64 } from "@/lib/files";
 import { trpc } from "@/lib/trpc";
-import { AlertTriangle, Camera, Languages, LockKeyhole, LogOut, Ruler, Save, ShieldCheck, Trophy, UserPlus, UserRound } from "lucide-react";
+import { AlertTriangle, Camera, Languages, LockKeyhole, LogOut, Ruler, Save, ShieldCheck, UserPlus, UserRound } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useLocation } from "wouter";
 
@@ -29,12 +27,11 @@ const EMPTY_PROFILE: ProfileForm = {
 export default function Profile() {
   const auth = useAuth();
   const [location] = useLocation();
-  const settingsOnly = location.startsWith("/profile/settings");
+  const settingsOnly = location.split(/[?#]/, 1)[0] === "/profile/settings";
   const utils = trpc.useUtils();
   const { locale, unitSystem, setLocale, setUnitSystem, t } = useI18n();
   const profile = trpc.profile.me.useQuery(undefined, { enabled: auth.isAuthenticated, retry: false });
-  const consents = trpc.profile.consents.useQuery(undefined, { enabled: auth.isAuthenticated, retry: false });
-  const experience = trpc.gamification.summary.useQuery(undefined, { enabled: auth.isAuthenticated, retry: false });
+  const consents = trpc.profile.consents.useQuery(undefined, { enabled: settingsOnly && auth.isAuthenticated, retry: false });
   const update = trpc.profile.update.useMutation();
   const setConsent = trpc.profile.setConsent.useMutation();
   const uploadAvatar = trpc.profile.uploadAvatar.useMutation();
@@ -60,18 +57,36 @@ export default function Profile() {
   }, [profile.data]);
 
   useEffect(() => {
-    const targetId = window.location.hash.slice(1);
-    if (!targetId) return;
-    const target = document.getElementById(targetId);
-    if (target instanceof HTMLDetailsElement) target.open = true;
-    window.requestAnimationFrame(() => target?.scrollIntoView({ behavior: "smooth", block: "start" }));
-  }, []);
+    if (!settingsOnly || !profile.data) return;
+    const openTarget = () => {
+      const targetId = window.location.hash.slice(1);
+      if (!targetId) return;
+      const target = document.getElementById(targetId);
+      if (target instanceof HTMLDetailsElement) target.open = true;
+      window.requestAnimationFrame(() => target?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    };
+    openTarget();
+    window.addEventListener("hashchange", openTarget);
+    return () => window.removeEventListener("hashchange", openTarget);
+  }, [settingsOnly, profile.data]);
 
   const consentMap = useMemo(() => new Map(consents.data?.map(item => [item.purpose, item.granted]) ?? []), [consents.data]);
+  const socialLinks = [
+    { label: "Website", href: profile.data?.socialLinks.website },
+    { label: "Instagram", href: profile.data?.socialLinks.instagram },
+    { label: "TikTok", href: profile.data?.socialLinks.tiktok },
+    { label: "YouTube", href: profile.data?.socialLinks.youtube },
+    { label: "Facebook", href: profile.data?.socialLinks.facebook },
+  ].filter((link): link is { label: string; href: string } => isWebLink(link.href));
 
   const updateConsent = async (purpose: "profile_publication" | "observation_publishing" | "media_processing" | "community_publishing" | "ai_processing", granted: boolean) => {
-    await setConsent.mutateAsync({ purpose, granted, policyVersion: POLICY_VERSION });
-    await utils.profile.consents.invalidate();
+    setStatus(null);
+    try {
+      await setConsent.mutateAsync({ purpose, granted, policyVersion: POLICY_VERSION });
+      await utils.profile.consents.invalidate();
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "consent_update_failed");
+    }
   };
 
   const changeLocale = async (value: AppLocale) => {
@@ -139,37 +154,17 @@ export default function Profile() {
 
   return (
     <div className="reference-page reference-page--botany">
+      <header className="profile-card glass-panel">
+        <span className="eyebrow">BlackWaterLeaf</span>
+        <h1>{settingsOnly ? (locale === "de" ? "Einstellungen" : "Settings") : (locale === "de" ? "Profil" : "Profile")}</h1>
+      </header>
       {!auth.isAuthenticated ? <ProfileAuthOverlay locale={locale} /> : profile.isLoading ? (
-        <StatePanel code="PROFILE/LOAD" state="loading" title={t("common.loading")} body={t("profile.signedOut")} />
+        <StatePanel code="PROFILE/LOAD" state="loading" title={t("common.loading")} body={locale === "de" ? "Deine Profildaten werden geladen." : "Your profile is loading."} />
       ) : profile.isError || !profile.data ? (
-        <StatePanel code="PROFILE/ERROR" state="error" title={t("common.error")} body={t("profile.signedOut")} />
-      ) : (
+        <StatePanel code="PROFILE/ERROR" state="error" title={t("common.error")} body={locale === "de" ? "Deine Profildaten konnten nicht geladen werden." : "Your profile could not be loaded."} />
+      ) : settingsOnly ? (
         <>
-          <section className="profile-card glass-panel">
-            <div className="profile-identity">
-              <div className="profile-avatar">{profile.data.avatarUrl ? <img src={profile.data.avatarUrl} alt="" /> : <UserRound size={30} />}</div>
-              <div><h2>{profile.data.name ?? profile.data.username ?? "BlackWaterLeaf"}</h2><p>{profile.data.email ?? ""}</p></div>
-            </div>
-            <div className="verified-grid">
-              <div><small>{locale === "de" ? "Rolle" : "Role"}</small><strong>{profile.data.role}</strong></div>
-              <div><small>{locale === "de" ? "Status" : "Status"}</small><strong>{profile.data.status}</strong></div>
-              <div><small>{locale === "de" ? "Sichtbar" : "Visible"}</small><strong>{profile.data.profileVisibility}</strong></div>
-            </div>
-            {experience.data?.status === "ready" ? (
-              <div className="verified-grid">
-                <div><small><Trophy size={13} /> XP</small><strong>{experience.data.totalXp}</strong></div>
-                <div><small>{locale === "de" ? "Level" : "Level"}</small><strong>{experience.data.level}</strong></div>
-                <div><small>{locale === "de" ? "Nächstes Level" : "Next level"}</small><strong>{experience.data.nextLevelXp} XP</strong></div>
-              </div>
-            ) : <p className="form-status">{locale === "de" ? "XP wird nach der Staging-Migration aktiviert." : "XP activates after the staging migration."}</p>}
-            <div id="profile-avatar" className="account-actions">
-              <label className="secondary-action file-action"><Camera size={16} />{locale === "de" ? "Profilbild" : "Profile image"}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={event => void changeAvatar(event.target.files?.[0])} /></label>
-              <button type="button" className="secondary-action" onClick={() => auth.logout()}><LogOut size={16} />{t("profile.logout")}</button>
-            </div>
-            {profile.data.role === "admin" ? <a className="primary-action admin-entry" href="/admin"><ShieldCheck size={16} />{locale === "de" ? "Admin-Dashboard" : "Admin dashboard"}</a> : null}
-          </section>
-
-          {settingsOnly ? <details id="profile-edit" className="account-section glass-panel">
+          <details id="profile-edit" className="account-section glass-panel">
             <summary><span>{locale === "de" ? "Profil bearbeiten" : "Edit profile"}</span><small>{locale === "de" ? "Anzeigename, Bio & Links" : "Name, bio & links"}</small></summary>
             <form className="profile-form" onSubmit={saveProfile}>
               <div className="form-grid">
@@ -184,37 +179,73 @@ export default function Profile() {
                 <label className="field"><span>{locale === "de" ? "Profilsichtbarkeit" : "Profile visibility"}</span><select value={form.profileVisibility} onChange={event => setForm(current => ({ ...current, profileVisibility: event.target.value as ProfileForm["profileVisibility"] }))}><option value="private">private</option><option value="unlisted">unlisted</option><option value="public">public</option></select></label>
               </div>
               <label className="field"><span>Bio</span><textarea rows={4} maxLength={2000} value={form.bio} onChange={event => setForm(current => ({ ...current, bio: event.target.value }))} /></label>
-              <button type="submit" className="primary-action" disabled={update.isPending}><Save size={16} />{update.isPending ? t("common.loading") : locale === "de" ? "Profil speichern" : "Save profile"}</button>
+              <button type="submit" className="primary-action" disabled={update.isPending || (form.profileVisibility === "public" && !consents.isSuccess)}><Save size={16} />{update.isPending ? t("common.loading") : locale === "de" ? "Profil speichern" : "Save profile"}</button>
             </form>
-          </details> : null}
+          </details>
 
-          {settingsOnly ? <details id="profile-display-settings" className="account-section glass-panel">
+          <section id="profile-avatar" className="account-section glass-panel" aria-labelledby="profile-avatar-title">
+            <h2 id="profile-avatar-title">{locale === "de" ? "Profilbild bearbeiten" : "Edit profile image"}</h2>
+            <div className="account-actions">
+              <div className="profile-avatar">{profile.data.avatarUrl ? <img src={profile.data.avatarUrl} alt={locale === "de" ? "Dein Profilbild" : "Your profile image"} /> : <UserRound size={30} />}</div>
+              <label className="secondary-action file-action"><Camera size={16} />{locale === "de" ? "Profilbild auswählen" : "Choose profile image"}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadAvatar.isPending || !consents.isSuccess || !consentMap.get("media_processing")} onChange={event => void changeAvatar(event.target.files?.[0])} /></label>
+            </div>
+            {!consentMap.get("media_processing") ? <p><Link href="/profile/settings#profile-display-settings">{locale === "de" ? "Bildverarbeitung unter Datenschutz & Freigaben erlauben." : "Allow image processing under Privacy & permissions."}</Link></p> : null}
+          </section>
+
+          <details id="profile-display-settings" className="account-section glass-panel">
             <summary><span>{locale === "de" ? "Datenschutz & Freigaben" : "Privacy & permissions"}</span><small>{locale === "de" ? "Du entscheidest über jede Freigabe" : "You control every permission"}</small></summary>
-            <section className="consent-panel">
-              <ConsentToggle label={locale === "de" ? "Profil öffentlich anzeigen" : "Publish profile"} checked={Boolean(consentMap.get("profile_publication"))} disabled={setConsent.isPending} onChange={checked => void updateConsent("profile_publication", checked)} />
-              <ConsentToggle label={locale === "de" ? "Beobachtungen veröffentlichen" : "Publish observations"} checked={Boolean(consentMap.get("observation_publishing"))} disabled={setConsent.isPending} onChange={checked => void updateConsent("observation_publishing", checked)} />
-              <ConsentToggle label={locale === "de" ? "Bilder sicher verarbeiten" : "Process images securely"} checked={Boolean(consentMap.get("media_processing"))} disabled={setConsent.isPending} onChange={checked => void updateConsent("media_processing", checked)} />
-              <ConsentToggle label={locale === "de" ? "Community-Beiträge veröffentlichen" : "Publish community posts"} checked={Boolean(consentMap.get("community_publishing"))} disabled={setConsent.isPending} onChange={checked => void updateConsent("community_publishing", checked)} />
-              <ConsentToggle label={locale === "de" ? "KI-Anfragen sicher verarbeiten" : "Process AI requests securely"} checked={Boolean(consentMap.get("ai_processing"))} disabled={setConsent.isPending} onChange={checked => void updateConsent("ai_processing", checked)} />
-            </section>
-          </details> : null}
+            {consents.isLoading ? (
+              <StatePanel code="PROFILE/CONSENTS_LOAD" state="loading" title={t("common.loading")} body={locale === "de" ? "Deine Freigaben werden geladen." : "Your permissions are loading."} />
+            ) : consents.isError ? (
+              <StatePanel code="PROFILE/CONSENTS_ERROR" state="error" title={t("common.error")} body={locale === "de" ? "Deine Freigaben konnten nicht geladen werden." : "Your permissions could not be loaded."} />
+            ) : (
+              <section className="consent-panel">
+                <ConsentToggle label={locale === "de" ? "Profil öffentlich anzeigen" : "Publish profile"} checked={Boolean(consentMap.get("profile_publication"))} disabled={setConsent.isPending || consents.isFetching || !consents.isSuccess} onChange={checked => void updateConsent("profile_publication", checked)} />
+                <ConsentToggle label={locale === "de" ? "Beobachtungen veröffentlichen" : "Publish observations"} checked={Boolean(consentMap.get("observation_publishing"))} disabled={setConsent.isPending || consents.isFetching || !consents.isSuccess} onChange={checked => void updateConsent("observation_publishing", checked)} />
+                <ConsentToggle label={locale === "de" ? "Bilder sicher verarbeiten" : "Process images securely"} checked={Boolean(consentMap.get("media_processing"))} disabled={setConsent.isPending || consents.isFetching || !consents.isSuccess} onChange={checked => void updateConsent("media_processing", checked)} />
+                <ConsentToggle label={locale === "de" ? "Community-Beiträge veröffentlichen" : "Publish community posts"} checked={Boolean(consentMap.get("community_publishing"))} disabled={setConsent.isPending || consents.isFetching || !consents.isSuccess} onChange={checked => void updateConsent("community_publishing", checked)} />
+                <ConsentToggle label={locale === "de" ? "KI-Anfragen sicher verarbeiten" : "Process AI requests securely"} checked={Boolean(consentMap.get("ai_processing"))} disabled={setConsent.isPending || consents.isFetching || !consents.isSuccess} onChange={checked => void updateConsent("ai_processing", checked)} />
+              </section>
+            )}
+          </details>
 
-          {settingsOnly ? <div id="profile-tools">
-            <HabitatProfiles />
-            <section className="smart-device-entry glass-panel"><div><span className="eyebrow">Deine Technik</span><h2>Smart-Werte verbinden</h2><p>Wähle ein Gerät und lege fest, welche Wasserwerte später automatisch in dein Aquarium fließen dürfen.</p></div><SmartDeviceDialog /></section>
-            <section className="account-danger-zone glass-panel" aria-labelledby="account-close-title">
-              <div><span className="eyebrow">Konto</span><h2 id="account-close-title">Konto endgültig löschen</h2><p>Dein Konto wird vollständig gelöscht: Profil, Beiträge, Kommentare, Bilder, Nachrichten, Anlagen und Einstellungen. Du wirst auf allen Geräten abgemeldet. Dieser Schritt kann nicht rückgängig gemacht werden.</p></div>
-              <label className="field"><span>Zur Bestätigung LÖSCHEN eingeben</span><input value={deleteConfirmation} onChange={event => setDeleteConfirmation(event.target.value)} autoComplete="off" /></label>
-              <button type="button" className="danger-action" disabled={deleteConfirmation !== "LÖSCHEN" || closeAccount.isPending} onClick={() => void deleteAccount()}><AlertTriangle size={16} />{closeAccount.isPending ? "Wird gelöscht …" : "Konto endgültig löschen"}</button>
-            </section>
-          </div> : <HabitatHubCards />}
-
-          {settingsOnly ? <section className="reference-settings-grid">
+          <section className="reference-settings-grid">
             <article className="reference-setting-card"><Languages size={20} /><strong>{t("common.language")}</strong><div className="segmented-control"><button type="button" className={locale === "de" ? "active" : ""} onClick={() => void changeLocale("de")}>Deutsch</button><button type="button" className={locale === "en" ? "active" : ""} onClick={() => void changeLocale("en")}>English</button></div></article>
             <article className="reference-setting-card"><Ruler size={20} /><strong>{t("common.units")}</strong><div className="segmented-control"><button type="button" className={unitSystem === "metric" ? "active" : ""} onClick={() => void changeUnits("metric")}>{t("common.metric")}</button><button type="button" className={unitSystem === "imperial" ? "active" : ""} onClick={() => void changeUnits("imperial")}>{t("common.imperial")}</button></div></article>
-          </section> : null}
+          </section>
+
+          <section id="profile-tools" className="account-danger-zone glass-panel" aria-labelledby="account-close-title">
+            <div><span className="eyebrow">{locale === "de" ? "Konto" : "Account"}</span><h2 id="account-close-title">{locale === "de" ? "Konto endgültig löschen" : "Permanently delete account"}</h2><p>{locale === "de" ? "Dein Konto wird vollständig gelöscht: Profil, Beiträge, Kommentare, Bilder, Nachrichten, Anlagen und Einstellungen. Du wirst auf allen Geräten abgemeldet. Dieser Schritt kann nicht rückgängig gemacht werden." : "Your account will be fully deleted: profile, posts, comments, images, messages, habitats and settings. You will be signed out on all devices. This cannot be undone."}</p></div>
+            <label className="field"><span>{locale === "de" ? "Zur Bestätigung LÖSCHEN eingeben" : "Type LÖSCHEN to confirm"}</span><input value={deleteConfirmation} onChange={event => setDeleteConfirmation(event.target.value)} autoComplete="off" /></label>
+            <button type="button" className="danger-action" disabled={deleteConfirmation !== "LÖSCHEN" || closeAccount.isPending} onClick={() => void deleteAccount()}><AlertTriangle size={16} />{closeAccount.isPending ? (locale === "de" ? "Wird gelöscht …" : "Deleting …") : locale === "de" ? "Konto endgültig löschen" : "Permanently delete account"}</button>
+            <div className="account-actions">
+              <Link className="secondary-action" href="/profile">{locale === "de" ? "Profil öffnen" : "Open profile"}</Link>
+              <button type="button" className="secondary-action" onClick={() => void auth.logout()}><LogOut size={16} />{t("profile.logout")}</button>
+            </div>
+          </section>
           {status ? <p className="form-status" role="status">{status}</p> : null}
         </>
+      ) : (
+        <section className="profile-card glass-panel">
+          <div className="profile-identity">
+            <div className="profile-avatar">{profile.data.avatarUrl ? <img src={profile.data.avatarUrl} alt={locale === "de" ? "Dein Profilbild" : "Your profile image"} /> : <UserRound size={30} />}</div>
+            <div>
+              <h2>{profile.data.name ?? profile.data.username ?? "BlackWaterLeaf"}</h2>
+              {profile.data.username ? <p>@{profile.data.username}</p> : null}
+              {profile.data.email ? <p>{profile.data.email}</p> : null}
+              {profile.data.location ? <p>{profile.data.location}</p> : null}
+            </div>
+          </div>
+          {profile.data.bio ? <p>{profile.data.bio}</p> : null}
+          {socialLinks.length ? <nav className="account-actions" aria-label={locale === "de" ? "Profillinks" : "Profile links"}>{socialLinks.map(link => <a key={link.label} className="secondary-action" href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>)}</nav> : null}
+          <div className="account-actions">
+            <Link className="primary-action" href="/profile/settings#profile-edit">{locale === "de" ? "Profil bearbeiten" : "Edit profile"}</Link>
+            <Link className="secondary-action" href="/profile/settings">{locale === "de" ? "Einstellungen" : "Settings"}</Link>
+            <Link className="secondary-action" href="/profile/settings#profile-display-settings">{locale === "de" ? "Datenschutz & Freigaben" : "Privacy & permissions"}</Link>
+            <button type="button" className="secondary-action" onClick={() => void auth.logout()}><LogOut size={16} />{t("profile.logout")}</button>
+          </div>
+          {profile.data.role === "admin" ? <Link className="primary-action admin-entry" href="/admin"><ShieldCheck size={16} />{locale === "de" ? "Admin-Dashboard" : "Admin dashboard"}</Link> : null}
+        </section>
       )}
     </div>
   );
@@ -225,14 +256,24 @@ function ProfileAuthOverlay({ locale }: { locale: AppLocale }) {
     <section className="profile-auth-overlay glass-panel" data-state="server-auth-required" role="status">
       <span className="profile-auth-overlay__orbit" aria-hidden="true"><LockKeyhole size={29} /></span>
       <p className="eyebrow">{locale === "de" ? "Anmeldung erforderlich" : "Sign-in required"}</p>
-      <h2>{locale === "de" ? "Dein Bereich bleibt geschützt." : "Your space stays protected."}</h2>
-      <p>{locale === "de" ? "Deine Aquarien, Pflanzen, Terrarien, Einstellungen und Werte werden erst nach einer sicheren Anmeldung geladen." : "Your aquariums, plants, terrariums, settings, and readings load only after a secure sign-in."}</p>
+      <h2>{locale === "de" ? "Dein Profil bleibt geschützt." : "Your profile stays protected."}</h2>
+      <p>{locale === "de" ? "Dein Profil und deine Kontoeinstellungen werden erst nach einer sicheren Anmeldung geladen." : "Your profile and account settings load only after a secure sign-in."}</p>
       <div className="profile-auth-overlay__actions">
         <Link className="primary-action" href="/login"><ShieldCheck size={16} />{locale === "de" ? "Sicher anmelden" : "Sign in securely"}</Link>
         <Link className="secondary-action" href="/register"><UserPlus size={16} />{locale === "de" ? "Konto erstellen" : "Create account"}</Link>
       </div>
     </section>
   );
+}
+
+function isWebLink(value: string | null | undefined): value is string {
+  if (!value) return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:";
+  } catch {
+    return false;
+  }
 }
 
 function Field({ label, value, onChange, type = "text", required = false }: { label: string; value: string; onChange: (value: string) => void; type?: string; required?: boolean }) {

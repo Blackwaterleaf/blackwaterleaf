@@ -229,10 +229,16 @@ export function SmartDeviceDialog() {
                 <LoaderCircle size={14} className="spin" />
                 Aquarien werden geladen …
               </p>
+            ) : habitats.isError ? (
+              <p className="smart-device-hint" role="alert">
+                Deine Aquarien konnten nicht geladen werden. Schließe den Dialog
+                und versuche es erneut.
+              </p>
             ) : aquariums.length === 0 ? (
               <p className="smart-device-hint">
                 Noch kein Aquarium vorhanden. Du kannst die Geräteart jetzt
-                speichern und das Aquarium später im Profil zuordnen.
+                speichern und das Aquarium später hier im Aquarium-Bereich
+                zuordnen.
               </p>
             ) : null}
             <label className="field smart-device-field">
@@ -295,7 +301,11 @@ export function SmartDeviceDialog() {
           <button
             type="button"
             className="primary-action smart-device-save"
-            disabled={selectDevice.isPending || metrics.length === 0}
+            disabled={
+              !auth.isAuthenticated ||
+              selectDevice.isPending ||
+              metrics.length === 0
+            }
             onClick={() => void saveSelection()}
           >
             {selectDevice.isPending ? (
@@ -311,6 +321,11 @@ export function SmartDeviceDialog() {
             )}
           </button>
 
+          {connections.isError ? (
+            <p className="smart-device-hint" role="alert">
+              Deine Geräteauswahl konnte nicht geladen werden.
+            </p>
+          ) : null}
           {connections.data?.length ? (
             <section className="smart-device-section smart-device-existing">
               <div className="smart-device-section-title">

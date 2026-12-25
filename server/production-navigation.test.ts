@@ -73,8 +73,9 @@ describe("production navigation and routes", () => {
     expect(getHeaderSubtitle("/")).toBe("Botanik · Aquaristik · Terraristik");
     expect(getHeaderSubtitle("/map")).toBe("Naturorte & Karte");
     expect(getHeaderSubtitle("/knowledge")).toBe("Naturwissen & Quellen");
-    expect(getHeaderSubtitle("/community")).toBe("Community & Momente");
-    expect(getHeaderSubtitle("/profile")).toBe("Konto & Sammlung");
+    expect(getHeaderSubtitle("/community")).toBe("Feed");
+    expect(getHeaderSubtitle("/profile")).toBe("Profil");
+    expect(getHeaderSubtitle("/profile/settings")).toBe("Einstellungen");
     expect(getHeaderSubtitle("/marketplace")).toBe("Partnerangebote");
     expect(shellSource).toContain("getHeaderSubtitle(location)");
   });
@@ -84,9 +85,11 @@ describe("production navigation and routes", () => {
     expect(statePanelSource).not.toContain("[{code}]");
   });
 
-  it("keeps the home page partner product preview compact and links to the full marketplace", () => {
-    expect(homeSource).toContain("HOME_PARTNER_PRODUCT_LIMIT = 6");
-    expect(homeSource).toContain(".slice(0, HOME_PARTNER_PRODUCT_LIMIT)");
-    expect(homeSource).toContain("Produkte im Marktplatz ansehen");
+  it("keeps partner products exclusively on the marketplace instead of the start page", () => {
+    expect(homeSource).not.toContain("partners.homepage");
+    expect(homeSource).not.toContain("partner-product-teaser");
+    const marketplace = readFileSync(resolve(root, "client/src/pages/Marketplace.tsx"), "utf8");
+    expect(marketplace).toContain("partners.marketplacePage.useQuery");
+    expect(marketplace).toContain("marketplace-card");
   });
 });

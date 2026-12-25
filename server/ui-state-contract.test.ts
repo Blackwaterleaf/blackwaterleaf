@@ -27,11 +27,14 @@ describe("honest UI state contract", () => {
     );
   });
 
-  it("declares loading, error and empty feed states on Home", () => {
-    const source = routeSource("Home.tsx");
-    expect(source).toContain('code="FEED/CONNECT"');
-    expect(source).toContain('code="FEED/ERROR"');
-    expect(source).toContain('t("home.feed.emptyTitle")');
+  it("keeps the start page independent of feed, partner and status queries", () => {
+    const home = routeSource("Home.tsx");
+    for (const token of ["community.feed", "partners.homepage", "platform.availability", "FEED/CONNECT", "FEED/ERROR"]) {
+      expect(home).not.toContain(token);
+    }
+    const community = routeSource("Community.tsx");
+    expect(community).toContain('code="FEED/CONNECT"');
+    expect(community).toContain('code="FEED/ERROR"');
   });
 
   it("declares authorization, loading and error states for Profile and each Realm", () => {

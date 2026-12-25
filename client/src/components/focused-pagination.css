@@ -1,0 +1,21 @@
+.focused-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.focused-pagination > button {
+  min-height: 44px;
+}
+
+.focused-pagination > button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.focused-pagination > button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

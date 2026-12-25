@@ -10,14 +10,15 @@ const leafCore = readFileSync(resolve(root, "client/src/components/LeafCore.tsx"
 const style = readFileSync(resolve(root, "client/src/index.css"), "utf8");
 
 describe("BlackWaterLeaf reference layout", () => {
-  it("keeps the reference composition of nature imagery, realm selection and a central leaf action", () => {
-    for (const token of ["home-hero", "world-rail--home", "home-capture-zone", "<LeafCore"]) {
+  it("keeps a compact photographic hero and exactly three realm portals", () => {
+    for (const token of ["home-hero", "home-portal-row", "WORLD_ASSETS.botany"]) {
       expect(home).toContain(token);
     }
-    for (const token of ["home-status-card", "sensor-grid", "Waves", "Droplets", "Gauge", "ThermometerSun"]) {
-      expect(liveSensors).toContain(token);
+    expect(home.match(/className="home-portal-card"/g)).toHaveLength(3);
+    for (const token of ["world-rail--home", "home-capture-zone", "<LeafCore", "home-moment", "home-founder", "partner-home-section"]) {
+      expect(home).not.toContain(token);
     }
-    expect(home.indexOf("home-hero")).toBeLessThan(home.indexOf("world-rail--home"));
+    expect(home.indexOf("home-hero")).toBeLessThan(home.indexOf("home-portal-row"));
   });
 
   it("uses individual round action icons for the supplied content choices", () => {

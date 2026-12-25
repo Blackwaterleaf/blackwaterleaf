@@ -1,7 +1,6 @@
 import { ReferenceActionGrid, ReferenceEmptyState, ReferenceHero, type ReferenceAction, type ReferenceTone } from "@/components/ReferenceOverlay";
 import { REFERENCE_ASSETS, WORLD_ASSETS } from "@/lib/worlds";
-import { trpc } from "@/lib/trpc";
-import { Bell, Bot, Camera, Droplets, FileText, Fish, Leaf, Map, Radio, Send, Upload, UsersRound, Video } from "lucide-react";
+import { Camera, Droplets, FileText, Fish, Leaf, Radio, Send, Sprout, Upload } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "wouter";
 
@@ -13,9 +12,7 @@ const FLOW_SPECS: Record<FlowId, FlowSpec> = {
     tone: "aquarium", image: REFERENCE_ASSETS.aquarium, eyebrow: "Live-Bereich", title: "Deine Welt live", subtitle: "Kamera, Wasserwerte und Stimmung – erst mit echter Verbindung aktiv.", icon: Radio,
     actions: [
       { title: "Kamera starten", note: "Foto sicher auswählen", icon: Camera, image: WORLD_ASSETS.botany, href: "/flow/foto" },
-      { title: "Wasserwerte", note: "Private Anlagen öffnen", icon: Droplets, image: WORLD_ASSETS.aquarium, href: "/profile#habitats" },
-      { title: "Hinweise", note: "Benachrichtigungen werden vorbereitet", icon: Bell, image: WORLD_ASSETS.terrarium, unavailable: true },
-      { title: "Entdecken", note: "Naturwelten öffnen", icon: Map, image: WORLD_ASSETS.botany, href: "/explore" },
+      { title: "Geräte verbinden", note: "Aquarium öffnen", icon: Droplets, image: WORLD_ASSETS.aquarium, href: "/world/aquarium?collection=1" },
     ],
   },
   foto: {
@@ -23,8 +20,7 @@ const FLOW_SPECS: Record<FlowId, FlowSpec> = {
     actions: [
       { title: "Als Pflanzenfoto", note: "Beobachtung in Botanik erfassen", icon: Leaf, image: WORLD_ASSETS.botany, href: "/world/botany#capture" },
       { title: "Als Aquariumfoto", note: "Beobachtung im Becken erfassen", icon: Fish, image: WORLD_ASSETS.aquarium, href: "/world/aquarium#capture" },
-      { title: "Mit KI bestimmen", note: "Pflanzen und Tiere per Foto bestimmen", icon: Bot, image: REFERENCE_ASSETS.ai, href: "/assistant" },
-      { title: "Zum Feed", note: "Beitrag sicher verfassen", icon: UsersRound, image: WORLD_ASSETS.terrarium, href: "/community?compose=1" },
+      { title: "Als Terrariumfoto", note: "Beobachtung im Terrarium erfassen", icon: Sprout, image: WORLD_ASSETS.terrarium, href: "/world/terrarium#capture" },
     ],
   },
   beitrag: {
@@ -32,8 +28,6 @@ const FLOW_SPECS: Record<FlowId, FlowSpec> = {
     actions: [
       { title: "Beitrag verfassen", note: "Echten Feed-Editor öffnen", icon: Send, image: WORLD_ASSETS.botany, href: "/community?compose=1" },
       { title: "Foto auswählen", note: "Bildmoment vorbereiten", icon: Camera, image: WORLD_ASSETS.aquarium, href: "/flow/foto" },
-      { title: "Video auswählen", note: "Videoaufnahme wird vorbereitet", icon: Video, image: WORLD_ASSETS.terrarium, unavailable: true },
-      { title: "Community", note: "Freigegebene Momente ansehen", icon: UsersRound, image: REFERENCE_ASSETS.botany, href: "/community" },
     ],
   },
 };
@@ -58,18 +52,13 @@ export default function FlowDestination() {
   const params = useParams<{ flow: string }>();
   const flow = (params.flow in FLOW_SPECS ? params.flow : "live") as FlowId;
   const spec = FLOW_SPECS[flow];
-  const platform = trpc.platform.availability.useQuery(undefined, { staleTime: 60_000 });
-  const aiDown = platform.data ? platform.data.aiAssistant !== "available" : false;
-  const actions = spec.actions.map(action =>
-    action.href === "/assistant" && aiDown ? { ...action, status: "KI gerade nicht verfügbar", unavailable: true } : action
-  );
   return (
     <div className={`reference-page reference-page--${spec.tone}`}>
       <ReferenceHero {...spec} />
       {flow === "live" ? <ReferenceEmptyState tone="aquarium" code="Live-Verbindung" title="Noch nicht verbunden" body="Smartgeräte, Kamera und automatische Benachrichtigungen werden erst nach einer echten, widerrufbaren Verbindung aktiviert." /> : null}
       {flow === "foto" ? <PhotoCapture /> : null}
       {flow === "beitrag" ? <section className="reference-composer-preview"><span><Leaf size={19} /></span><div><strong>Dein Moment</strong><small>Der nächste Schritt öffnet den echten Feed-Editor.</small></div><Link href="/community?compose=1"><Send size={16} /> Zum Feed-Editor</Link></section> : null}
-      <ReferenceActionGrid tone={spec.tone} actions={actions} />
+      <ReferenceActionGrid tone={spec.tone} actions={spec.actions} />
     </div>
   );
 }

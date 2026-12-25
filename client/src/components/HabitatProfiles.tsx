@@ -1,10 +1,10 @@
 import type { PrivateHabitatInput } from "@shared/blackwaterleaf-contract-v1";
 import { Box, Fish, Pencil, Plus, Save, Sprout } from "lucide-react";
-import { useMemo, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { habitatText, useI18n, type HabitatCopy } from "@/i18n";
-import { Link } from "wouter";
+import { Pagination } from "@/components/Pagination";
 
 type HabitatKind = PrivateHabitatInput["kind"];
 type HabitatRecord = {
@@ -246,31 +246,41 @@ export function summarizeHabitat(
     .join(" · ");
 }
 
-export function HabitatProfiles() {
+export function HabitatProfiles({
+  kind,
+  view,
+}: {
+  kind: HabitatKind;
+  view: "list" | "create";
+}) {
   const auth = useAuth();
   const { locale } = useI18n();
   const copy = habitatText(locale);
   const utils = trpc.useUtils();
+  const [form, setForm] = useState<FormValues | null>(() =>
+    view === "create" ? blankForm(kind) : null
+  );
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
+  const [page, setPage] = useState(0);
   const habitats = trpc.habitats.mine.useQuery(undefined, {
-    enabled: auth.isAuthenticated,
+    enabled: auth.isAuthenticated && view === "list" && !form,
     retry: false,
+    select: records => records.filter(record => record.kind === kind),
   });
   const create = trpc.habitats.create.useMutation();
   const update = trpc.habitats.update.useMutation();
-  const [form, setForm] = useState<FormValues | null>(null);
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [status, setStatus] = useState<string | null>(null);
   const records = (habitats.data ?? []) as unknown as HabitatRecord[];
-  const counts = useMemo(
-    () => ({
-      aquarium: records.filter(item => item.kind === "aquarium").length,
-      plant: records.filter(item => item.kind === "plant").length,
-      terrarium: records.filter(item => item.kind === "terrarium").length,
-    }),
-    [records]
+  const pageSize = 5;
+  const pageCount = Math.max(1, Math.ceil(records.length / pageSize));
+  const currentPage = Math.min(page, pageCount - 1);
+  const visibleRecords = records.slice(
+    currentPage * pageSize,
+    (currentPage + 1) * pageSize
   );
+  const Icon = META[kind].icon;
 
-  const startNew = (kind: HabitatKind) => {
+  const startNew = () => {
     setForm(blankForm(kind));
     setEditingId(null);
     setStatus(null);
@@ -290,8 +300,9 @@ export function HabitatProfiles() {
       if (editingId) await update.mutateAsync({ id: editingId, ...input });
       else await create.mutateAsync(input);
       await utils.habitats.mine.invalidate();
-      setForm(null);
+      setForm(view === "create" ? blankForm(kind) : null);
       setEditingId(null);
+      setPage(0);
       setStatus(editingId ? copy.updated : copy.saved);
     } catch {
       setStatus(copy.saveFailed);
@@ -299,67 +310,106 @@ export function HabitatProfiles() {
   };
 
   return (
-    <details className="account-section habitat-section">
-      <summary>
-        <span>{copy.sectionTitle}</span>
-        <small>{copy.sectionMeta}</small>
-      </summary>
+    <section
+      className="account-section habitat-section"
+      aria-label={copy.kinds[kind].plural}
+    >
+      <h2>{copy.kinds[kind].plural}</h2>
       <div className="habitat-body">
-        <p className="habitat-intro">{copy.intro}</p>
-        <div className="habitat-kind-grid" aria-label={copy.addHabitat}>
-          {(Object.keys(META) as HabitatKind[]).map(kind => {
-            const meta = META[kind];
-            const Icon = meta.icon;
-            return (
-              <button
-                key={kind}
-                type="button"
-                className={`habitat-kind habitat-kind--${meta.accent}`}
-                onClick={() => startNew(kind)}
-              >
-                <Icon size={18} />
-                <span>{copy.kinds[kind].plural}</span>
-                <small>{copy.count(counts[kind])}</small>
-                <Plus size={14} />
-              </button>
-            );
-          })}
-        </div>
-
-        {habitats.isLoading ? (
-          <p className="form-status">{copy.loading}</p>
+        <p className="habitat-intro">
+          {locale === "de"
+            ? "Nur deine eigenen Anlagen in diesem Bereich. Angaben und Messwerte bleiben privat."
+            : "Only your own habitats in this realm. Details and measurements stay private."}
+        </p>
+        {!form ? (
+          <button type="button" className="secondary-action" onClick={startNew}>
+            <Icon size={18} />
+            <Plus size={14} />
+            {copy.kinds[kind].label} {copy.createTitle}
+          </button>
         ) : null}
-        {records.length ? (
-          <div className="habitat-list">
-            {records.map(record => {
-              const meta = META[record.kind];
-              const Icon = meta.icon;
-              return (
-                <article
-                  key={record.id}
-                  className={`habitat-record habitat-record--${meta.accent}`}
-                >
-                  <Icon size={19} />
-                  <div>
-                    <small>{copy.kinds[record.kind].label.toUpperCase()}</small>
-                    <strong>{record.name}</strong>
-                    <p>{summarizeHabitat(record, copy) || copy.noValues}</p>
-                  </div>
-                  <button
-                    type="button"
-                    className="icon-button"
-                    aria-label={`${record.name} ${copy.editSuffix}`}
-                    onClick={() => startEdit(record)}
-                  >
-                    <Pencil size={15} />
-                  </button>
-                </article>
-              );
-            })}
-          </div>
-        ) : (
-          <p className="habitat-empty">{copy.empty}</p>
-        )}
+        {view === "list" &&
+          !form &&
+          (habitats.isLoading ? (
+            <p className="form-status" role="status">
+              {copy.loading}
+            </p>
+          ) : habitats.isError ? (
+            <p className="form-status" role="alert">
+              {locale === "de"
+                ? "Deine Anlagen konnten nicht geladen werden."
+                : "Your habitats could not be loaded."}
+            </p>
+          ) : records.length ? (
+            <>
+              <div className="habitat-list">
+                {visibleRecords.map(record => {
+                  const meta = META[record.kind];
+                  const Icon = meta.icon;
+                  return (
+                    <article
+                      key={record.id}
+                      className={`habitat-record habitat-record--${meta.accent}`}
+                    >
+                      <Icon size={19} />
+                      <div>
+                        <small>
+                          {copy.kinds[record.kind].label.toUpperCase()}
+                        </small>
+                        <strong>{record.name}</strong>
+                        <p>{summarizeHabitat(record, copy) || copy.noValues}</p>
+                        <details>
+                          <summary>
+                            {locale === "de"
+                              ? "Angaben und Messwerte"
+                              : "Details and measurements"}
+                          </summary>
+                          <dl>
+                            {FIELDS[record.kind]
+                              .filter(field => field.key !== "name")
+                              .map(field => {
+                                const value = recordToForm(record)[field.key];
+                                const fieldCopy =
+                                  copy.fields[record.kind][field.key];
+                                return value === "" ||
+                                  value === undefined ? null : (
+                                  <div key={field.key} className="metric-row">
+                                    <dt>
+                                      {fieldCopy.label}
+                                      {fieldCopy.hint
+                                        ? ` · ${fieldCopy.hint}`
+                                        : ""}
+                                    </dt>
+                                    <dd>{value}</dd>
+                                  </div>
+                                );
+                              })}
+                          </dl>
+                        </details>
+                      </div>
+                      <button
+                        type="button"
+                        className="icon-button"
+                        aria-label={`${record.name} ${copy.editSuffix}`}
+                        onClick={() => startEdit(record)}
+                      >
+                        <Pencil size={15} />
+                      </button>
+                    </article>
+                  );
+                })}
+              </div>
+              <Pagination
+                page={currentPage}
+                hasNextPage={currentPage + 1 < pageCount}
+                onPageChange={setPage}
+                label={locale === "de" ? "Seiten der Anlagen" : "Habitat pages"}
+                locale={locale}
+              />
+            </>
+          ) : (
+            <p className="habitat-empty">{copy.empty}</p>
+          ))}
 
         {form ? (
           <form className="habitat-editor" onSubmit={save}>
@@ -413,6 +463,7 @@ export function HabitatProfiles() {
                       <input
                         type={field.kind === "number" ? "number" : "text"}
                         step="any"
+                        required={field.key === "name"}
                         value={form[field.key] ?? ""}
                         onChange={event =>
                           setForm(current =>
@@ -446,72 +497,6 @@ export function HabitatProfiles() {
             {status}
           </p>
         ) : null}
-      </div>
-    </details>
-  );
-}
-
-export function HabitatHubCards() {
-  const auth = useAuth();
-  const { locale } = useI18n();
-  const copy = habitatText(locale);
-  const habitats = trpc.habitats.mine.useQuery(undefined, {
-    enabled: auth.isAuthenticated,
-    retry: false,
-  });
-  const records = (habitats.data ?? []) as unknown as HabitatRecord[];
-  const cards: { kind: HabitatKind; accent: string; icon: typeof Fish }[] = [
-    { kind: "plant", accent: "mint", icon: Sprout },
-    { kind: "aquarium", accent: "cyan", icon: Fish },
-    { kind: "terrarium", accent: "gold", icon: Box },
-  ];
-  return (
-    <section
-      className="profile-hub-habitats"
-      aria-labelledby="profile-hub-habitats-title"
-    >
-      <div className="profile-hub-section-heading">
-        <div>
-          <p className="eyebrow">[PRIVAT / DEINE ANLAGEN]</p>
-          <h2 id="profile-hub-habitats-title">Meine Anlagen &amp; Werte</h2>
-          <p>Wähle direkt den Bereich, den du verwalten möchtest.</p>
-        </div>
-        <Link
-          className="secondary-action"
-          href="/profile/settings#profile-tools"
-        >
-          Alle Einstellungen
-        </Link>
-      </div>
-      <div className="profile-hub-habitat-grid">
-        {cards.map(card => {
-          const Icon = card.icon;
-          const items = records.filter(record => record.kind === card.kind);
-          const first = items[0];
-          return (
-            <Link
-              key={card.kind}
-              href="/profile/settings#profile-tools"
-              className={`profile-hub-habitat-card profile-hub-habitat-card--${card.accent}`}
-            >
-              <span className="profile-hub-habitat-icon">
-                <Icon size={22} />
-              </span>
-              <span className="profile-hub-habitat-copy">
-                <strong>{copy.kinds[card.kind].plural}</strong>
-                <small>
-                  {items.length
-                    ? `${items.length} ${items.length === 1 ? "Anlage" : "Anlagen"}`
-                    : "Noch keine Anlage"}
-                </small>
-                {first ? <em>{first.name}</em> : <em>Jetzt einrichten</em>}
-              </span>
-              <span className="profile-hub-habitat-arrow" aria-hidden="true">
-                →
-              </span>
-            </Link>
-          );
-        })}
       </div>
     </section>
   );

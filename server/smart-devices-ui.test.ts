@@ -7,9 +7,11 @@ const profile = readFileSync(resolve(root, "client/src/pages/Profile.tsx"), "utf
 const dialog = readFileSync(resolve(root, "client/src/components/SmartDeviceDialog.tsx"), "utf8");
 
 describe("smart device selection interface", () => {
-  it("places the dialog in the signed-in private profile area", () => {
-    expect(profile).toContain("<SmartDeviceDialog />");
-    expect(profile).toContain("Smart-Werte verbinden");
+  it("keeps devices out of Profile and places them in the matching realm", () => {
+    const realm = readFileSync(resolve(root, "client/src/pages/Realm.tsx"), "utf8");
+    expect(profile).not.toContain("SmartDeviceDialog");
+    expect(realm).toContain("SmartDeviceDialog");
+    expect(realm).toContain('realmKey === "aquarium"');
   });
 
   it("offers device classes and water metrics without claiming immediate connection", () => {

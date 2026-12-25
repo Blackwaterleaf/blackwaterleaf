@@ -1,13 +1,8 @@
 import {
   Bell,
-  BookOpenText,
-  Compass,
-  Home,
-  Leaf,
   Search,
   ShoppingBag,
   UserRound,
-  UsersRound,
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { resolveAccountLocale, useI18n, type AppLocale } from "@/i18n";
@@ -28,17 +23,9 @@ export function AppShell({ children }: PropsWithChildren) {
   const [location] = useLocation();
   const auth = useAuth();
   const { locale, setLocale, t } = useI18n();
-  const utils = trpc.useUtils();
   const profile = trpc.profile.me.useQuery(undefined, {
     enabled: auth.isAuthenticated,
     retry: false,
-  });
-  const experience = trpc.gamification.summary.useQuery(undefined, {
-    enabled: auth.isAuthenticated,
-    retry: false,
-  });
-  const dailyCheckIn = trpc.gamification.dailyCheckIn.useMutation({
-    onSuccess: () => void utils.gamification.summary.invalidate(),
   });
 
   useEffect(() => {
@@ -47,16 +34,6 @@ export function AppShell({ children }: PropsWithChildren) {
     if (accountLocale !== locale) setLocale(accountLocale);
   }, [locale, profile.data?.locale, setLocale]);
 
-  useEffect(() => {
-    if (
-      !auth.isAuthenticated ||
-      experience.data?.status !== "ready" ||
-      dailyCheckIn.isPending ||
-      dailyCheckIn.isSuccess
-    )
-      return;
-    dailyCheckIn.mutate();
-  }, [auth.isAuthenticated, dailyCheckIn, experience.data?.status]);
   useEffect(() => {
     const pathname = location.split("?")[0] || "/";
     const noIndex = pathname.startsWith("/profile") || pathname.startsWith("/community") || pathname.startsWith("/admin") || pathname.startsWith("/flow/");
@@ -162,47 +139,41 @@ export function AppShell({ children }: PropsWithChildren) {
             </summary>
             <div className="profile-quick-menu__panel">
               <p className="profile-quick-menu__eyebrow">
-                PROFIL · SCHNELLWAHL
+                {locale === "de" ? "PROFIL · SCHNELLWAHL" : "PROFILE · QUICK LINKS"}
               </p>
               <Link href="/profile" className="profile-quick-menu__item">
-                Profil öffnen
+                {locale === "de" ? "Profil öffnen" : "Open profile"}
               </Link>
               <Link
                 href="/profile/settings#profile-edit"
                 className="profile-quick-menu__item"
               >
-                Profil verwalten
+                {locale === "de" ? "Profil bearbeiten" : "Edit profile"}
               </Link>
               <Link
                 href="/profile/settings#profile-avatar"
                 className="profile-quick-menu__item"
               >
-                Profilbild bearbeiten
+                {locale === "de" ? "Profilbild bearbeiten" : "Edit profile image"}
               </Link>
-              <Link href="/world/botany" className="profile-quick-menu__item">
-                Botanik
+              <Link href="/profile/settings" className="profile-quick-menu__item">
+                {locale === "de" ? "Einstellungen" : "Settings"}
               </Link>
-              <Link href="/world/aquarium" className="profile-quick-menu__item">
-                Aquaristik
-              </Link>
-              <Link
-                href="/world/terrarium"
-                className="profile-quick-menu__item"
-              >
-                Terraristik
+              <Link href="/profile/settings#profile-display-settings" className="profile-quick-menu__item">
+                {locale === "de" ? "Datenschutz & Freigaben" : "Privacy & permissions"}
               </Link>
               <Link
                 href="/profile/settings#profile-tools"
                 className="profile-quick-menu__item"
               >
-                Einstellungen &amp; Werkzeuge
+                {locale === "de" ? "Kontofunktionen" : "Account actions"}
               </Link>
               {profile.data?.role === "admin" ? (
                 <Link
                   href="/admin"
                   className="profile-quick-menu__item profile-quick-menu__item--admin"
                 >
-                  Admin-Dashboard
+                  {locale === "de" ? "Admin-Dashboard" : "Admin dashboard"}
                 </Link>
               ) : null}
             </div>

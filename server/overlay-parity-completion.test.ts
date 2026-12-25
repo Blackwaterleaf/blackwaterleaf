@@ -29,8 +29,9 @@ describe("remaining reference-overlay parity", () => {
     expect(profile).not.toContain("ReferenceEmptyState");
   });
 
-  it("uses an honest sensor rail and aqua hero for catalogue and every product state", () => {
-    for (const token of ["reference-page--aquarium", "marketplace-entry", "MARKET/ERROR", "MARKET/EMPTY"]) expect(marketplace).toContain(token);
+  it("uses a compact catalogue and aqua hero for every product state", () => {
+    for (const token of ["reference-page--aquarium", "marketplace-toolbar", "MARKET/ERROR", "MARKET/EMPTY"]) expect(marketplace).toContain(token);
+    expect(marketplace).not.toContain('className="marketplace-entry');
     for (const token of ["reference-page--aquarium", "MARKET/ROUTE", "MARKET/DETAIL_LOAD", "MARKET/DETAIL_UNAVAILABLE", "ReferenceHero", "StatePanel"]) expect(detail).toContain(token);
   });
 

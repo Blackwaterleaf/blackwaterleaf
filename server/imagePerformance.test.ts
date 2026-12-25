@@ -151,23 +151,27 @@ describe("HTTP: security headers and storage variants", () => {
 
 describe("M4: start page and catalogue sources", async () => {
   const { readFile } = await import("node:fs/promises");
-  it("start page receives only a product preview plus the total count", async () => {
+  it("preserves the bounded legacy preview endpoint but never loads its data on Home", async () => {
     const source = await readFile("server/routers/partners.ts", "utf8");
     expect(source).toContain("HOME_PREVIEW_PRODUCT_LIMIT = 6");
     expect(source).toContain("publicProducts.slice(0, HOME_PREVIEW_PRODUCT_LIMIT)");
     expect(source).toContain("productCount: publicProducts.length");
     const home = await readFile("client/src/pages/Home.tsx", "utf8");
-    expect(home).toContain("card.products.total");
-    expect(home).not.toContain("card.products.products.length : 0");
+    expect(home).not.toContain("partners.homepage");
+    expect(home).not.toContain("card.products");
   });
 
   it("catalogue and feed render storage images through SmartImage with page size", async () => {
     const marketplace = await readFile("client/src/pages/Marketplace.tsx", "utf8");
-    expect(marketplace).toContain("MARKETPLACE_PAGE_SIZE = 24");
-    expect(marketplace).toContain("visibleProducts.map");
-    expect(marketplace).toContain("Weitere {Math.min(MARKETPLACE_PAGE_SIZE");
+    expect(marketplace).toContain("MARKETPLACE_PAGE_SIZE = 12");
+    expect(marketplace).toContain("products.map");
+    expect(marketplace).toContain("partners.marketplacePage.useQuery");
+    expect(marketplace).toContain("<Pagination");
+    expect(marketplace).not.toContain("setVisibleCount");
     expect(marketplace).not.toContain("<img src={product.imageUrl}");
     const community = await readFile("client/src/pages/Community.tsx", "utf8");
-    expect(community).toContain('<SmartImage key={media.id} className="post-media"');
+    expect(community).toContain('className="post-media"');
+    expect(community).toContain("<Pagination");
+    expect(community).not.toContain("post.media.map");
   });
 });
