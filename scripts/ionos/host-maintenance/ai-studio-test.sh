@@ -93,8 +93,10 @@ else
 import sys,json
 try:
     d=json.load(sys.stdin)
-    if "error" in d:
-        print("Fehler: %s" % d["error"]["json"]["message"]); raise SystemExit
+    e = d.get("error") if isinstance(d, dict) else None
+    if e is not None:
+        msg = e.get("json", {}).get("message") if isinstance(e, dict) else e
+        print("Fehler: %s" % msg); raise SystemExit
     r=d["result"]["data"]["json"]
     t=r.get("answer") or r.get("content") or r.get("text") or ""
     print("chars=%d | %s" % (len(t), t[:200].replace("\n"," ")))
@@ -120,8 +122,10 @@ print(base64.b64encode(png).decode())')
 import sys,json
 try:
     d=json.load(sys.stdin)
-    if "error" in d:
-        print("Fehler: %s" % d["error"]["json"]["message"]); raise SystemExit
+    e = d.get("error") if isinstance(d, dict) else None
+    if e is not None:
+        msg = e.get("json", {}).get("message") if isinstance(e, dict) else e
+        print("Fehler: %s" % msg); raise SystemExit
     r=d["result"]["data"]["json"]
     t=r.get("answer") or r.get("content") or r.get("text") or ""
     print("chars=%d | %s" % (len(t), t[:200].replace("\n"," ")))
