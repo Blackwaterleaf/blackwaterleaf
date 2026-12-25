@@ -30,7 +30,7 @@ import {
 import { validateImageUpload } from "../uploadValidation";
 import { invokeLLM, type Message } from "../_core/llm";
 import { ENV } from "../_core/env";
-import { protectedProcedure, router } from "../_core/trpc";
+import { assistantProcedure, protectedProcedure, router } from "../_core/trpc";
 import { hasCurrentConsent } from "../consents";
 
 const ASSISTANT_MODEL = ENV.studioModel || "gpt-5-mini";
@@ -537,7 +537,7 @@ export const assistantRouter = router({
     return getAssistantUsageQuota(db, ctx.user.id, MAX_DAILY_ASSISTANT_CALLS);
   }),
 
-  chat: protectedProcedure.input(chatInput).mutation(async ({ ctx, input }) => {
+  chat: assistantProcedure.input(chatInput).mutation(async ({ ctx, input }) => {
     const reservation = await reserveRequest(
       ctx.user,
       input.clientRequestId,
@@ -561,7 +561,7 @@ export const assistantRouter = router({
   }),
 
   /** Backwards-compatible, single-image Markdown response retained for existing clients. */
-  plantIdentify: protectedProcedure
+  plantIdentify: assistantProcedure
     .input(plantIdentifyInput)
     .mutation(async ({ ctx, input }) => {
       const image = validateImageUpload(input.imageBase64, input.mimeType);
@@ -593,7 +593,7 @@ export const assistantRouter = router({
       ]);
     }),
 
-  speciesIdentify: protectedProcedure
+  speciesIdentify: assistantProcedure
     .input(speciesIdentifyInputSchema)
     .mutation(async ({ ctx, input }) => {
       const validated = validateSpeciesIdentificationImages(input.images);
@@ -607,7 +607,7 @@ export const assistantRouter = router({
       return identifySpecies(reservation, ctx.user.id, input, validated.images);
     }),
 
-  identificationFeedback: protectedProcedure
+  identificationFeedback: assistantProcedure
     .input(identificationFeedbackInput)
     .mutation(async ({ ctx, input }) => {
       const db = await requireDatabase();
@@ -652,7 +652,7 @@ export const assistantRouter = router({
       return { usageId: input.usageId, saved: true };
     }),
 
-  aquariumAnalyze: protectedProcedure
+  aquariumAnalyze: assistantProcedure
     .input(aquariumAnalyzeInput)
     .mutation(async ({ ctx, input }) => {
       const db = await requireDatabase();
