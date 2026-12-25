@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "BlackwaterLeaf",
-    "slug": "blackwaterleaf",
+    "slug": "blackwaterleaf-natur-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
@@ -18,10 +18,10 @@
     "web": {
       "bundler": "metro"
     },
-    "owner": "blackwaterleaf",
+    "owner": "blackwaterleaf2s-team",
     "extra": {
       "eas": {
-        "projectId": "f37b3621-690b-4b3a-a8a3-e9d90d472199"
+        "projectId": "1434b32d-46c4-49a4-b57b-cd010eac3716"
       }
     },
     "plugins": [
