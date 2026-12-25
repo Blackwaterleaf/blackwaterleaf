@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'diagnose | check-public-path | fix-nginx | restore-studio-vhost | fix-firewall | close-account-diagnose'
+        description: 'diagnose | check-public-path | fix-nginx | restore-studio-vhost | fix-firewall | close-account-diagnose | firewall-diag | ai-studio-test'
         required: true
         type: choice
         options:
@@ -20,6 +20,8 @@ on:
           - fix-firewall
           - verify-public
           - close-account-diagnose
+          - firewall-diag
+          - ai-studio-test
       confirm:
         description: 'Type HOST-MAINTENANCE to run'
         required: true
@@ -34,7 +36,7 @@ jobs:
     runs-on: ubuntu-22.04
     environment:
       name: production
-    if: inputs.mode != 'verify-public' && inputs.confirm == 'HOST-MAINTENANCE'
+    if: inputs.mode != 'verify-public' && inputs.mode != 'ai-studio-test' && inputs.confirm == 'HOST-MAINTENANCE'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -67,6 +69,50 @@ jobs:
             -o ServerAliveInterval=30 -o ServerAliveCountMax=6 \
             "$IONOS_USER@$IONOS_HOST" \
             "echo '$(cat script.b64)' | base64 -d > /tmp/ionos-maint.sh && chmod 700 /tmp/ionos-maint.sh && (sudo -n bash /tmp/ionos-maint.sh || bash /tmp/ionos-maint.sh); rc=\$?; rm -f /tmp/ionos-maint.sh; exit \$rc"
+
+  ai-studio-test:
+    name: KI-Studio-Anbindungstest (Text + Testbild)
+    runs-on: ubuntu-22.04
+    environment:
+      name: production
+    if: inputs.mode == 'ai-studio-test' && inputs.confirm == 'HOST-MAINTENANCE'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Install SSH material
+        env:
+          IONOS_SSH_KEY: ${{ secrets.IONOS_SSH_KEY }}
+          IONOS_KNOWN_HOSTS: ${{ secrets.IONOS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          test -n "$IONOS_SSH_KEY"
+          test -n "$IONOS_KNOWN_HOSTS"
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$IONOS_SSH_KEY" > ~/.ssh/ionos_ed25519
+          chmod 600 ~/.ssh/ionos_ed25519
+          printf '%s\n' "$IONOS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+      - name: Run AI studio test on host
+        env:
+          IONOS_HOST: ${{ secrets.IONOS_HOST }}
+          IONOS_USER: ${{ secrets.IONOS_USER }}
+          IONOS_PORT: ${{ secrets.IONOS_PORT || '22' }}
+          QA_TEST_EMAIL: ${{ secrets.QA_TEST_EMAIL }}
+          QA_TEST_PASSWORD: ${{ secrets.QA_TEST_PASSWORD }}
+        run: |
+          set -euo pipefail
+          script="scripts/ionos/host-maintenance/ai-studio-test.sh"
+          test -f "$script"
+          bash -n "$script"
+          test -n "$QA_TEST_EMAIL"
+          test -n "$QA_TEST_PASSWORD"
+          base64 -w0 "$script" > script.b64
+          # Passwort nur per stdin, niemals als Argument oder in der Umgebung der ssh-Zeile.
+          printf '%s\n' "$QA_TEST_PASSWORD" | ssh -p "$IONOS_PORT" -i ~/.ssh/ionos_ed25519 \
+            -o ServerAliveInterval=30 -o ServerAliveCountMax=6 \
+            "$IONOS_USER@$IONOS_HOST" \
+            "echo '$(cat script.b64)' | base64 -d > /tmp/ai-studio-test.sh && chmod 700 /tmp/ai-studio-test.sh && QA_TEST_EMAIL='$QA_TEST_EMAIL' bash /tmp/ai-studio-test.sh; rc=\$?; rm -f /tmp/ai-studio-test.sh; exit \$rc"
 
   verify:
     name: Verify public endpoint from runner network
