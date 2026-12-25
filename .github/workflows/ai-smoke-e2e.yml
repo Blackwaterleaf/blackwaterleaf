@@ -14,8 +14,11 @@ concurrency:
 
 jobs:
   smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 20
+    environment:
+      name: production
+      url: https://www.blackwaterleaf.com
     env:
       BASE_URL: https://www.blackwaterleaf.com
       SMOKE_ID: ${{ github.run_id }}-${{ github.run_attempt }}
