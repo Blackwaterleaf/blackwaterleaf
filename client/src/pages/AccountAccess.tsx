@@ -1,6 +1,8 @@
 import { ReferenceHero } from "@/components/ReferenceOverlay";
 import { REFERENCE_ASSETS } from "@/lib/worlds";
 import { Link, useLocation } from "wouter";
+import { googleStartUrl } from "@/const";
+import { safeReturnTo } from "@shared/returnTo";
 import { ArrowLeft, CheckCircle2, KeyRound, Leaf, LockKeyhole, Mail, ShieldCheck, UserPlus } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { trpc } from "@/lib/trpc";
@@ -39,6 +41,8 @@ export default function AccountAccess() {
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const token = useMemo(() => new URLSearchParams(window.location.search).get("token") ?? "", [location]);
+  const returnTo = useMemo(() => safeReturnTo(new URLSearchParams(window.location.search).get("returnTo")), [location]);
+  const afterLogin = returnTo ?? "/profile";
   const isEmailReady = Boolean(status.data?.emailDeliveryConfigured);
   const isWorking = login.isPending || register.isPending || requestReset.isPending || verifyEmail.isPending || resetPassword.isPending;
   const headline = copy[mode];
@@ -81,7 +85,7 @@ export default function AccountAccess() {
       if (mode === "login") {
         await login.mutateAsync({ email, password });
         await utils.auth.me.invalidate();
-        setLocation("/profile");
+        setLocation(afterLogin);
       }
       if (mode === "register") {
         await register.mutateAsync({ email, password, ...(displayName.trim() ? { displayName: displayName.trim() } : {}) });
@@ -96,7 +100,7 @@ export default function AccountAccess() {
         await verifyEmail.mutateAsync({ token });
         await utils.auth.me.invalidate();
         setNotice("Deine E-Mail-Adresse wurde bestätigt. Dein Konto ist jetzt aktiv.");
-        window.setTimeout(() => setLocation("/profile"), 800);
+        window.setTimeout(() => setLocation(afterLogin), 800);
       }
       if (mode === "reset") {
         if (!token) throw new Error("invalid_or_expired_token");
@@ -123,7 +127,7 @@ export default function AccountAccess() {
         <p className="eyebrow">{headline.eyebrow}</p>
         <p className="account-access-intro">{headline.body}</p>
 
-        {mode === "login" || mode === "register" ? <div className="account-google-fallback" role="status"><button className="secondary-action account-google-signin" type="button" onClick={() => window.location.assign("/api/oauth/google/start")}><ShieldCheck size={17} />Mit Google anmelden</button><small>Bereits bestehende Konten werden über deine E-Mail-Adresse erkannt.</small></div> : null}
+        {mode === "login" || mode === "register" ? <div className="account-google-fallback" role="status"><button className="secondary-action account-google-signin" type="button" onClick={() => window.location.assign(googleStartUrl(returnTo))}><ShieldCheck size={17} />Mit Google anmelden</button><small>Bereits bestehende Konten werden über deine E-Mail-Adresse erkannt.</small></div> : null}
         <p className="account-google-note">Hinweis: Du meldest dich direkt bei BlackWaterLeaf an, mit Google oder mit E-Mail und Passwort. Bei der Anmeldung mit Google übermittelt Google deine E-Mail-Adresse und deinen Namen an BlackWaterLeaf. Details in der <Link href="/datenschutz">Datenschutzerklärung</Link>.</p>
         {notice ? <p className="account-success" role="status"><CheckCircle2 size={17} />{notice}</p> : null}
         {error ? <p className="account-error" role="alert">{error}</p> : null}

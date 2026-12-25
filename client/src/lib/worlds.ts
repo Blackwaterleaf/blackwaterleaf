@@ -23,9 +23,11 @@ export const WORLD_CONFIG: Array<{
   href: string;
   titleKey: "world.botany.title" | "world.aquarium.title" | "world.terrarium.title" | "world.assistant.title";
   subtitleKey: "world.botany.subtitle" | "world.aquarium.subtitle" | "world.terrarium.subtitle" | "world.assistant.subtitle";
+  /** Kachel-Status hängt an platform.availability statt an einem Festtext. */
+  availability?: "aiAssistant";
 }> = [
   { number: "01", realm: "botany", imageUrl: WORLD_ASSETS.botany, href: "/world/botany", titleKey: "world.botany.title", subtitleKey: "world.botany.subtitle" },
   { number: "02", realm: "aquarium", imageUrl: WORLD_ASSETS.aquarium, href: "/world/aquarium", titleKey: "world.aquarium.title", subtitleKey: "world.aquarium.subtitle" },
   { number: "03", realm: "terrarium", imageUrl: WORLD_ASSETS.terrarium, href: "/world/terrarium", titleKey: "world.terrarium.title", subtitleKey: "world.terrarium.subtitle" },
-  { number: "04", realm: "assistant", imageUrl: WORLD_ASSETS.botany, href: "/assistant", titleKey: "world.assistant.title", subtitleKey: "world.assistant.subtitle" },
+  { number: "04", realm: "assistant", imageUrl: WORLD_ASSETS.botany, href: "/assistant", titleKey: "world.assistant.title", subtitleKey: "world.assistant.subtitle", availability: "aiAssistant" },
 ];

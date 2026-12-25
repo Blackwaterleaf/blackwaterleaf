@@ -13,6 +13,10 @@ import {
 import { startLogin } from "@/const";
 import { readImageAsBase64 } from "@/lib/files";
 import { trpc } from "@/lib/trpc";
+import { AiAccessNotice, useAiAccess } from "@/components/AiAccess";
+import { clearAssistantDraft, loadAssistantDraft, saveAssistantDraft } from "@/lib/assistantDraft";
+import type { SpeciesIdentificationRealm } from "@shared/species-identification";
+import { readableAssistantError } from "@/lib/assistantErrors";
 import type {
   SpeciesIdentificationCandidate,
   SpeciesIdentificationResult,
@@ -38,44 +42,14 @@ async function withAnalysisTimeout<T>(promise: Promise<T>): Promise<T> {
     if (timer) clearTimeout(timer);
   }
 }
-function readableError(error: unknown) {
-  const message = error instanceof Error ? error.message : "Unbekannter Fehler";
-  const known: Record<string, string> = {
-    assistant_daily_limit_reached:
-      "Dein Tageskontingent ist aufgebraucht. Morgen kannst du weitere Analysen starten.",
-    ai_processing_consent_required:
-      "Bitte erteile zuerst im Profil die Freigabe für KI-Verarbeitung.",
-    database_unavailable:
-      "Die Datenbank ist derzeit nicht erreichbar. Bitte versuche es später erneut.",
-    assistant_request_replayed:
-      "Diese Anfrage wurde schon verarbeitet. Starte bei Bedarf eine neue Analyse.",
-    assistant_provider_unavailable:
-      "Die KI antwortet derzeit nicht. Bitte versuche es in Kürze erneut.",
-    assistant_request_timeout:
-      "Die Bildanalyse hat zu lange gedauert. Bitte nutze ein kleineres oder schärferes Bild und versuche es erneut.",
-    image_compression_failed:
-      "Das Bild konnte nicht für die Analyse verkleinert werden. Bitte wähle ein kleineres Bild.",
-  };
-  return (
-    known[message] ?? `Die Aktion konnte nicht abgeschlossen werden: ${message}`
-  );
-}
+const readableError = readableAssistantError;
 
 export default function SpeciesIdentification() {
   const auth = useAuth();
   const [, navigate] = useLocation();
   const utils = trpc.useUtils();
-  const platform = trpc.platform.availability.useQuery(undefined, {
-    retry: false,
-  });
-  const consents = trpc.profile.consents.useQuery(undefined, {
-    enabled: auth.isAuthenticated,
-    retry: false,
-  });
-  const quota = trpc.assistant.quota.useQuery(undefined, {
-    enabled: auth.isAuthenticated,
-    retry: false,
-  });
+  const access = useAiAccess();
+  const { platform, consents, quota, consent } = access;
   const identify = trpc.assistant.speciesIdentify.useMutation();
   const feedback = trpc.assistant.identificationFeedback.useMutation();
   const collection = trpc.observations.create.useMutation();
@@ -127,11 +101,8 @@ export default function SpeciesIdentification() {
     analysisEpochRef.current === analysisEpoch &&
     (usageId === undefined || resultRef.current?.usageId === usageId);
   const busy = reading || identify.isPending;
-  const consent = Boolean(
-    consents.data?.some(
-      item => item.purpose === "ai_processing" && item.granted
-    )
-  );
+  const [realm, setRealm] = useState<SpeciesIdentificationRealm>("botany");
+  const draftRestored = useRef(false);
   const remaining = auth.isAuthenticated
     ? (quota.data?.remaining ?? null)
     : null;
@@ -149,6 +120,20 @@ export default function SpeciesIdentification() {
   useEffect(() => {
     imageRef.current = images;
   }, [images]);
+  // Bring a pre-login local draft (chosen images + note) back after sign-in.
+  useEffect(() => {
+    if (!auth.isAuthenticated || draftRestored.current || images.length) return;
+    draftRestored.current = true;
+    void loadAssistantDraft().then(draft => {
+      if (!draft) return;
+      const files = draft.files.filter(file => mimeTypes.has(file.type) && file.size > 0).slice(0, 3);
+      if (!files.length) return;
+      setImages(files.map(file => ({ id: newId(), file, url: URL.createObjectURL(file) })));
+      setNote(draft.note.slice(0, 2000));
+      setSelected(Math.max(0, Math.min(draft.selected, files.length - 1)));
+    });
+    void clearAssistantDraft();
+  }, [auth.isAuthenticated, images.length]);
   useEffect(
     () => () =>
       imageRef.current.forEach(image => URL.revokeObjectURL(image.url)),
@@ -266,6 +251,7 @@ export default function SpeciesIdentification() {
           clientRequestId: newId(),
           images: encoded,
           note: note.trim() || undefined,
+          realm,
         })
       );
       if (!hasCurrentAnalysis(ownerId, identityEpoch, analysisEpoch)) return;
@@ -330,7 +316,7 @@ export default function SpeciesIdentification() {
     const analysisEpoch = analysisEpochRef.current;
     const usageId = activeResult.usageId;
     const candidate = {
-      realm: candidateAtSubmit.realm,
+      realm: candidateAtSubmit.realm ?? realm,
       commonNames: [...candidateAtSubmit.commonNames],
       scientificName: candidateAtSubmit.scientificName,
     };
@@ -414,11 +400,16 @@ export default function SpeciesIdentification() {
                       : null;
   const statusAction =
     !auth.isAuthenticated && !auth.loading ? (
-      <button type="button" onClick={startLogin}>
+      <button
+        type="button"
+        onClick={() => {
+          void saveAssistantDraft({ files: imageRef.current.map(image => image.file), note, selected }).finally(() => startLogin("/assistant"));
+        }}
+      >
         Anmelden
       </button>
-    ) : auth.isAuthenticated && !consent ? (
-      <Link href="/profile/settings#profile-display-settings">Freigabe in den Einstellungen verwalten</Link>
+    ) : auth.isAuthenticated && consents.isSuccess && !consent ? (
+      <span>Erteile oben mit einem Klick die KI-Freigabe.</span>
     ) : quota.isError ? (
       <button type="button" onClick={() => void quota.refetch()}>
         Kontingent erneut laden
@@ -427,6 +418,17 @@ export default function SpeciesIdentification() {
 
   return (
     <>
+      <AiAccessNotice
+        access={access}
+        returnTo="/assistant"
+        onBeforeLogin={() => saveAssistantDraft({ files: imageRef.current.map(image => image.file), note, selected })}
+      />
+      <div className="assistant-realm-picker" role="group" aria-label="Bereich für die Bestimmung">
+        <span>Bereich:</span>
+        {([["botany", "Pflanzen"], ["aquarium", "Aquarium"], ["terrarium", "Terrarium"]] as const).map(([value, label]) => (
+          <button key={value} type="button" className={realm === value ? "active" : ""} aria-pressed={realm === value} onClick={() => setRealm(value)}>{label}</button>
+        ))}
+      </div>
       <SpeciesIdentificationView
         images={images}
         selected={selected}
