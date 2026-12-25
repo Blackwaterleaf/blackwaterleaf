@@ -16,7 +16,7 @@ const assistantRouter = readFileSync(
 describe("canonical species-identification interface", () => {
   it("mounts the new species-identification experience at the canonical KI route", () => {
     expect(app).toMatch(
-      /path=\{"\/assistant"\}\s+component=\{SpeciesIdentification\}/
+      /path=\{"\/assistant"\}\s+component=\{AiHub\}/
     );
     expect(app).toMatch(
       /path=\{"\/assistant\/identify"\}\s+component=\{SpeciesIdentification\}/

@@ -35,3 +35,6 @@ export const decodeOAuthState = (state: string): OAuthState => {
   }
   return { redirectUri: decoded };
 };
+
+// Current privacy policy version users consent to (privacy page / profile settings).
+export const PRIVACY_POLICY_VERSION = "privacy-2026-09-16-v1";

@@ -116,6 +116,7 @@ describe("focused pages without activity dashboards", () => {
     const view = source("client/src/components/SpeciesIdentificationView.tsx");
     expect(view).not.toContain("identification-quota");
     expect(view).not.toContain("<Quota");
-    expect(source("client/src/pages/SpeciesIdentification.tsx")).toContain("trpc.assistant.quota.useQuery");
+    expect(source("client/src/components/AiAccess.tsx")).toContain("trpc.assistant.quota.useQuery");
+    expect(source("client/src/pages/SpeciesIdentification.tsx")).toContain("useAiAccess()");
   });
 });

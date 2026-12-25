@@ -4,10 +4,12 @@ import { midImage, srcSetFor } from "@/lib/imageSrcSets";
 import { REFERENCE_ASSETS, WORLD_CONFIG } from "@/lib/worlds";
 import { ArrowUpRight, BookOpenText, Leaf } from "lucide-react";
 import { Link } from "wouter";
+import { trpc } from "@/lib/trpc";
 import "@/styles/explore-reference.css";
 
 export default function Explore() {
   const { t, locale } = useI18n();
+  const availability = trpc.platform.availability.useQuery(undefined, { retry: false, refetchOnWindowFocus: false });
 
   return (
     <div className="explore-reference">
@@ -27,17 +29,20 @@ export default function Explore() {
           <i aria-hidden="true" />
         </div>
         <div className="explore-reference__worlds">
-          {WORLD_CONFIG.map(world => (
-            <Link key={world.href} href={world.href} className={`explore-world-card explore-world-card--${world.realm}`}>
+          {WORLD_CONFIG.map(world => {
+            const unavailable = world.availability === "aiAssistant" && availability.data?.aiAssistant !== "available";
+            return (
+            <Link key={world.href} href={world.href} className={`explore-world-card explore-world-card--${world.realm}`} data-ai-state={world.availability ? (unavailable ? "unavailable" : "available") : undefined}>
               <img src={midImage(world.imageUrl)} srcSet={srcSetFor(world.imageUrl)} sizes="(max-width: 600px) 92vw, 460px" alt={HOME_WORLD_IMAGE_ALTS[locale][world.realm]} loading="lazy" decoding="async" />
               <span className="explore-world-card__shade" aria-hidden="true" />
               <span className="explore-world-card__copy">
                 <strong>{t(world.titleKey)}</strong>
-                <small>{t(world.subtitleKey)}</small>
+                <small>{unavailable ? t("world.assistant.unavailable") : t(world.subtitleKey)}</small>
               </span>
               <ArrowUpRight className="explore-world-card__arrow" size={18} aria-hidden="true" />
             </Link>
-          ))}
+            );
+          })}
         </div>
       </section>
 

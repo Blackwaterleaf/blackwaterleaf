@@ -75,7 +75,7 @@ describe("reference-overlay routes", () => {
       expect(page(file)).toContain("ReferenceEmptyState");
     expect(page("Profile.tsx")).toContain("reference-page--botany");
     expect(app).toMatch(
-      /path=\{"\/assistant"\}\s+component=\{SpeciesIdentification\}/
+      /path=\{"\/assistant"\}\s+component=\{AiHub\}/
     );
     expect(speciesView).toContain("identification-banner");
     expect(existsSync(resolve(root, "client/src/pages/Assistant.tsx"))).toBe(

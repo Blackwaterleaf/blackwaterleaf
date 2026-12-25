@@ -36,6 +36,7 @@ const MapArea = lazy(() => import("./pages/MapArea"));
 const SpeciesIdentification = lazy(
   () => import("./pages/SpeciesIdentification")
 );
+const AiHub = lazy(() => import("./pages/AiHub"));
 const Impressum = lazy(() =>
   import("./pages/Legal").then(m => ({ default: m.Impressum }))
 );
@@ -88,7 +89,7 @@ function Router() {
                 path={"/assistant/identify"}
                 component={SpeciesIdentification}
               />
-              <Route path={"/assistant"} component={SpeciesIdentification} />
+              <Route path={"/assistant"} component={AiHub} />
               <Route path={"/profile/settings"} component={Profile} />
               <Route path={"/profile"} component={Profile} />
               <Route

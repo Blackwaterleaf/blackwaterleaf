@@ -59,7 +59,7 @@ describe("honest UI state contract", () => {
   it("declares real feed, knowledge and protected KI-identification states", () => {
     const community = routeSource("Community.tsx");
     const knowledge = routeSource("Knowledge.tsx");
-    const speciesIdentification = routeSource("SpeciesIdentification.tsx");
+    const speciesIdentification = routeSource("SpeciesIdentification.tsx") + readFileSync(new URL("../client/src/components/AiAccess.tsx", import.meta.url), "utf8");
     for (const token of [
       'code="FEED/CONNECT"',
       'code="FEED/ERROR"',

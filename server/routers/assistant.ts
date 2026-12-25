@@ -8,10 +8,14 @@ import {
 } from "../../drizzle/schema";
 import { aquariumDetailsSchema } from "../../shared/blackwaterleaf-contract-v1";
 import {
-  speciesIdentificationModelOutputSchema,
+  SPECIES_JSON_INSTRUCTION,
+  extractJsonPayload,
+  normalizeSpeciesModelOutput,
   speciesIdentificationResultSchema,
   speciesIdentifyInputSchema,
   type SpeciesIdentificationInput,
+  type SpeciesIdentificationModelOutput,
+  type SpeciesIdentificationRealm,
 } from "../../shared/species-identification";
 import { getAssistantReadiness } from "../assistantReadiness";
 import { getDb } from "../db";
@@ -88,6 +92,37 @@ function responseText(content: string | unknown[]) {
     .filter(Boolean)
     .join("\n")
     .trim();
+}
+
+/**
+ * Structured, privacy-safe server log for failed assistant requests. Contains
+ * only the operation, usage id, model and an error code – never prompts,
+ * images, answers or user data.
+ */
+export function logAssistantFailure(
+  event: string,
+  details: { operation: AssistantOperation; usageId?: number; model: string; code: string }
+) {
+  try {
+    console.error(
+      JSON.stringify({
+        event,
+        ts: new Date().toISOString(),
+        operation: details.operation,
+        usageId: details.usageId ?? null,
+        model: details.model,
+        code: details.code.slice(0, 120),
+      })
+    );
+  } catch {
+    console.error("[Assistant] request failed", event);
+  }
+}
+
+function assistantErrorCode(error: unknown) {
+  if (error instanceof TRPCError) return error.message || error.code;
+  if (error instanceof Error) return error.name === "LlmTimeoutError" ? "assistant_request_timeout" : error.message;
+  return "assistant_unknown_error";
 }
 
 function isDuplicateKey(error: unknown) {
@@ -286,6 +321,12 @@ async function generateAnswer(
         "Hinweis: Die Antwort ist allgemeine Information und keine fachliche Diagnose oder Notfallberatung.",
     };
   } catch (error) {
+    logAssistantFailure("assistant_chat_failed", {
+      operation: "chat",
+      usageId: reservation.usageId,
+      model: ASSISTANT_MODEL,
+      code: assistantErrorCode(error),
+    });
     await releaseRequest(reservation);
     throw error;
   }
@@ -310,25 +351,49 @@ export function validateSpeciesIdentificationImages(
   return { images: validated, totalBytes };
 }
 
-export function parseSpeciesIdentificationModelOutput(content: string) {
-  let parsed: unknown;
+export function parseSpeciesIdentificationModelOutput(
+  content: string,
+  fallbackRealm: SpeciesIdentificationRealm = "botany"
+): SpeciesIdentificationModelOutput {
+  let payload: unknown = null;
   try {
-    parsed = JSON.parse(content);
+    payload = JSON.parse(content);
   } catch {
+    payload = extractJsonPayload(content);
+  }
+  const normalized = payload === null ? null : normalizeSpeciesModelOutput(payload, fallbackRealm);
+  if (!normalized) {
     throw new TRPCError({
       code: "INTERNAL_SERVER_ERROR",
       message: "species_identification_invalid_model_response",
     });
   }
+  return normalized;
+}
 
-  const result = speciesIdentificationModelOutputSchema.safeParse(parsed);
-  if (!result.success) {
-    throw new TRPCError({
-      code: "INTERNAL_SERVER_ERROR",
-      message: "species_identification_invalid_model_response",
-    });
-  }
-  return result.data;
+/**
+ * Second, text-only attempt when the first vision answer cannot be parsed:
+ * asks the model to convert its own answer into the exact JSON format. Costs
+ * no additional quota because it reuses the same reservation.
+ */
+async function repairSpeciesModelOutput(
+  rawOutput: string,
+  fallbackRealm: SpeciesIdentificationRealm
+): Promise<SpeciesIdentificationModelOutput> {
+  const repair = await invokeLLM({
+    model: ASSISTANT_MODEL,
+    maxTokens: 1_200,
+    responseFormat: { type: "json_object" },
+    messages: [
+      {
+        role: "system",
+        content: `${SPECIES_JSON_INSTRUCTION} Konvertiere die folgende Antwort in dieses JSON-Format. Übernimm nur Arten, die in der Antwort genannt wurden; erfinde keine neuen Arten, Merkmale oder Prozentwerte. Wenn kein Kandidat erkennbar ist, liefere {"candidates":[]}.`,
+      },
+      { role: "user", content: rawOutput.slice(0, 4_000) || "(leer)" },
+    ],
+  });
+  const repairedRaw = responseText(repair.choices[0]?.message.content ?? "");
+  return parseSpeciesIdentificationModelOutput(repairedRaw, fallbackRealm);
 }
 
 async function identifySpecies(
@@ -337,12 +402,13 @@ async function identifySpecies(
   input: SpeciesIdentificationInput,
   images: ReturnType<typeof validateSpeciesIdentificationImages>["images"]
 ) {
+  const realmHint: SpeciesIdentificationRealm = input.realm ?? "botany";
   const imageContent: Message["content"] = [
     {
       type: "text",
       text: input.note
-        ? `Zusatzinformation der Person: ${input.note}`
-        : "Bitte prüfe ausschließlich die beigefügten Bilder.",
+        ? `Kontextbereich: ${realmHint}. Zusatzinformation der Person: ${input.note}`
+        : `Kontextbereich: ${realmHint}. Bitte prüfe ausschließlich die beigefügten Bilder.`,
     },
     ...images.map(image => ({
       type: "image_url" as const,
@@ -361,13 +427,24 @@ async function identifySpecies(
       messages: [
         {
           role: "system",
-          content: `${safetySystemPrompt} Du führst zusätzlich eine vorsichtige BlackWaterLeaf Artenbestimmung durch. Analysiere nur sichtbare Merkmale und die ausdrücklich gelieferte Notiz aus bis zu drei Bildern. Die Bilddaten werden nur für diese Anfrage verarbeitet und nicht gespeichert. Gib ausschließlich ein JSON-Objekt nach diesem Format zurück: {\"candidates\":[{\"scientificName\":string,\"commonNames\":string[],\"confidence\":number|null,\"features\":string[],\"realm\":\"botany\"|\"aquarium\"|\"terrarium\"}]}. Gib 0 bis höchstens 3 plausible Kandidaten zurück. Wenn die Bilder keine vorsichtige Einordnung zulassen, liefere {\"candidates\":[]}. Erfinde niemals Arten, Verkaufsnamen, Merkmale oder Prozentwerte. confidence ist nur eine vorsichtige Modellschätzung von 0 bis 100 und muss null sein, wenn keine begründete Schätzung möglich ist. Eine Art darf nie als gesichert dargestellt werden. commonNames enthält ausschließlich gebräuchliche oder im Handel verwendete Namen, wenn solche tatsächlich bekannt sind. features enthält nur im Bild erkennbare oder aus der Notiz stammende Unterscheidungsmerkmale. Halte die allgemeinen Sicherheitsregeln auch bei den JSON-Strings ein; bei Giftigkeits-, Tierwohl- oder dringenden Sicherheitsrisiken benenne ausschließlich vorsichtige nächste Schritte oder empfehle eine geeignete Fachperson.`,
+          content: `${safetySystemPrompt} Du führst zusätzlich eine vorsichtige BlackWaterLeaf Artenbestimmung durch. Analysiere nur sichtbare Merkmale und die ausdrücklich gelieferte Notiz aus bis zu drei Bildern. Die Bilddaten werden nur für diese Anfrage verarbeitet und nicht gespeichert. Gib ausschließlich ein JSON-Objekt nach diesem Format zurück: {\"candidates\":[{\"scientificName\":string,\"commonNames\":string[],\"confidence\":number|null,\"features\":string[],\"realm\":\"botany\"|\"aquarium\"|\"terrarium\"}]}. Gib 0 bis höchstens 3 plausible Kandidaten zurück. Wenn die Bilder keine vorsichtige Einordnung zulassen, liefere {\"candidates\":[]}. Erfinde niemals Arten, Verkaufsnamen, Merkmale oder Prozentwerte. Setze realm auf den passenden Bereich (${realmHint}, sofern nicht eindeutig anders). Antworte nur mit dem JSON-Objekt, ohne Markdown oder Codeblöcke. confidence ist nur eine vorsichtige Modellschätzung von 0 bis 100 und muss null sein, wenn keine begründete Schätzung möglich ist. Eine Art darf nie als gesichert dargestellt werden. commonNames enthält ausschließlich gebräuchliche oder im Handel verwendete Namen, wenn solche tatsächlich bekannt sind. features enthält nur im Bild erkennbare oder aus der Notiz stammende Unterscheidungsmerkmale. Halte die allgemeinen Sicherheitsregeln auch bei den JSON-Strings ein; bei Giftigkeits-, Tierwohl- oder dringenden Sicherheitsrisiken benenne ausschließlich vorsichtige nächste Schritte oder empfehle eine geeignete Fachperson.`,
         },
         { role: "user", content: imageContent },
       ],
     });
     const rawOutput = responseText(response.choices[0]?.message.content ?? "");
-    const output = parseSpeciesIdentificationModelOutput(rawOutput);
+    let output: SpeciesIdentificationModelOutput;
+    try {
+      output = parseSpeciesIdentificationModelOutput(rawOutput, realmHint);
+    } catch (parseError) {
+      logAssistantFailure("assistant_species_identify_parse_retry", {
+        operation: "species_identify",
+        usageId: reservation.usageId,
+        model: response.model || ASSISTANT_MODEL,
+        code: `${assistantErrorCode(parseError)} (${rawOutput.length} chars)`,
+      });
+      output = await repairSpeciesModelOutput(rawOutput, realmHint);
+    }
     const model = response.model || ASSISTANT_MODEL;
     const xpAwarded = await completeRequest(
       reservation,
@@ -385,6 +462,12 @@ async function identifySpecies(
       xpAwarded,
     });
   } catch (error) {
+    logAssistantFailure("assistant_species_identify_failed", {
+      operation: "species_identify",
+      usageId: reservation.usageId,
+      model: ASSISTANT_MODEL,
+      code: assistantErrorCode(error),
+    });
     await releaseRequest(reservation);
     throw error;
   }

@@ -7,7 +7,7 @@ import { AlertTriangle, Camera, Languages, LockKeyhole, LogOut, Ruler, Save, Shi
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useLocation } from "wouter";
 
-const POLICY_VERSION = "privacy-2026-09-16-v1";
+import { PRIVACY_POLICY_VERSION as POLICY_VERSION } from "@shared/const";
 type ProfileForm = {
   name: string;
   username: string;

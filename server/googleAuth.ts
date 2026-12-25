@@ -10,6 +10,7 @@
  * the user. Only Google accounts with a verified e-mail address are accepted.
  */
 import { COOKIE_NAME, OAUTH_STATE_COOKIE } from "@shared/const";
+import { safeReturnTo } from "../shared/returnTo";
 import { parse as parseCookieHeader } from "cookie";
 import { randomBytes } from "crypto";
 import { eq, sql } from "drizzle-orm";
@@ -59,7 +60,9 @@ export function registerGoogleAuthRoutes(app: Express) {
       return;
     }
     const nonce = randomBytes(32).toString("hex");
-    res.cookie(OAUTH_STATE_COOKIE, nonce, {
+    const returnTo = safeReturnTo(queryParam(req, "returnTo"));
+    // "<nonce>|<encoded return path>"; the nonce part stays unchanged.
+    res.cookie(OAUTH_STATE_COOKIE, returnTo ? `${nonce}|${encodeURIComponent(returnTo)}` : nonce, {
       httpOnly: true,
       secure: true,
       sameSite: "lax",
@@ -87,11 +90,13 @@ export function registerGoogleAuthRoutes(app: Express) {
     }
     const code = queryParam(req, "code");
     const state = queryParam(req, "state");
-    const expectedNonce = parseCookieHeader(req.headers.cookie ?? "")[OAUTH_STATE_COOKIE];
+    const stateCookie = parseCookieHeader(req.headers.cookie ?? "")[OAUTH_STATE_COOKIE];
+    const [expectedNonce, encodedReturnTo] = (stateCookie ?? "").split("|");
     if (!code || !state || !expectedNonce || state !== expectedNonce) {
       fail(res, "state");
       return;
     }
+    const returnTo = encodedReturnTo ? safeReturnTo(decodeURIComponent(encodedReturnTo)) : null;
     res.clearCookie(OAUTH_STATE_COOKIE, { path: "/", secure: true, sameSite: "lax" });
 
     try {
@@ -164,7 +169,7 @@ export function registerGoogleAuthRoutes(app: Express) {
         expiresInMs: SESSION_MS,
       });
       res.cookie(COOKIE_NAME, sessionToken, { ...getSessionCookieOptions(req), maxAge: SESSION_MS });
-      res.redirect(302, "/profile");
+      res.redirect(302, returnTo ?? "/profile");
     } catch (error) {
       console.error("[GoogleAuth] Callback failed", String(error));
       fail(res, "failed");

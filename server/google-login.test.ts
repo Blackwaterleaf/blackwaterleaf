@@ -141,9 +141,12 @@ describe("Manus login removed", () => {
     expect(index).toContain('app.all("/api/oauth/callback"');
     expect(index).toContain("status(410)");
     expect(helper).not.toContain("VITE_OAUTH_PORTAL_URL");
-    expect(helper).toContain('window.location.assign("/login")');
+    expect(helper).toContain("export const startLogin");
+    expect(helper).toContain('"/login"');
+    expect(helper).toContain("/api/oauth/google/start");
+    expect(helper).toContain("safeReturnTo");
     expect(accountAccess).toContain("Mit Google anmelden");
-    expect(accountAccess).toContain("/api/oauth/google/start");
+    expect(accountAccess).toContain("googleStartUrl(returnTo)");
     expect(accountAccess).not.toMatch(/mit manus anmelden/i);
   });
 });
