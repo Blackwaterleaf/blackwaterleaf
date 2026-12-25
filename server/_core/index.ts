@@ -3,6 +3,7 @@ import express from "express";
 import { createServer } from "http";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerGoogleAuthRoutes } from "../googleAuth";
+import { handleLocalMobileLogin } from "../localMobileAuth";
 import { registerStorageProxy } from "./storageProxy";
 import { assertProductionRuntimeConfiguration } from "./env";
 import { checkDatabase } from "../db";
@@ -57,6 +58,8 @@ async function startServer() {
       );
   });
   registerGoogleAuthRoutes(app);
+  app.use("/api/auth/mobile/local-login", localAuthRateLimiter);
+  app.post("/api/auth/mobile/local-login", handleLocalMobileLogin);
   app.use(
     [
       "/api/trpc/auth.register",
