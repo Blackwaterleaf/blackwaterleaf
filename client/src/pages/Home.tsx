@@ -63,7 +63,6 @@ export default function Home() {
     <div className="home-stack">
 
       <section className="home-hero hero-scene" style={{ backgroundImage: `url(${WORLD_ASSETS.botany})` }}>
-        <span className="hero-light" aria-hidden="true" />
         <div className="hero-copy">
           <p className="eyebrow">{copy.welcome}</p>
           <h1 className="home-reference-title">{t("home.hero.title")}</h1>

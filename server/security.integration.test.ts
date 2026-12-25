@@ -95,6 +95,7 @@ describe("session application binding", () => {
       openId: "verified-account",
       appId: "foreign-application",
       name: "Verified account",
+      provider: "local",
     });
     await expect(sdk.verifySession(foreignToken)).resolves.toBeNull();
   });

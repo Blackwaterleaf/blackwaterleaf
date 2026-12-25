@@ -120,8 +120,6 @@ export function AppShell({ children }: PropsWithChildren) {
 
   return (
     <div className="app-frame">
-      <div className="ambient-grid" aria-hidden="true" />
-      <div className="scanlines" aria-hidden="true" />
       <header className="top-shell">
         <Link
           href="/"

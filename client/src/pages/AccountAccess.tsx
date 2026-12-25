@@ -121,7 +121,6 @@ export default function AccountAccess() {
         <Link href="/" className="account-back"><ArrowLeft size={16} /> Zurück zu BlackWaterLeaf</Link>
         <div className="account-access-mark"><Leaf size={24} /></div>
         <p className="eyebrow">{headline.eyebrow}</p>
-        <h1 className="glitch-title" data-text={headline.title}>{headline.title}</h1>
         <p className="account-access-intro">{headline.body}</p>
 
         {mode === "login" || mode === "register" ? <div className="account-google-fallback" role="status"><button className="secondary-action account-google-signin" type="button" onClick={() => window.location.assign("/api/oauth/google/start")}><ShieldCheck size={17} />Mit Google anmelden</button><small>Bereits bestehende Konten werden über deine E-Mail-Adresse erkannt.</small></div> : null}
