@@ -253,7 +253,6 @@ export default function SpeciesIdentification() {
       setFeedbackSent(false);
       setAddedNames(new Set());
       void utils.assistant.quota.invalidate();
-      void utils.gamification.summary.invalidate();
       window.scrollTo({ top: 0, behavior: "instant" });
     } catch (reason) {
       if (!hasCurrentAnalysis(ownerId, identityEpoch, analysisEpoch)) return;
@@ -397,7 +396,7 @@ export default function SpeciesIdentification() {
         Anmelden
       </button>
     ) : auth.isAuthenticated && !consent ? (
-      <Link href="/profile">Freigabe im Profil verwalten</Link>
+      <Link href="/profile/settings#profile-display-settings">Freigabe in den Einstellungen verwalten</Link>
     ) : quota.isError ? (
       <button type="button" onClick={() => void quota.refetch()}>
         Kontingent erneut laden

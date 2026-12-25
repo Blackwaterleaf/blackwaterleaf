@@ -53,30 +53,6 @@ export type IdentificationViewProps = {
   feedbackBusy: boolean;
 };
 
-function Quota({
-  remaining,
-  limit,
-  quotaError,
-}: Pick<IdentificationViewProps, "remaining" | "limit" | "quotaError">) {
-  return (
-    <span
-      className="identification-quota"
-      aria-label={
-        remaining === null
-          ? "Bestimmungskontingent nicht verfügbar"
-          : `${remaining} von ${limit} Bestimmungen noch frei`
-      }
-      title={
-        quotaError
-          ? "Kontingent konnte nicht geladen werden"
-          : "Heute noch freie Bestimmungen"
-      }
-    >
-      <strong>{remaining ?? "—"}</strong>
-      <span>/{limit}</span>
-    </span>
-  );
-}
 function ScanFrame({
   children,
   className = "",
@@ -124,12 +100,6 @@ function Information({ shouldReduceMotion }: { shouldReduceMotion: boolean }) {
         Ansichten sind kein Muss, unterstützen aber die KI. Maximal 8 MB
         insgesamt · JPG, PNG oder WebP.
       </p>
-      <h3>Bestimmungslimit</h3>
-      <p>
-        Pro Tag sind maximal zehn erfolgreiche KI-Anfragen kostenlos möglich.
-        Die Zahl im Kreis zeigt dir, wie viele noch frei sind. Dein Konto und
-        deine Freigaben verwaltest du im <Link href="/profile">Profil</Link>.
-      </p>
       <h3>KI</h3>
       <p>
         Auch die KI kann Fehler machen. Ergebnisse sind Vorschläge und sollten
@@ -142,7 +112,7 @@ function Information({ shouldReduceMotion }: { shouldReduceMotion: boolean }) {
       <p>
         Mit deiner Bewertung und Anmerkung im Ergebnis hilfst du, die Bestimmung
         zu verbessern.{" "}
-        <Link href="/profile/settings#profile-tools">
+        <Link href="/profile/settings#profile-display-settings">
           Freigaben und Einstellungen
         </Link>{" "}
         · <Link href="/knowledge">Datenbank und Quellen</Link>
@@ -251,7 +221,6 @@ export function SpeciesIdentificationView(props: IdentificationViewProps) {
           className={`identification-photo ${visibleResult ? "identification-photo--gallery" : ""}`}
         >
           {visibleResult && backButton}
-          <Quota {...props} />
           <span className="identification-photo__eyebrow">
             {visibleResult ? "ANALYSIERTE BILDER" : "DEINE BILDER"}
           </span>
@@ -419,7 +388,6 @@ export function SpeciesIdentificationView(props: IdentificationViewProps) {
               >
                 <Plus />
               </button>
-              <small>{props.images.length}/3 Bilder</small>
             </div>
             <label className="identification-note">
               <span>Notizen für die KI:</span>

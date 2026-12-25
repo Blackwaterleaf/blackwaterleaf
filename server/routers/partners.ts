@@ -1,6 +1,7 @@
 import { randomUUID } from "crypto";
 import { TRPCError } from "@trpc/server";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, notExists, or, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/mysql-core";
 import { z } from "zod";
 import { partnerAuthorizations, partnerPlacements, partnerProductImages, partnerProducts, partnerProfiles } from "../../drizzle/schema";
 import { partnerProductInputSchema } from "../../shared/blackwaterleaf-contract-v1";
@@ -146,6 +147,144 @@ export type PublicMarketplaceProduct = {
 export type PublicMarketplaceProductDetail = PublicMarketplaceProduct & {
   gallery: Array<{ id: number; position: number; imageUrl: string; altText: string | null }>;
 };
+
+const marketplacePageInput = z.object({
+  page: z.number().int().min(0).max(10_000).default(0),
+  limit: z.number().int().min(1).max(12).default(12),
+  search: z.string().trim().max(200).default(""),
+  partnerId: z.number().int().positive().optional(),
+  category: z.string().max(100).optional(),
+});
+
+export type PublicMarketplacePage = {
+  products: PublicMarketplaceProduct[];
+  hasNextPage: boolean;
+  partners: Array<{ id: number; name: string }>;
+  categories: string[];
+};
+
+async function getPublicMarketplacePage(
+  db: Database,
+  input: z.infer<typeof marketplacePageInput>,
+): Promise<PublicMarketplacePage> {
+  const partnerRows = await db
+    .select({
+      partnerId: partnerProfiles.id,
+      partnerName: partnerProfiles.displayName,
+      partnerType: partnerProfiles.partyType,
+      partnerUrl: partnerProfiles.destinationUrl,
+      disclosureLabel: partnerProfiles.disclosureLabel,
+      placementStatus: partnerPlacements.status,
+      startsAt: partnerPlacements.startsAt,
+      endsAt: partnerPlacements.endsAt,
+    })
+    .from(partnerPlacements)
+    .innerJoin(partnerProfiles, eq(partnerPlacements.partnerId, partnerProfiles.id))
+    .where(and(
+      eq(partnerPlacements.placement, "home"),
+      eq(partnerPlacements.status, "active"),
+      eq(partnerProfiles.status, "approved"),
+    ));
+  const emptyPage: PublicMarketplacePage = { products: [], hasNextPage: false, partners: [], categories: [] };
+  if (!partnerRows.length) return emptyPage;
+
+  // Only the latest event per candidate partner matters; do not load the
+  // authorization history or replace the publication gate with a past grant.
+  const newerAuthorization = alias(partnerAuthorizations, "marketplace_newer_authorization");
+  const authorizations = await db
+    .select({ partnerId: partnerAuthorizations.partnerId, state: partnerAuthorizations.state })
+    .from(partnerAuthorizations)
+    .where(and(
+      inArray(partnerAuthorizations.partnerId, partnerRows.map(partner => partner.partnerId)),
+      notExists(db.select({ id: newerAuthorization.id }).from(newerAuthorization).where(and(
+        eq(newerAuthorization.partnerId, partnerAuthorizations.partnerId),
+        or(
+          gt(newerAuthorization.createdAt, partnerAuthorizations.createdAt),
+          and(eq(newerAuthorization.createdAt, partnerAuthorizations.createdAt), gt(newerAuthorization.id, partnerAuthorizations.id)),
+        ),
+      ))),
+    ));
+  const latestAuthorizations = new Map(authorizations.map(event => [event.partnerId, event.state]));
+  const now = Date.now();
+  const eligiblePartners = new Map(partnerRows.filter(partner => hasActivePartnerPublication({
+    partnerStatus: "approved",
+    authorizationState: latestAuthorizations.get(partner.partnerId) ?? "missing",
+    placementStatus: partner.placementStatus,
+    startsAt: partner.startsAt,
+    endsAt: partner.endsAt,
+    now,
+  })).map(partner => [partner.partnerId, partner]));
+  if (!eligiblePartners.size) return emptyPage;
+
+  const publicProducts = and(
+    inArray(partnerProducts.partnerId, Array.from(eligiblePartners.keys())),
+    eq(partnerProducts.status, "active"),
+  );
+  // Escape LIKE metacharacters so the search remains a literal substring,
+  // including on databases configured without backslash escapes.
+  const searchPattern = `%${input.search.toLowerCase().replace(/[!%_]/g, "!$&")}%`;
+  const searchFilter = input.search ? or(...[
+    partnerProducts.title,
+    partnerProducts.description,
+    partnerProducts.sourceVendor,
+    partnerProducts.productType,
+    partnerProducts.marketplaceCategory,
+    partnerProfiles.displayName,
+  ].map(column => sql`lower(${column}) like ${searchPattern} escape '!'`)) : undefined;
+  const [rows, partnerOptions, categoryOptions] = await Promise.all([
+    db.select({
+      id: partnerProducts.id,
+      partnerId: partnerProducts.partnerId,
+      title: partnerProducts.title,
+      description: partnerProducts.description,
+      destinationUrl: partnerProducts.destinationUrl,
+      priceLabel: partnerProducts.priceLabel,
+      imageStorageKey: partnerProducts.imageStorageKey,
+      imageAltText: partnerProducts.imageAltText,
+      sourceVendor: partnerProducts.sourceVendor,
+      marketplaceCategory: partnerProducts.marketplaceCategory,
+      productType: partnerProducts.productType,
+      variantSummary: partnerProducts.variantSummary,
+      variantCount: partnerProducts.variantCount,
+      seoTitle: partnerProducts.seoTitle,
+      seoDescription: partnerProducts.seoDescription,
+    })
+      .from(partnerProducts)
+      .innerJoin(partnerProfiles, eq(partnerProducts.partnerId, partnerProfiles.id))
+      .where(and(
+        publicProducts,
+        input.partnerId === undefined ? undefined : eq(partnerProducts.partnerId, input.partnerId),
+        input.category === undefined ? undefined : eq(partnerProducts.marketplaceCategory, input.category),
+        searchFilter,
+      ))
+      .orderBy(desc(partnerProducts.updatedAt), desc(partnerProducts.id))
+      .limit(input.limit + 1)
+      .offset(input.page * input.limit),
+    db.selectDistinct({ id: partnerProducts.partnerId }).from(partnerProducts).where(publicProducts),
+    db.selectDistinct({ category: partnerProducts.marketplaceCategory }).from(partnerProducts).where(publicProducts),
+  ]);
+  const products = await Promise.all(rows.slice(0, input.limit).map(async ({ imageStorageKey, ...product }) => {
+    const partner = eligiblePartners.get(product.partnerId)!;
+    return {
+      ...product,
+      partnerName: partner.partnerName,
+      partnerType: partner.partnerType,
+      partnerUrl: partner.partnerUrl,
+      disclosureLabel: partner.disclosureLabel,
+      imageUrl: imageStorageKey ? await storageGetSignedUrl(imageStorageKey) : null,
+    } satisfies PublicMarketplaceProduct;
+  }));
+  return {
+    products,
+    hasNextPage: rows.length > input.limit,
+    // Metadata is global to the eligible active catalogue, not just this page
+    // or the current filters. Neither DISTINCT query loads product payloads.
+    partners: partnerOptions.map(({ id }) => ({ id, name: eligiblePartners.get(id)!.partnerName }))
+      .sort((first, second) => first.name.localeCompare(second.name, "de") || first.id - second.id),
+    categories: categoryOptions.map(({ category }) => category).filter((category): category is string => Boolean(category))
+      .sort((first, second) => first.localeCompare(second, "de")),
+  };
+}
 
 /**
  * A marketplace entry is an external partner offer, not an in-app sale. The
@@ -337,6 +476,13 @@ export const partnersRouter = router({
     const db = await requireDatabase();
     return getPublicMarketplaceProducts(db);
   }),
+
+  marketplacePage: publicProcedure
+    .input(marketplacePageInput)
+    .query(async ({ input }) => {
+      const db = await requireDatabase();
+      return getPublicMarketplacePage(db, input);
+    }),
 
   marketplaceProduct: publicProcedure
     .input(z.object({ id: z.number().int().positive() }))

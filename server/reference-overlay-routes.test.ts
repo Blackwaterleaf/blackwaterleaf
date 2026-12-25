@@ -84,7 +84,8 @@ describe("reference-overlay routes", () => {
   });
 
   it("routes every AI card to the real identification page instead of a hardcoded placeholder", () => {
-    expect(page("FlowDestination.tsx")).toContain('href: "/assistant"');
+    expect(page("FlowDestination.tsx")).not.toContain('href: "/assistant"');
+    expect(page("FlowDestination.tsx")).not.toContain("platform.availability.useQuery");
     expect(page("Realm.tsx")).toContain('href: "/assistant"');
     expect(page("FlowDestination.tsx")).not.toContain(
       'Bildbestimmung wird vorbereitet'
@@ -96,7 +97,7 @@ describe("reference-overlay routes", () => {
       expect(source).not.toContain("KI kommt noch");
     }
     expect(overlay).toContain('action.status ?? "Demnächst"');
-    expect(page("FlowDestination.tsx")).toContain('aiAssistant !== "available"');
+    expect(page("Realm.tsx")).toContain('aiAssistant !== "available"');
   });
 
   it("ships an idempotent guarded migration for the assistant quota and feedback tables", () => {

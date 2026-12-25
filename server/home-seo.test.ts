@@ -58,10 +58,10 @@ describe("Startseite: SEO- und Zugänglichkeitsgrundlagen", () => {
     }
   });
 
-  it("lädt das Startseitenvideo erst nach einer Nutzeraktion und erlaubt mobile Zooms", () => {
-    expect(homePage).toContain('preload="none"');
+  it("lädt keine Zusatzvideos auf der Startseite und erlaubt mobile Zooms", () => {
+    expect(homePage).not.toContain("<video");
     expect(homePage).not.toContain("autoPlay");
-    expect(homePage).toContain("!introVideoPlaying && !introVideoError");
+    expect(homePage).not.toContain("introVideoPlaying");
     expect(indexHtml).not.toContain("maximum-scale=1");
   });
 });

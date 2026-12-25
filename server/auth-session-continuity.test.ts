@@ -31,7 +31,8 @@ describe("browser session continuity", () => {
     const habitats = source("../client/src/components/HabitatProfiles.tsx");
     const devices = source("../client/src/components/SmartDeviceDialog.tsx");
 
-    expect(habitats.match(/enabled: auth\.isAuthenticated/g)).toHaveLength(2);
+    expect(habitats).toContain("enabled: auth.isAuthenticated");
+    expect(source("../client/src/pages/Profile.tsx")).not.toContain("HabitatProfiles");
     expect(devices).toContain("enabled: open && auth.isAuthenticated");
   });
 });
