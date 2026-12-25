@@ -118,7 +118,7 @@ export const KNOWN_SPA_PATTERNS: RegExp[] = [
   /^\/map\/?$/,
   /^\/community\/?$/,
   /^\/assistant(\/identify)?\/?$/,
-  /^\/profile(\/settings)?\/?$/,
+  /^\/profile(\/settings|\/backup)?\/?$/,
   /^\/knowledge(\/species\/[^/]+)?\/?$/,
   /^\/marketplace(\/product\/[^/]+)?\/?$/,
   /^\/flow\/(live|foto|beitrag)\/?$/,

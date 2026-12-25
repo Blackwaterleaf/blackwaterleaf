@@ -26,6 +26,7 @@ const Community = lazy(() => import("./pages/Community"));
 const Explore = lazy(() => import("./pages/Explore"));
 const Knowledge = lazy(() => import("./pages/Knowledge"));
 const Profile = lazy(() => import("./pages/Profile"));
+const DataBackup = lazy(() => import("./pages/DataBackup"));
 const Realm = lazy(() => import("./pages/Realm"));
 const FlowDestination = lazy(() => import("./pages/FlowDestination"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
@@ -90,6 +91,7 @@ function Router() {
                 component={SpeciesIdentification}
               />
               <Route path={"/assistant"} component={AiHub} />
+              <Route path={"/profile/backup"} component={DataBackup} />
               <Route path={"/profile/settings"} component={Profile} />
               <Route path={"/profile"} component={Profile} />
               <Route

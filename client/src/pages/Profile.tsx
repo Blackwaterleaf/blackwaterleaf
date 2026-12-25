@@ -214,6 +214,12 @@ export default function Profile() {
             <article className="reference-setting-card"><Ruler size={20} /><strong>{t("common.units")}</strong><div className="segmented-control"><button type="button" className={unitSystem === "metric" ? "active" : ""} onClick={() => void changeUnits("metric")}>{t("common.metric")}</button><button type="button" className={unitSystem === "imperial" ? "active" : ""} onClick={() => void changeUnits("imperial")}>{t("common.imperial")}</button></div></article>
           </section>
 
+          <section id="profile-data-backup" className="account-section glass-panel" aria-labelledby="profile-data-backup-title">
+            <h2 id="profile-data-backup-title">{locale === "de" ? "Daten sichern & wiederherstellen" : "Backup & restore"}</h2>
+            <p>{locale === "de" ? "Lade alle deine Daten als JSON-Backup herunter oder stelle fehlende Inhalte aus einem früheren Backup wieder her." : "Download all your data as a JSON backup or restore missing content from an earlier backup."}</p>
+            <div className="account-actions"><Link className="primary-action" href="/profile/backup"><ShieldCheck size={16} />{locale === "de" ? "Backup öffnen" : "Open backup"}</Link></div>
+          </section>
+
           <section id="profile-tools" className="account-danger-zone glass-panel" aria-labelledby="account-close-title">
             <div><span className="eyebrow">{locale === "de" ? "Konto" : "Account"}</span><h2 id="account-close-title">{locale === "de" ? "Konto endgültig löschen" : "Permanently delete account"}</h2><p>{locale === "de" ? "Dein Konto wird vollständig gelöscht: Profil, Beiträge, Kommentare, Bilder, Nachrichten, Anlagen und Einstellungen. Du wirst auf allen Geräten abgemeldet. Dieser Schritt kann nicht rückgängig gemacht werden." : "Your account will be fully deleted: profile, posts, comments, images, messages, habitats and settings. You will be signed out on all devices. This cannot be undone."}</p></div>
             <label className="field"><span>{locale === "de" ? "Zur Bestätigung LÖSCHEN eingeben" : "Type LÖSCHEN to confirm"}</span><input value={deleteConfirmation} onChange={event => setDeleteConfirmation(event.target.value)} autoComplete="off" /></label>
@@ -242,6 +248,7 @@ export default function Profile() {
             <Link className="primary-action" href="/profile/settings#profile-edit">{locale === "de" ? "Profil bearbeiten" : "Edit profile"}</Link>
             <Link className="secondary-action" href="/profile/settings">{locale === "de" ? "Einstellungen" : "Settings"}</Link>
             <Link className="secondary-action" href="/profile/settings#profile-display-settings">{locale === "de" ? "Datenschutz & Freigaben" : "Privacy & permissions"}</Link>
+            <Link className="secondary-action" href="/profile/backup">{locale === "de" ? "Daten-Backup" : "Data backup"}</Link>
             <button type="button" className="secondary-action" onClick={() => void auth.logout()}><LogOut size={16} />{t("profile.logout")}</button>
           </div>
           {profile.data.role === "admin" ? <Link className="primary-action admin-entry" href="/admin"><ShieldCheck size={16} />{locale === "de" ? "Admin-Dashboard" : "Admin dashboard"}</Link> : null}
