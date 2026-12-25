@@ -1,5 +1,6 @@
 import { ReferenceActionGrid, ReferenceEmptyState, ReferenceHero, type ReferenceAction, type ReferenceTone } from "@/components/ReferenceOverlay";
 import { REFERENCE_ASSETS, WORLD_ASSETS } from "@/lib/worlds";
+import NotFound from "@/pages/NotFound";
 import { Camera, Droplets, FileText, Fish, Leaf, Radio, Send, Sprout, Upload } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "wouter";
@@ -50,7 +51,9 @@ function PhotoCapture() {
 
 export default function FlowDestination() {
   const params = useParams<{ flow: string }>();
-  const flow = (params.flow in FLOW_SPECS ? params.flow : "live") as FlowId;
+  const invalidFlow = !params.flow || !(params.flow in FLOW_SPECS);
+  if (invalidFlow) return <NotFound />;
+  const flow = params.flow as FlowId;
   const spec = FLOW_SPECS[flow];
   return (
     <div className={`reference-page reference-page--${spec.tone}`}>

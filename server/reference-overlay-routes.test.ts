@@ -37,6 +37,16 @@ describe("reference-overlay routes", () => {
       expect(flows).toContain(token);
   });
 
+  it("ends unknown realm and flow parameters in the 404 surface instead of falling back silently", () => {
+    const realm = page("Realm.tsx");
+    const flows = page("FlowDestination.tsx");
+    for (const source of [realm, flows]) {
+      expect(source).toContain('import NotFound from "@/pages/NotFound"');
+      expect(source).toContain("if (invalid");
+      expect(source).toContain("return <NotFound />");
+    }
+  });
+
   it("uses the binding seven-target mobile navigation shared with the reference shell", () => {
     const shellSource = readFileSync(resolve(root, "client/src/components/IdentificationShell.tsx"), "utf8");
     const nav = shellSource.slice(shellSource.indexOf('className="identification-navigation"'));
@@ -65,6 +75,9 @@ describe("reference-overlay routes", () => {
       "--reference-ai",
     ])
       expect(styles).toContain(token);
+    expect(overlay).toContain("reference-action--unavailable");
+    expect(overlay).toContain('disabled aria-disabled="true"');
+    expect(styles).toContain(".reference-action--unavailable");
   });
 
   it("keeps reference areas reusable and registers the separate canonical species-identification design", () => {
