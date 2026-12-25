@@ -97,7 +97,7 @@ jobs:
           JAR=/tmp/smoke-cookies.txt
           echo "== release"; curl -fsS "$BASE_URL/healthz"; echo
           echo "== login"
-          curl -fsS -c "$JAR" -H 'content-type: application/json' -X POST "$BASE_URL/api/trpc/auth.login" \
+          curl -fsS -c "$JAR" -H 'content-type: application/json' -H "Origin: $BASE_URL" -X POST "$BASE_URL/api/trpc/auth.login" \
             -d "$(jq -nc --arg e "ai-smoke-${SMOKE_ID}@blackwaterleaf.test" --arg p "$SMOKE_PASSWORD" '{json:{email:$e,password:$p}}')" | jq -c '{ok:(.result.data.json.success // true)}'
           echo "== availability"
           curl -fsS -b "$JAR" "$BASE_URL/api/trpc/platform.availability" | jq -c '.result.data.json|{aiAssistant,aiReason}'
@@ -106,7 +106,7 @@ jobs:
           echo "== quota before"
           curl -fsS -b "$JAR" "$BASE_URL/api/trpc/assistant.quota" | jq -c '.result.data.json'
           echo "== chat"
-          CHAT=$(curl -fsS -b "$JAR" -H 'content-type: application/json' -X POST "$BASE_URL/api/trpc/assistant.chat" \
+          CHAT=$(curl -fsS -b "$JAR" -H 'content-type: application/json' -H "Origin: $BASE_URL" -X POST "$BASE_URL/api/trpc/assistant.chat" \
             -d "$(jq -nc --arg id "$(cat /proc/sys/kernel/random/uuid)" '{json:{clientRequestId:$id,message:"Was bedeutet Schwarzwasser im Aquarium? Antworte in zwei kurzen Sätzen.",history:[]}}')")
           echo "$CHAT" | jq -c '{model:.result.data.json.model, answerChars:(.result.data.json.answer|length), xpAwarded:.result.data.json.xpAwarded, preview:(.result.data.json.answer[0:160])}'
           echo "== species identify (real plant photo)"
@@ -116,7 +116,7 @@ jobs:
           curl -fsS -A "$UA" -o /tmp/plant.jpg "$IMG_URL"
           file /tmp/plant.jpg
           B64=$(base64 -w0 /tmp/plant.jpg)
-          SPECIES=$(curl -fsS -b "$JAR" -H 'content-type: application/json' -X POST "$BASE_URL/api/trpc/assistant.speciesIdentify" \
+          SPECIES=$(curl -fsS -b "$JAR" -H 'content-type: application/json' -H "Origin: $BASE_URL" -X POST "$BASE_URL/api/trpc/assistant.speciesIdentify" \
             -d "$(jq -nc --arg id "$(cat /proc/sys/kernel/random/uuid)" --arg img "$B64" '{json:{clientRequestId:$id,realm:"botany",images:[{imageBase64:$img,mimeType:"image/jpeg"}],note:"Zimmerpflanze aus dem Wohnzimmer"}}')")
           echo "$SPECIES" | jq -c '{model:.result.data.json.model, usageId:.result.data.json.usageId, xpAwarded:.result.data.json.xpAwarded, candidates:[.result.data.json.candidates[]|{scientificName,confidence,realm}]}'
           echo "== quota after"
