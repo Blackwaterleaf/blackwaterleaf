@@ -7,6 +7,7 @@ import { trpc } from "@/lib/trpc";
 import { ImagePlus, LayoutDashboard, Megaphone, Plus, Shield, ShieldAlert, UsersRound } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useLocation } from "wouter";
+import "@/styles/admin-focused.css";
 
 const menuItems: DashboardMenuItem[] = [
   { icon: LayoutDashboard, label: "Übersicht", path: "/admin" },

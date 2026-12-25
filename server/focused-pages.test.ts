@@ -103,6 +103,15 @@ describe("focused pages without activity dashboards", () => {
     expect(source("client/src/pages/Community.tsx")).not.toContain("post.likesCount");
   });
 
+  it("wraps long administration headings rather than clipping mobile pages", () => {
+    expect(source("client/src/pages/AdminDashboard.tsx")).toContain("@/styles/admin-focused.css");
+    const css = source("client/src/styles/admin-focused.css");
+    expect(css).toContain("grid-template-columns: minmax(0, 1fr)");
+    expect(css).toContain("flex-wrap: wrap");
+    expect(css).toContain("overflow-wrap: anywhere");
+    expect(css).not.toContain("overflow: hidden");
+  });
+
   it("removes decorative AI quota counters but preserves server quota enforcement", () => {
     const view = source("client/src/components/SpeciesIdentificationView.tsx");
     expect(view).not.toContain("identification-quota");
