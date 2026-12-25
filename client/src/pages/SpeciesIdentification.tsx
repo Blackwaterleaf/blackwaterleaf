@@ -22,8 +22,22 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
 
 const MAX_TOTAL_BYTES = 8 * 1024 * 1024;
+const ANALYSIS_TIMEOUT_MS = 75_000;
 const mimeTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 const newId = () => crypto.randomUUID();
+
+async function withAnalysisTimeout<T>(promise: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error("assistant_request_timeout")), ANALYSIS_TIMEOUT_MS);
+  });
+  try {
+    return await Promise.race([promise, timeout]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 function readableError(error: unknown) {
   const message = error instanceof Error ? error.message : "Unbekannter Fehler";
   const known: Record<string, string> = {
@@ -35,6 +49,12 @@ function readableError(error: unknown) {
       "Die Datenbank ist derzeit nicht erreichbar. Bitte versuche es später erneut.",
     assistant_request_replayed:
       "Diese Anfrage wurde schon verarbeitet. Starte bei Bedarf eine neue Analyse.",
+    assistant_provider_unavailable:
+      "Die KI antwortet derzeit nicht. Bitte versuche es in Kürze erneut.",
+    assistant_request_timeout:
+      "Die Bildanalyse hat zu lange gedauert. Bitte nutze ein kleineres oder schärferes Bild und versuche es erneut.",
+    image_compression_failed:
+      "Das Bild konnte nicht für die Analyse verkleinert werden. Bitte wähle ein kleineres Bild.",
   };
   return (
     known[message] ?? `Die Aktion konnte nicht abgeschlossen werden: ${message}`
@@ -241,11 +261,13 @@ export default function SpeciesIdentification() {
         })
       );
       if (!hasCurrentAnalysis(ownerId, identityEpoch, analysisEpoch)) return;
-      const response = await identify.mutateAsync({
-        clientRequestId: newId(),
-        images: encoded,
-        note: note.trim() || undefined,
-      });
+      const response = await withAnalysisTimeout(
+        identify.mutateAsync({
+          clientRequestId: newId(),
+          images: encoded,
+          note: note.trim() || undefined,
+        })
+      );
       if (!hasCurrentAnalysis(ownerId, identityEpoch, analysisEpoch)) return;
       setActiveResult(response);
       setSatisfied(null);
