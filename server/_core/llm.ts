@@ -276,6 +276,39 @@ const RETRY_MAX_RETRIES = 4;
 const RETRY_BASE_DELAY_MS = 500;
 const RETRY_MAX_DELAY_MS = 30_000;
 
+/** Hard upper bound for one LLM request, including all retries and backoff sleeps. */
+export const LLM_REQUEST_TIMEOUT_MS = 60_000;
+
+export class LlmTimeoutError extends Error {
+  constructor(timeoutMs: number = LLM_REQUEST_TIMEOUT_MS) {
+    super(`LLM request timed out after ${timeoutMs} ms`);
+    this.name = "LlmTimeoutError";
+  }
+}
+
+/**
+ * Runs one LLM request with a hard deadline. When the deadline passes, the
+ * signal aborts the in-flight fetch and every pending retry, and the caller
+ * always receives an LlmTimeoutError instead of a request that hangs forever.
+ */
+export const withLlmRequestTimeout = async <T>(
+  run: (signal: AbortSignal) => Promise<T>,
+  timeoutMs: number = LLM_REQUEST_TIMEOUT_MS
+): Promise<T> => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(new LlmTimeoutError(timeoutMs)), timeoutMs);
+  try {
+    return await run(controller.signal);
+  } catch (error) {
+    if (controller.signal.aborted) {
+      throw controller.signal.reason instanceof Error ? controller.signal.reason : new LlmTimeoutError(timeoutMs);
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
 type FetchInit = NonNullable<Parameters<typeof fetch>[1]>;
 
 const sleep = (ms: number) =>
@@ -330,7 +363,8 @@ const fetchWithBackoff = async (
       await sleep(computeBackoffDelay(attempt, retryAfterMs));
     } catch (error) {
       lastError = error;
-      if (attempt === RETRY_MAX_RETRIES) throw error;
+      if (init.signal?.aborted || attempt === RETRY_MAX_RETRIES) throw error;
+      if (init.signal?.aborted) throw error;
       console.warn(
         `LLM request retry ${attempt + 1}/${RETRY_MAX_RETRIES} after network error`
       );
@@ -407,14 +441,17 @@ export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
     payload.response_format = normalizedResponseFormat;
   }
 
-  const response = await fetchWithBackoff(providerApiUrl("chat/completions"), {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      authorization: `Bearer ${provider.apiKey}`,
-    },
-    body: JSON.stringify(payload),
-  });
+  const response = await withLlmRequestTimeout(signal =>
+    fetchWithBackoff(providerApiUrl("chat/completions"), {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${provider.apiKey}`,
+      },
+      body: JSON.stringify(payload),
+      signal,
+    })
+  );
 
   if (!response.ok) {
     const errorText = await response.text();
@@ -443,9 +480,12 @@ export async function listLLMModels(): Promise<ModelsResponse> {
   const provider = getConfiguredLlmProvider();
   if (!provider) throw new Error("No configured LLM provider is available");
 
-  const response = await fetchWithBackoff(providerApiUrl("models"), {
-    headers: { authorization: `Bearer ${provider.apiKey}` },
-  });
+  const response = await withLlmRequestTimeout(signal =>
+    fetchWithBackoff(providerApiUrl("models"), {
+      headers: { authorization: `Bearer ${provider.apiKey}` },
+      signal,
+    })
+  );
 
   if (!response.ok) {
     const errorText = await response.text();
