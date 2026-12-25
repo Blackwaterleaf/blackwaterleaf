@@ -1,0 +1,72 @@
+name: Deploy drift check
+
+# Vergleicht täglich den live laufenden Release (public /healthz) mit dem aktuellen
+# main. Jede Abweichung bedeutet: Server und GitHub stimmen nicht überein – also
+# entweder ein fehlgeschlagener Deploy oder eine Änderung, die nur auf dem Server
+# existiert. Dann wird ein Issue geöffnet, statt dass es unbemerkt bleibt.
+
+on:
+  schedule:
+    - cron: "15 6 * * *" # täglich 07:15 MEZ
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: deploy-drift-check
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Read live release id
+        id: live
+        run: |
+          set -Eeuo pipefail
+          body=$(curl -fsS --max-time 20 https://www.blackwaterleaf.com/healthz)
+          echo "$body"
+          release=$(printf '%s' "$body" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("releaseId",""))')
+          status=$(printf '%s' "$body" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("status",""))')
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      - name: Compare with main
+        id: cmp
+        env:
+          MAIN_SHA: ${{ github.sha }}
+          LIVE_RELEASE: ${{ steps.live.outputs.release }}
+          LIVE_STATUS: ${{ steps.live.outputs.status }}
+        run: |
+          set -Eeuo pipefail
+          if [ "$LIVE_STATUS" != "ok" ]; then
+            echo "drift=yes" >> "$GITHUB_OUTPUT"
+            echo "reason=Healthz-Status ist '$LIVE_STATUS' statt 'ok'." >> "$GITHUB_OUTPUT"
+          elif [ "$LIVE_RELEASE" != "$MAIN_SHA" ]; then
+            echo "drift=yes" >> "$GITHUB_OUTPUT"
+            echo "reason=Live-Release $LIVE_RELEASE weicht von main $MAIN_SHA ab." >> "$GITHUB_OUTPUT"
+          else
+            echo "drift=no" >> "$GITHUB_OUTPUT"
+            echo "Live-Release $LIVE_RELEASE entspricht main $MAIN_SHA."
+          fi
+      - name: Open or update drift issue
+        if: steps.cmp.outputs.drift == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          LIVE_RELEASE: ${{ steps.live.outputs.release }}
+          REASON: ${{ steps.cmp.outputs.reason }}
+          MAIN_SHA: ${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+          title="Deploy-Drift: Server und main stimmen nicht überein"
+          existing=$(gh issue list -R "$REPO" --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')
+          body=$(printf '**Grund:** %s\n\n- main: `%s`\n- live (/healthz releaseId): `%s`\n\nPrüfen: Deploy-Run auf main, danach Live-Stand. Wenn die Abweichung gewollt ist (z. B. Rollback), Issue schließen.' "$REASON" "$MAIN_SHA" "${LIVE_RELEASE:-unbekannt}")
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" -R "$REPO" --body "$body"
+          else
+            gh issue create -R "$REPO" --title "$title" --body "$body"
+          fi
+          exit 1
