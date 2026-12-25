@@ -4,7 +4,8 @@ import { startLogin } from "@/const";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { readImageAsBase64 } from "@/lib/files";
 import { trpc } from "@/lib/trpc";
-import { ImagePlus, LayoutDashboard, Megaphone, Plus, Shield, ShieldAlert, UsersRound } from "lucide-react";
+import { downloadJson } from "@/lib/download";
+import { Download, HardDriveDownload, ImagePlus, LayoutDashboard, Megaphone, Plus, Shield, ShieldAlert, UsersRound } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import "@/styles/admin-focused.css";
@@ -14,6 +15,7 @@ const menuItems: DashboardMenuItem[] = [
   { icon: ShieldAlert, label: "Moderation", path: "/admin/moderation" },
   { icon: UsersRound, label: "Konten", path: "/admin/accounts" },
   { icon: Megaphone, label: "Partner", path: "/admin/partners" },
+  { icon: HardDriveDownload, label: "Sicherung", path: "/admin/backup" },
 ];
 
 function roleLabel(role: "user" | "moderator" | "admin") {
@@ -30,7 +32,7 @@ export default function AdminDashboard() {
   if (!isStaff) return <StatePanel code="ADMIN/FORBIDDEN" state="locked" title="Keine Teamberechtigung" body="Diese Route ist serverseitig für aktive Moderations- und Adminrollen geschützt." />;
 
   const section = location.split("/")[2] ?? "overview";
-  const sectionTitle = section === "moderation" ? "Moderation" : section === "accounts" ? "Konten" : section === "partners" ? "Partner" : "Verwaltung";
+  const sectionTitle = section === "moderation" ? "Moderation" : section === "accounts" ? "Konten" : section === "partners" ? "Partner" : section === "backup" ? "Sicherung" : "Verwaltung";
   return (
     <DashboardLayout menuItems={auth.user?.role === "admin" ? menuItems : menuItems.slice(0, 2)} title={sectionTitle}>
       <div className="admin-console">
@@ -38,19 +40,20 @@ export default function AdminDashboard() {
           <div><p className="eyebrow">BlackWaterLeaf</p><h1>{sectionTitle}</h1></div>
           <button className="secondary-action" type="button" onClick={() => setLocation("/profile")}><Shield size={16} />Zum Profil</button>
         </header>
-        {section === "moderation" ? <ModerationPanel /> : section === "accounts" ? <AccountsPanel /> : section === "partners" ? <PartnersPanel /> : <OverviewPanel onOpenModeration={() => setLocation("/admin/moderation")} onOpenAccounts={() => setLocation("/admin/accounts")} onOpenPartners={() => setLocation("/admin/partners")} />}
+        {section === "moderation" ? <ModerationPanel /> : section === "accounts" ? <AccountsPanel /> : section === "partners" ? <PartnersPanel /> : section === "backup" ? <BackupPanel /> : <OverviewPanel onOpenModeration={() => setLocation("/admin/moderation")} onOpenAccounts={() => setLocation("/admin/accounts")} onOpenPartners={() => setLocation("/admin/partners")} onOpenBackup={() => setLocation("/admin/backup")} />}
       </div>
     </DashboardLayout>
   );
 }
 
-function OverviewPanel({ onOpenModeration, onOpenAccounts, onOpenPartners }: { onOpenModeration: () => void; onOpenAccounts: () => void; onOpenPartners: () => void }) {
+function OverviewPanel({ onOpenModeration, onOpenAccounts, onOpenPartners, onOpenBackup }: { onOpenModeration: () => void; onOpenAccounts: () => void; onOpenPartners: () => void; onOpenBackup: () => void }) {
   const auth = useAuth();
   return <section className="admin-grid">
     <section className="admin-panel"><h2>Moderation</h2><button className="primary-action" type="button" onClick={onOpenModeration}>Moderation öffnen</button></section>
     {auth.user?.role === "admin" ? <>
       <section className="admin-panel"><h2>Konten</h2><button className="primary-action" type="button" onClick={onOpenAccounts}>Konten öffnen</button></section>
       <section className="admin-panel"><h2>Partner</h2><button className="primary-action" type="button" onClick={onOpenPartners}>Partner öffnen</button></section>
+      <section className="admin-panel"><h2>Sicherung</h2><button className="primary-action" type="button" onClick={onOpenBackup}>Sicherung öffnen</button></section>
     </> : null}
   </section>;
 }
@@ -203,4 +206,36 @@ function PagedAdminList<T>({ items, render, className = "admin-list" }: { items:
     {items.slice(currentPage * pageSize, (currentPage + 1) * pageSize).map(render)}
     {items.length > pageSize ? <nav className="account-actions" aria-label="Liste durchblättern"><button type="button" className="secondary-action" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Zurück</button><button type="button" className="secondary-action" disabled={(currentPage + 1) * pageSize >= items.length} onClick={() => setPage(currentPage + 1)}>Weiter</button></nav> : null}
   </div>;
+}
+
+function BackupPanel() {
+  const auth = useAuth();
+  const utils = trpc.useUtils();
+  const summary = trpc.dataBackup.adminSummary.useQuery(undefined, { enabled: auth.user?.role === "admin", refetchOnWindowFocus: false });
+  const [status, setStatus] = useState<string | null>(null);
+  if (auth.user?.role !== "admin") return <StatePanel code="BACKUP/ADMIN_ONLY" state="locked" title="Adminrolle erforderlich" body="Die Sicherungsübersicht ist ausschließlich für Admins freigeschaltet." />;
+  if (summary.isLoading) return <StatePanel code="BACKUP/LOAD" state="loading" title="Sicherungsstand wird geladen" body="Die Tabellenübersicht wird serverseitig gezählt." />;
+  if (summary.isError || !summary.data) return <StatePanel code="BACKUP/ERROR" state="error" title="Sicherung nicht verfügbar" body="Die geschützte Übersicht konnte nicht geladen werden." />;
+  const exportUsers = async () => {
+    setStatus(null);
+    try {
+      const data = await utils.dataBackup.adminExportUsers.fetch();
+      downloadJson(`blackwaterleaf-konten-${data.generatedAt.slice(0, 10)}.json`, data);
+      setStatus("Kontenübersicht heruntergeladen.");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "export_failed");
+    }
+  };
+  const labels: Record<keyof typeof summary.data.tables, string> = { users: "Konten", observations: "Beobachtungen", privateHabitats: "Private Habitate", communityPosts: "Community-Beiträge", postComments: "Kommentare", smartDeviceMeasurements: "Messwerte", assistantUsage: "KI-Anfragen" };
+  return <section className="admin-panel">
+    <p className="eyebrow">Stand {new Date(summary.data.generatedAt).toLocaleString("de-DE")}</p>
+    <h2>Datenbank-Übersicht</h2>
+    <div className="admin-grid">{(Object.keys(labels) as (keyof typeof labels)[]).map(key => <article key={key} className="admin-row"><div><strong>{summary.data.tables[key].toLocaleString("de-DE")}</strong><p>{labels[key]}</p></div></article>)}</div>
+    <div className="admin-row__actions">
+      <button className="primary-action" type="button" onClick={() => void exportUsers()}><Download size={16} />Kontenübersicht als JSON</button>
+      <button className="secondary-action" type="button" onClick={() => void summary.refetch()}>Aktualisieren</button>
+    </div>
+    <p>Die Kontenübersicht enthält keine Login-Identitäten oder Passwortdaten. Jeder Nutzer kann sein eigenes vollständiges Backup unter Profil → Einstellungen → Daten-Backup laden.</p>
+    {status ? <p className="form-status" role="status">{status}</p> : null}
+  </section>;
 }
